@@ -1,11 +1,17 @@
 ////
-// Copyright (c) 2012 Universidad de Concepción, Chile. 
+// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
+//
+// Description: Encode and decode exceptions with KNewPfordelta algorithm.
+//
+
+////
+// Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
 //
-// @UDEC_LICENSE_HEADER_START@ 
+// @UDEC_LICENSE_HEADER_START@
 //
-// @UDEC_LICENSE_HEADER_END@ 
+// @UDEC_LICENSE_HEADER_END@
 
 ////
 // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
@@ -44,8 +50,15 @@
 #define PFORDELTA_H_
 
 int pfor_compress(unsigned int *input, unsigned int *output, int size);
-int  pfor_encode(unsigned int** w, unsigned int* p, int num);
 int pfor_decompress(unsigned int* input, unsigned int* output, int size);
-unsigned* pfor_decode(unsigned int* _p, unsigned int* _w, int flag);
+
+/*
+ * @brief Divide the integer sequence into "non-exceptional data" and "excetional data," and encode them using different bit widths respectively
+ * @param w The output pointer, used to store compressed data
+ * @param p The input array containing the original integers to be compressed
+ * @param num Block Number
+ * @return int Encoded header information, -1 for encoding failure or conditions not met
+ */
+int pfor_encode_new(unsigned int** w, unsigned int* p, int num);
 
 #endif

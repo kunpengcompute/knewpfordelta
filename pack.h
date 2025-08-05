@@ -1,11 +1,17 @@
 ////
-// Copyright (c) 2012 Universidad de Concepción, Chile. 
+// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
+//
+// Description: Pack exceptions with KNewPfordelta algorithm.
+//
+
+////
+// Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
 //
-// @UDEC_LICENSE_HEADER_START@ 
+// @UDEC_LICENSE_HEADER_START@
 //
-// @UDEC_LICENSE_HEADER_END@ 
+// @UDEC_LICENSE_HEADER_END@
 
 ////
 // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
@@ -46,5 +52,16 @@
 #define PACK_H_
 
 void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w);
+
+/*
+ * @brief It is an extension or variant of the pack function, used in the expcetional data handling scenarios of PForDelta encoding
+ * @param v Original data array (uncompressed integers)
+ * @param b The bit width of non-exceptional data(e.g., 8, 16, 32)
+ * @param idx The index array of exceptional data
+ * @param bb The bit width of exceptional data (usually larger than b, such as 32) 
+ * @param n The number of integers to be packed
+ * @param w The output buffer
+ */
+void pack_except(unsigned int* v, unsigned int b, unsigned int* idx, unsigned int bb, unsigned int n, unsigned int* w);
 
 #endif /* PACK_H_ */

@@ -1,11 +1,17 @@
 ////
-// Copyright (c) 2012 Universidad de Concepción, Chile. 
+// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
+//
+// Description: Pack exceptions with KNewPfordelta algorithm.
+//
+
+////
+// Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
 //
-// @UDEC_LICENSE_HEADER_START@ 
+// @UDEC_LICENSE_HEADER_START@
 //
-// @UDEC_LICENSE_HEADER_END@ 
+// @UDEC_LICENSE_HEADER_END@
 
 ////
 // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
@@ -43,18 +49,46 @@
 #include "pack.h"
 
 void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w) {
-  unsigned int i;
-  int bp, wp, s;
+    unsigned int i;
+    int bp, wp, s;
 
-  for (bp = 0, i = 0; i < n; i++, bp += b) {
-    wp = bp >> 5;
-    s = 32 - b - (bp & 31);
-    if (s >= 0)
-      w[wp] |= (v[i] << s);
-    else {
-      s = -s;
-      w[wp] |= (v[i] >> s);
-      w[wp + 1] = (v[i] << (32 - s));
+    for (bp = 0, i = 0; i < n; i++, bp += b) {
+        wp = bp >> 5;
+        s = 32 - b - (bp & 31);
+        if (s >= 0) {
+            w[wp] |= ((v[i] & ((0x1 << b) - 1)) << s);
+        } else {
+            s = -s;
+            w[wp] |= ((v[i] & ((0x1 << b) - 1)) >> s);
+            w[wp + 1] = ((v[i] & ((0x1 << b) - 1)) << (32 - s));
+        }
     }
-  }
+}
+
+void pack_except(unsigned int* v, unsigned int b, unsigned int* idx, unsigned int bb, unsigned int n, unsigned int* w) {
+    unsigned int i;
+    int bp, wp, s;
+
+    for (bp = 0, i = 0; i < n; i++, bp += (bb - b)) {
+        wp = bp >> 5;
+        s = 32 - 8 - (bp & 31);
+        if (s >= 0) {
+            w[wp] |= (idx[i] << s);
+        } else {
+            s = -s;
+            w[wp] |= (idx[i] >> s);
+            w[wp + 1] = (idx[i] << (32 - s));
+        }
+        bp += 8;
+
+        wp = bp >> 5;
+        s = 32 - (bb - b) - (bp & 31);
+        if (s >= 0) {
+            w[wp] |= ((v[idx[i]] >> b) << s);
+        } else {
+            s = -s;
+            w[wp] |= (v[idx[i]] >> (s + b));
+            w[wp + 1] = ((v[idx[i]] >> b) << (32 - s));
+        }
+    }
 }
