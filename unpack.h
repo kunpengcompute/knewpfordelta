@@ -1,11 +1,11 @@
 ////
-// Copyright (c) 2012 Universidad de Concepción, Chile. 
+// Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
 //
-// @UDEC_LICENSE_HEADER_START@ 
+// @UDEC_LICENSE_HEADER_START@
 //
-// @UDEC_LICENSE_HEADER_END@ 
+// @UDEC_LICENSE_HEADER_END@
 
 ////
 // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
