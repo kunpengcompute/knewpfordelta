@@ -17,7 +17,7 @@ KNewPfordelta的是基于开源google的Pfordelta及开源Compression进行NewPf
 KNewPfordelta采用 3-Clause BSD License 许可证授权，支持修改代码和再开源。
 
 ## 2.2 软件包获取
-源码包获取 KNewPfordelta 源码下载方式：`git clone https://gitee.com/kunpeng_compute/KRetrieval-extended.git`
+源码包获取 KNewPfordelta 源码下载方式：`https://gitee.com/kunpeng_compute/KNewPfordelta.git`
 
 ## 2.3 软件包
 ### 2.3.1 软件包说明
