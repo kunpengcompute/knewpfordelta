@@ -33,7 +33,7 @@ def get_term_list(file_path):
         inverted_index[term].append(len(doc_ids))
     # 输出倒排索引的 词-词频，后续可以根据词频从二进制数据文件中取数
     with open('term_list_articles.txt', 'w', encoding='utf-8') as f:
-        for term, freq in inverted_index.items();
+        for term, freq in inverted_index.items():
             f.write(str(term) + "\n")
             f.write(str(freq)[1:-1] + "\n")
 
@@ -41,6 +41,6 @@ if __name__ == "__main__":
     if user_arg_count != 1:
         print(f"The number of files the user needs to convert can only be one!")
         sys.exit(1)
-    print(f"The file name that the user needs to convert is: {file[0]}")
+    print(f"The file name that the user needs to convert is: {files[0]}")
 
     get_term_list(files[0])

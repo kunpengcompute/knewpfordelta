@@ -58,7 +58,7 @@ def parse_file(file_path):
                         elem.clear()
                         continue
                     words = word_tokenize(text)
-                    stop_words = set(stopwords('english'))
+                    stop_words = set(stopwords.words('english'))
                     stemmer = PorterStemmer()
                     words = [
                         word
