@@ -23,7 +23,7 @@ extern int pfor_cnum[];
 #endif
 
 typedef struct termdef {
-    char term_name[1024];
+    char *term_name;
     unsigned int term_freq;
     unsigned int *doclist;
     unsigned int *encoded;
@@ -67,7 +67,8 @@ int main(int argc, char *argv[]) {
     int block_size = 128;
 
     FILE *termfile = NULL, *doclistfile = NULL;
-    char linebuffer[1024];
+    char *linebuffer;
+    size_t linecap = 0;
     char *end;
     if (ends_with_txt(argv[1])) {
         termfile = fopen(argv[1], "r");
@@ -90,7 +91,7 @@ int main(int argc, char *argv[]) {
         return -1;
     }
     unsigned int isfreq = 0;
-    while (fgets(linebuffer, 1024, termfile) != NULL ) {
+    while (getline(&linebuffer, &linecap, termfile) != -1) {
         linebuffer[strcspn(linebuffer, "\n")] = 0;
         if (!isfreq) {
             if (terms == NULL) {
@@ -100,7 +101,11 @@ int main(int argc, char *argv[]) {
                 last_term->next = (term_t *)malloc(sizeof(term_t));
                 last_term = last_term->next;
             }
-            strcpy(last_term->term_name, linebuffer);
+            last_term->term_name = strdup(linebuffer);
+            if (!last_term->term_name) {
+                fprintf(stderr, "Memory allocation failed for term_name\n");
+                exit(EXIT_FAILURE);
+            }
             last_term->term_freq = 0;
             last_term->doclist = NULL;
             last_term->encoded = NULL;
@@ -136,6 +141,10 @@ int main(int argc, char *argv[]) {
     }
     fclose(termfile);
     fclose(doclistfile);
+    if (linebuffer != NULL) {
+        free(linebuffer);
+        linebuffer = NULL;
+    }
 
     if (terms != NULL) {
         cur_term = terms;
@@ -200,6 +209,7 @@ int main(int argc, char *argv[]) {
     if (terms != NULL) {
         while (terms->next != NULL) {
             term_t * next_term = terms->next;
+            free(terms->term_name);
             if (terms->doclist != NULL)
                 free(terms->doclist);
             if (terms->encoded != NULL)
@@ -208,7 +218,8 @@ int main(int argc, char *argv[]) {
                 free(terms->decoded);
             free(terms);
             terms = next_term;
-         }
+        }
+        free(terms->term_name);
         if (terms->doclist != NULL)
             free(terms->doclist);
         if (terms->encoded != NULL)
