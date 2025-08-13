@@ -201,6 +201,7 @@ cleanup:
     if (termfile) fclose(termfile);
     if (doclistfile) fclose(doclistfile);
     free_terms(terms);
+    printf("%s / %s compress and decompress succeed\n", argv[1], argv[2]);
 
     return ret;
 }
