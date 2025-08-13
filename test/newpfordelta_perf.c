@@ -23,7 +23,7 @@ extern int pfor_cnum[];
 #endif
 
 typedef struct termdef {
-    char term_name[1024];
+    char *term_name;
     unsigned int term_freq;
     unsigned int *doclist;
     unsigned int *encoded;
@@ -53,6 +53,19 @@ static inline bool ends_with_bin(const char *str) {
     return strcmp(str + len - ext_len, ".bin") == 0;
 }
 
+static void free_terms(term_t *terms) {
+    term_t *current = terms;
+    while (current != NULL) {
+        term_t *next = current->next;
+        free(current->term_name);
+        if (current->doclist) free(current->doclist);
+        if (current->encoded) free(current->encoded);
+        if (current->decoded) free(current->decoded);
+        free(current);
+        current = next;
+    }
+}
+
 // Example of usage
 int main(int argc, char *argv[]) {
     if (argc != 3) {
@@ -67,8 +80,9 @@ int main(int argc, char *argv[]) {
     int block_size = 128;
 
     FILE *termfile = NULL, *doclistfile = NULL;
-    char linebuffer[1024];
-    char *end;
+    char *linebuffer;
+    size_t linecap = 0;
+    int ret = 0;
     if (ends_with_txt(argv[1])) {
         termfile = fopen(argv[1], "r");
     } else if (ends_with_txt(argv[2])) {
@@ -80,48 +94,58 @@ int main(int argc, char *argv[]) {
         doclistfile = fopen(argv[2], "rb");
     }
 
-    if (NULL == termfile) {
-        fprintf(stderr, "Unable to open the word frequency file(.txt).\n");
-        return -1;
-    }
-    if (NULL == doclistfile) {
-        fprintf(stderr, "Unable to open binary doc_id data file(.bin)\n");
-        fclose(termfile);
+    if (!termfile || !doclistfile) {
+        if (termfile) {
+            fclose(termfile);
+            termfile = NULL;
+        }
+        if (doclistfile) {
+            fclose(doclistfile);
+            doclistfile = NULL;
+        }
+        fprintf(stderr, "File open failed: %s\n", !termfile ? "term file" : "doclist file");
         return -1;
     }
     unsigned int isfreq = 0;
-    while (fgets(linebuffer, 1024, termfile) != NULL ) {
+    while (getline(&linebuffer, &linecap, termfile) != -1) {
         linebuffer[strcspn(linebuffer, "\n")] = 0;
         if (!isfreq) {
-            if (terms == NULL) {
-                terms = (term_t *)malloc(sizeof(term_t));
-                last_term = terms;
-            } else {
-                last_term->next = (term_t *)malloc(sizeof(term_t));
-                last_term = last_term->next;
+            term_t *new_term = (term_t *)malloc(sizeof(term_t));
+            if (!new_term) {
+                ret = -1;
+                goto cleanup;
             }
-            strcpy(last_term->term_name, linebuffer);
-            last_term->term_freq = 0;
-            last_term->doclist = NULL;
-            last_term->encoded = NULL;
-            last_term->decoded = NULL;
-            last_term->next = NULL;
+            memset(new_term, 0, sizeof(term_t));
+            new_term->term_name = strdup(linebuffer);
+            if (!new_term->term_name) {
+                free(new_term);
+                ret = -1;
+                goto cleanup;
+            }
+            if (!terms) terms = new_term;
+            else last_term->next = new_term;
+            last_term = new_term;
         } else {
-            last_term->term_freq = strtol(linebuffer, &end, 10);
-            int docbufsize = (last_term->term_freq / block_size + 1) * block_size;
+            if (!last_term) {
+                ret = -1;
+                goto cleanup;
+            }
+            last_term->term_freq = strtoul(linebuffer, NULL, 10);
+            int docbufsize = ((last_term->term_freq + block_size - 1) / block_size) * block_size;
 #ifdef ALIGNED_256
             last_term->doclist = (unsigned int *)aligned_alloc(256, sizeof(unsigned int) * docbufsize);
 #else
             last_term->doclist = (unsigned int *)malloc(sizeof(unsigned int) * docbufsize);
 #endif      
-            int cnt = fread(last_term->doclist, sizeof(unsigned int), last_term->term_freq, doclistfile);
-            if (cnt != last_term->term_freq) {
-                fprintf(stderr, "Cannot get enough doc_id data.\n");
-                fclose(termfile);
-                fclose(doclistfile);
-                return -1;
+            if (!last_term->doclist) {
+                ret = -1;
+                goto cleanup;
             }
-            docbufsize += last_term->term_freq;
+            if (fread(last_term->doclist, sizeof(unsigned int), last_term->term_freq, doclistfile) != last_term->term_freq) {
+                fprintf(stderr, "Doclist data incomplete\n");
+                ret = -1;
+                goto cleanup;
+            }
 #ifdef ALIGNED_256
             last_term->encoded = (unsigned int *) aligned_alloc(256,  docbufsize * sizeof(unsigned int));
             last_term->decoded = (unsigned int *) aligned_alloc(256,  docbufsize * sizeof(unsigned int));
@@ -134,8 +158,18 @@ int main(int argc, char *argv[]) {
         }
         isfreq = 1 - isfreq;
     }
-    fclose(termfile);
-    fclose(doclistfile);
+    if (termfile) {
+        fclose(termfile);
+        termfile = NULL;
+    }
+    if (doclistfile) {
+        fclose(doclistfile);
+        doclistfile = NULL;
+    }
+    if (linebuffer != NULL) {
+        free(linebuffer);
+        linebuffer = NULL;
+    }
 
     if (terms != NULL) {
         cur_term = terms;
@@ -197,27 +231,11 @@ int main(int argc, char *argv[]) {
     }
 #endif
 
-    if (terms != NULL) {
-        while (terms->next != NULL) {
-            term_t * next_term = terms->next;
-            if (terms->doclist != NULL)
-                free(terms->doclist);
-            if (terms->encoded != NULL)
-                free(terms->encoded);
-            if (terms->decoded != NULL)
-                free(terms->decoded);
-            free(terms);
-            terms = next_term;
-         }
-        if (terms->doclist != NULL)
-            free(terms->doclist);
-        if (terms->encoded != NULL)
-            free(terms->encoded);
-        if (terms->decoded != NULL)
-            free(terms->decoded);
-        free(terms);
-        terms = NULL;
-    }
+cleanup:
+    if (linebuffer) free(linebuffer);
+    if (termfile) fclose(termfile);
+    if (doclistfile) fclose(doclistfile);
+    free_terms(terms);
 
-    return 0;
+    return ret;
 }
