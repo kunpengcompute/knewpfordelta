@@ -44,15 +44,17 @@ static inline bool ends_with_bin(const char *str) {
     return strcmp(str + len - ext_len, ".bin") == 0;
 }
 
-static inline bool ends_with_txt(const char *str) {
-    if (str == NULL) return false;
-
-    size_t len = strlen(str);
-    size_t ext_len = strlen(".txt");
-
-    if (len < ext_len) return false;
-
-    return strcmp(str + len - ext_len, ".txt") == 0;
+static void free_terms(term_t *terms) {
+    term_t *current = terms;
+    while (current != NULL) {
+        term_t *next = current->next;
+        free(current->term_name);
+        if (current->doclist) free(current->doclist);
+        if (current->encoded) free(current->encoded);
+        if (current->decoded) free(current->decoded);
+        free(current);
+        current = next;
+    }
 }
 
 // Example of usage
