@@ -8,9 +8,9 @@ KNewPfordelta是基于鲲鹏处理器提供的硬件加速解决方案，包含�
 KNewPfordelta的是基于开源google的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
 
 ## 接口说明
-当前支持以下算子：
-支持compress_pfordelta倒排索引压缩算子
-支持decompress_pfordelta倒排索引解压缩算子
+当前支持以下算子：  
+支持compress_pfordelta倒排索引压缩算子  
+支持decompress_pfordelta倒排索引解压缩算子  
 可于实际离线业务场景使用compress_pfordelta算子进行数据压缩，在线业务中使用decompress_pfordelta算子进行数据解压缩。
 
 ### compress_pfordelta
@@ -19,9 +19,9 @@ int compress_pfordelta(unsigned int *input, unsigned int *output, int num_input_
 #### 功能：
 使用pfordelta算法压缩数据
 #### 参数说明：
-input：压缩的源数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）。
-output：压缩后的输出数据的内存空间指针（非空）。
-num_input_elements：压缩的数据个数（正整数）。
+input：压缩的源数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）。  
+output：压缩后的输出数据的内存空间指针（非空）。  
+num_input_elements：压缩的数据个数（正整数）。  
 _block_size：分块压缩的数据个数（32的整数倍）。
 #### 返回值说明：
 -1：压缩失败
@@ -33,9 +33,9 @@ int decompress_pfordelta(unsigned int* input, unsigned int* output, int num_inpu
 #### 功能：
 使用pfordelta算法解压数据
 #### 参数说明：
-input：解压的源数据的内存空间指针（非空）。
-output：解压后的输出数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）。
-num_input_elements：解压后的数据个数（同原压缩的数据个数）（正整数）。
+input：解压的源数据的内存空间指针（非空）。  
+output：解压后的输出数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）。  
+num_input_elements：解压后的数据个数（同原压缩的数据个数）（正整数）。  
 _block_size：分块解压的数据个数（32的整数倍，与压缩时相同）。
 #### 返回值说明：
 -1：解压缩失败
@@ -69,9 +69,9 @@ drwxr-xr-x 1 root root     0 Aug  1 17:18 test/
     -rw-r--r-- 1 root root 7677 Aug  1 16:45 newpfordelta_perf.c
     -rw-r--r-- 1 root root 6635 Aug  1 16:46 newpfordelta_ut.c
 ```
-coding_policy.h：KNewPfordelta算子引用头文件。
-Makefile：功能及性能编译文件。
-gencover.sh：覆盖率可视化生成文件。
+coding_policy.h：KNewPfordelta算子引用头文件。  
+Makefile：功能及性能编译文件。  
+gencover.sh：覆盖率可视化生成文件。  
 gen_data：倒排索引测试数据集转换文件的目录。
 
 # 使用说明
@@ -80,7 +80,7 @@ gen_data：倒排索引测试数据集转换文件的目录。
 ```
 make
 ```
-性能测试可执行文件：newpfordelta_perf
+性能测试可执行文件：newpfordelta_perf  
 功能测试可执行文件：newpfordelta_ut
 
 测试示例：
