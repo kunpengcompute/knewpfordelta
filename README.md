@@ -48,31 +48,31 @@ _block_size：分块解压的数据个数（32的整数倍，与压缩时相同�
 ## 源码说明
 获取源码后，进入KNewPfordelta文件夹，目录结构如下所示：
 ```
-total 124
--rw-r--r-- 1 root root  1519 Aug  1 17:41 LICENSE
--rw-r--r-- 1 root root  1267 Aug  1 16:51 Makefile
--rw-r--r-- 1 root root  9898 Aug  1 17:22 README.md
--rw-r--r-- 1 root root  2718 Aug  1 16:39 coding_policy.c
--rw-r--r-- 1 root root  1432 Aug  1 16:39 coding_policy.h
--rw-r--r-- 1 root root  4060 Aug  1 16:39 coding_policy_helper.h
--rw-r--r-- 1 root root  3799 Aug  1 16:39 howtouse.c
--rw-r--r-- 1 root root  3391 Aug  1 16:43 pack.c
--rw-r--r-- 1 root root  2890 Aug  1 16:43 pack.h
--rw-r--r-- 1 root root  9653 Aug  1 16:43 pfordelta.c
--rw-r--r-- 1 root root  2795 Aug  1 16:43 pfordelta.h
--rw-r--r-- 1 root root 60563 Aug  1 16:44 unpack.c
--rw-r--r-- 1 root root  3079 Aug  1 16:39 unpack.h
-drwxr-xr-x 1 root root     0 Aug  1 17:18 test/
+total 120
+-rw-r--r-- 1 root root  1492 Aug 19 16:23 LICENSE
+-rw-r--r-- 1 root root  1224 Aug 19 16:23 Makefile
+-rw-r--r-- 1 root root  7258 Aug 19 18:22 README.md
+-rw-r--r-- 1 root root  2648 Aug 19 16:39 coding_policy.c
+-rw-r--r-- 1 root root  1407 Aug 19 16:39 coding_policy.h
+-rw-r--r-- 1 root root  4005 Aug 19 16:39 coding_policy_helper.h
+-rw-r--r-- 1 root root  3691 Aug 19 16:39 howtouse.c
+-rw-r--r-- 1 root root  3297 Aug 19 16:43 pack.c
+-rw-r--r-- 1 root root  2823 Aug 19 16:43 pack.h
+-rw-r--r-- 1 root root  9370 Aug 19 16:43 pfordelta.c
+-rw-r--r-- 1 root root  2731 Aug 19 16:43 pfordelta.h
+-rw-r--r-- 1 root root 59149 Aug 19 16:44 unpack.c
+-rw-r--r-- 1 root root  3012 Aug 19 16:39 unpack.h
+drwxr-xr-x 1 root root     0 Aug 19 17:18 test/
     total 17
-    drwxr-xr-x 1 root root    0 Aug  1 16:40 gen_data/
-    -rwxr-xr-x 1 root root  299 Aug  1 17:22 gencover.sh*
-    -rw-r--r-- 1 root root 7677 Aug  1 16:45 newpfordelta_perf.c
-    -rw-r--r-- 1 root root 6635 Aug  1 16:46 newpfordelta_ut.c
+    drwxr-xr-x 1 root root    0 Aug 19 16:40 gen_data/
+    -rwxr-xr-x 1 root root  299 Aug 19 17:22 gencover.sh*
+    -rw-r--r-- 1 root root 7725 Aug 19 16:45 newpfordelta_perf.c
+    -rw-r--r-- 1 root root 6726 Aug 19 16:46 newpfordelta_ut.c
 ```
 coding_policy.h：KNewPfordelta算子引用头文件。  
 Makefile：功能及性能编译文件。  
 gencover.sh：覆盖率可视化生成文件。  
-gen_data：倒排索引测试数据集转换文件的目录。
+gen_data：用于生成倒排索引测试数据集的文件目录。
 
 # 使用说明
 ## 解压缩测试
@@ -85,10 +85,12 @@ make
 
 测试示例：
 ```
-numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin(性能测试，入参：词频txt文件 文档ID二进制bin文件)
+numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin(性能测试)
 
-numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin(功能测试，入参：词频txt文件 文档ID二进制bin文件)
+numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin(功能测试)
 ```
+term_list_articles.txt和doc_id_chunk_articles.bin分别为词频txt文件和文档ID二进制bin文件，可使用gen_data下的数据集生成文件进行生成。
+
 性能测试结果：
 ```
 [root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
@@ -117,7 +119,7 @@ make perf=1
 
 测试示例：
 ```
-numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin(入参：词频txt文件 文档ID二进制bin文件)
+numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 ```
 性能测试结果：
 ```
