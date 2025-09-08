@@ -74,6 +74,7 @@
 
 #include<stdio.h>
 #include<stdlib.h>
+#include<limits.h>
 #ifdef UNPACK_TIME
 #include <stdint.h>
 #include <time.h>
