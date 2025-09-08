@@ -241,6 +241,10 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
     clock_gettime(CLOCK_MONOTONIC, &startSpec);
 #endif
 
+    if (local_b > 0 && size > INT_MAX / local_b) {
+        fprintf(stderr, "Error: Multiplication would overflow\n");
+        return -1;
+    }
     tmp += ((local_b * size) >> 5);
 
     bb = 8 * (0x1 << local_t);
