@@ -243,7 +243,7 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
 #endif
 
     if (local_b > 0 && size > INT_MAX / local_b) {
-        fprintf(stderr, "Error: Multiplication would overflow\n");
+        fprintf(stderr, "Error: The size is out of range\n");
         return -1;
     }
     tmp += ((local_b * size) >> 5);
