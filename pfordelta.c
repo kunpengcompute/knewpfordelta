@@ -74,6 +74,7 @@
 
 #include<stdio.h>
 #include<stdlib.h>
+#include<limits.h>
 #ifdef UNPACK_TIME
 #include <stdint.h>
 #include <time.h>
@@ -241,6 +242,10 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
     clock_gettime(CLOCK_MONOTONIC, &startSpec);
 #endif
 
+    if (local_b > 0 && size > INT_MAX / local_b) {
+        fprintf(stderr, "Error: The size is out of range\n");
+        return -1;
+    }
     tmp += ((local_b * size) >> 5);
 
     bb = 8 * (0x1 << local_t);
