@@ -43,7 +43,7 @@ _block_size：分块解压的数据个数（32的整数倍，与压缩时相同�
 
 # 安装
 ## 源码安装
-源码包获取 KNewPfordelta 源码下载方式：`https://gitcode.com/BoostKit/KNewPfordelta.git`
+源码包获取 KNewPfordelta 源码下载方式：`https://gitcode.com/boostkit/KNewPfordelta.git`
 
 ## 源码说明
 获取源码后，进入KNewPfordelta文件夹，目录结构如下所示：
