@@ -1,47 +1,46 @@
-# KNewPfordelta介绍
-## 什么是KNewPfordelta
+# 项目介绍
 KNewPfordelta是基于鲲鹏处理器提供的硬件加速解决方案，包含了 NewPfordelta 解压缩模块，是一种专为‌高效压缩与快速解压倒排索引‌设计的整数压缩算法，主要应用于搜索引擎、推荐系统等需要快速处理大规模有序整数序列（如文档ID列表、词频位置）的场景。可以显著降低处理器消耗，提高处理器效率。其通过‌分块处理、异常值分离、SIMD加速‌三重优化，在倒排索引压缩领域实现了‌存储成本与查询性能的极致平衡‌，尤其适用于对实时性要求严苛的大规模数据系统。其解压效率优势使其成为搜索引擎、推荐引擎等高性能系统的首选压缩方案之一。
 
 本文介绍了 KNewPfordelta 的应用流程。
 
-## 版本说明
+# 版本说明
 KNewPfordelta的是基于开源google的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
 
-## 接口说明
+# 接口说明
 当前支持以下算子：  
 支持compress_pfordelta倒排索引压缩算子  
 支持decompress_pfordelta倒排索引解压缩算子  
 可于实际离线业务场景使用compress_pfordelta算子进行数据压缩，在线业务中使用decompress_pfordelta算子进行数据解压缩。
 
-### compress_pfordelta
+## compress_pfordelta
 int compress_pfordelta(unsigned int *input, unsigned int *output, int num_input_elements, int _block_size);
 
-#### 功能：
+### 功能：
 使用pfordelta算法压缩数据
-#### 参数说明：
+### 参数说明：
 input：压缩的源数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）。  
 output：压缩后的输出数据的内存空间指针（非空）。  
 num_input_elements：压缩的数据个数（正整数）。  
 _block_size：分块压缩的数据个数（32的整数倍）。
-#### 返回值说明：
+### 返回值说明：
 -1：压缩失败
 其他值：压缩后数据长度
 
-### decompress_pfordelta
+## decompress_pfordelta
 int decompress_pfordelta(unsigned int* input, unsigned int* output, int num_input_elements, int _block_size);
 
-#### 功能：
+### 功能：
 使用pfordelta算法解压数据
-#### 参数说明：
+### 参数说明：
 input：解压的源数据的内存空间指针（非空）。  
 output：解压后的输出数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）。  
 num_input_elements：解压后的数据个数（同原压缩的数据个数）（正整数）。  
 _block_size：分块解压的数据个数（32的整数倍，与压缩时相同）。
-#### 返回值说明：
+### 返回值说明：
 -1：解压缩失败
 其他值：被解压缩数据长度
 
-# 安装
+# 环境部署
 ## 源码安装
 源码包获取 KNewPfordelta 源码下载方式：`https://gitcode.com/boostkit/knewpfordelta.git`
 
@@ -74,7 +73,7 @@ Makefile：功能及性能编译文件。
 gencover.sh：覆盖率可视化生成文件。  
 gen_data：用于生成倒排索引测试数据集的文件目录。
 
-# 使用说明
+# 快速上手
 ## 解压缩测试
 编译方法如下：
 ```
@@ -112,7 +111,7 @@ Consumed size: 5
 ```
 ## 解压缩unpack函数及异常值性能测试
 编译方法如下：
-```
+``
 make perf=1
 ```
 性能测试可执行文件：newpfordelta_perf
@@ -143,6 +142,8 @@ Case 13: Unpack13    51.8 ns (  54.1%) | Except    44.0 ns (  45.9%) | Calls   1
 Case 14: Unpack16    36.6 ns (  59.2%) | Except    25.2 ns (  40.8%) | Calls    84000
 ```
 说明： 清除生成文件。 `make clean`
+# 贡献指南
+如果使用过程中有任何问题，或者需要反馈特性需求和bug报告，可以提交isssues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。
 # 免责声明
 此代码仓计划参与Pfordelta开源组件，仅作Pfordelta性能提升，编码风格遵照原生开源软件，继承原生开源软件安全设计，不破坏原生开源软件设计及编码风格和方式，软件的任何漏洞与安全问题，均由相应的上游社区根据其漏洞和安全响应机制解决。请密切关注上游社区发布的通知和版本更新。鲲鹏计算社区对软件的漏洞及安全问题不承担任何责任。
 # License
