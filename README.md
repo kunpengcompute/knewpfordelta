@@ -214,7 +214,7 @@ int decompress\_pfordelta\(unsigned int\* input, unsigned int\* output, int num\
 KNewPfordelta源码下载方式：
 
 ```
-git clone https://gitcode.com/boostkit/knewpfordelta.git
+git clone -b {tag} https://gitcode.com/boostkit/knewpfordelta.git
 ```
 
 ## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
