@@ -359,5 +359,4 @@ Case 14: Unpack16    36.6 ns (  59.2%) | Except    25.2 ns (  40.8%) | Calls    
 
 # 许可证书<a name="ZH-CN_TOPIC_0000002474994713"></a>
 
-KNewPfordelta采用3-Clause BSD License许可证授权，支持修改代码和再开源。
-
+KNewPfordelta采用2-Clause BSD License许可证授权，支持修改代码和再开源。

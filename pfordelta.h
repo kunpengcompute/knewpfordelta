@@ -1,10 +1,4 @@
 ////
-// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
-//
-// Description: Encode and decode exceptions with KNewPfordelta algorithm.
-//
-
-////
 // Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
@@ -45,6 +39,10 @@
 // If you have any questions or problems with our code, please contact:
 // jhe@cis.poly.edu
 //
+
+////
+// Modifications:
+// - 2025 BoostKit: Encode and decode exceptions with KNewPfordelta algorithm.
 
 #ifndef PFORDELTA_H_
 #define PFORDELTA_H_

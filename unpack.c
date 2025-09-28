@@ -1,11 +1,4 @@
 ////
-// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
-//
-// Description: Use the NEON vector instruction for data unpacking to optimize performance,
-// controlled by the macro KP_OPTIMIZED.
-//
-
-////
 // Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
@@ -46,6 +39,11 @@
 // If you have any questions or problems with our code, please contact:
 // jhe@cis.poly.edu
 //
+
+////
+// Modifications:
+// - 2025 BoostKit: Use the NEON vector instruction for data unpacking to optimize performance,
+// controlled by the macro KP_OPTIMIZED.
 
 #ifdef KP_OPTIMIZED
 #include <stddef.h>

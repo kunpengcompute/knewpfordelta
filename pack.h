@@ -1,10 +1,4 @@
 ////
-// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
-//
-// Description: Pack exceptions with KNewPfordelta algorithm.
-//
-
-////
 // Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
@@ -47,6 +41,10 @@
 
 ////
 // It includes some basic bitwise operations.
+
+////
+// Modifications:
+// - 2025 BoostKit: Pack exceptions with KNewPfordelta algorithm.
 
 #ifndef PACK_H_
 #define PACK_H_

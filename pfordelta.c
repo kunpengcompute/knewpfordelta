@@ -1,10 +1,4 @@
 ////
-// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
-//
-// Description: Encode and decode exceptions with KNewPfordelta algorithm.
-//
-
-////
 // Copyright (c) 2012 Universidad de Concepción, Chile.
 //
 // Author: Diego Caro
@@ -71,6 +65,10 @@
 // This code is based on an implementation in C++ of the Poly-IR-Toolkit.
 // It's available at http://code.google.com/p/poly-ir-toolkit/source/browse/trunk/src/compression_toolkit/pfor_coding.cc
 //
+
+////
+// Modifications:
+// - 2025 BoostKit: Encode and decode exceptions with KNewPfordelta algorithm.
 
 #include<stdio.h>
 #include<stdlib.h>
