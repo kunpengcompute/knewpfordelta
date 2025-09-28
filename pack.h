@@ -42,6 +42,10 @@
 ////
 // It includes some basic bitwise operations.
 
+////
+// Modifications:
+// - 2025 BoostKit: Pack exceptions with KNewPfordelta algorithm.
+
 #ifndef PACK_H_
 #define PACK_H_
 

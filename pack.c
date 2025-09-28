@@ -40,6 +40,10 @@
 // jhe@cis.poly.edu
 //
 
+////
+// Modifications:
+// - 2025 BoostKit: Pack exceptions with KNewPfordelta algorithm.
+
 #include "pack.h"
 
 void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w) {

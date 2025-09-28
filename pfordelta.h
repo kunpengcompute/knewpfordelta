@@ -40,6 +40,10 @@
 // jhe@cis.poly.edu
 //
 
+////
+// Modifications:
+// - 2025 BoostKit: Encode and decode exceptions with KNewPfordelta algorithm.
+
 #ifndef PFORDELTA_H_
 #define PFORDELTA_H_
 

@@ -40,6 +40,11 @@
 // jhe@cis.poly.edu
 //
 
+////
+// Modifications:
+// - 2025 BoostKit: Use the NEON vector instruction for data unpacking to optimize performance,
+// controlled by the macro KP_OPTIMIZED.
+
 #ifdef KP_OPTIMIZED
 #include <stddef.h>
 #include <arm_neon.h>

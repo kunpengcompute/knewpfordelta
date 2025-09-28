@@ -66,6 +66,10 @@
 // It's available at http://code.google.com/p/poly-ir-toolkit/source/browse/trunk/src/compression_toolkit/pfor_coding.cc
 //
 
+////
+// Modifications:
+// - 2025 BoostKit: Encode and decode exceptions with KNewPfordelta algorithm.
+
 #include<stdio.h>
 #include<stdlib.h>
 #include<limits.h>
