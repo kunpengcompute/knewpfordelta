@@ -1,0 +1,29 @@
+From 94e075d346c6052e19f0968ffb31ae3a81e0f2eb Mon Sep 17 00:00:00 2001
+From: luzhuoying <974120112@qq.com>
+Date: Mon, 29 Sep 2025 15:09:17 +0800
+Subject: [PATCH] =?utf-8?q?=E5=A2=9E=E5=8A=A0OWNERS?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Signed-off-by: luzhuoying <974120112@qq.com>
+---
+ OWNERS | 5 +++++
+ 1 file changed, 5 insertions(+)
+ create mode 100644 OWNERS
+
+diff --git a/OWNERS b/OWNERS
+new file mode 100644
+index 0000000..336cacb
+--- /dev/null
++++ b/OWNERS
+@@ -0,0 +1,5 @@
++reviewers:
++- wujunhaoo
++- lloraine_Liu
++- liuliuyiyidingding
++- luzhuoying_
+\ No newline at end of file
+-- 
+2.50.1.windows.1
+
