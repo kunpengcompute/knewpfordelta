@@ -1,3 +1,10 @@
+Binary files compression/.vscode/.cache/clangd/wecode-cpp.db and KNewPfordelta/.vscode/.cache/clangd/wecode-cpp.db differ
+Binary files compression/.vscode/.cache/clangd/wecode-cpp.db-shm and KNewPfordelta/.vscode/.cache/clangd/wecode-cpp.db-shm differ
+Binary files compression/.vscode/.cache/clangd/wecode-cpp.db-wal and KNewPfordelta/.vscode/.cache/clangd/wecode-cpp.db-wal differ
+Binary files compression/.vscode/tags-34.wecode-db and KNewPfordelta/.vscode/tags-34.wecode-db differ
+Binary files compression/.vscode/tags-34.wecode-db-shm and KNewPfordelta/.vscode/tags-34.wecode-db-shm differ
+Binary files compression/.vscode/tags-34.wecode-db-wal and KNewPfordelta/.vscode/tags-34.wecode-db-wal differ
+Binary files compression/.vscode/tags-34.wecode-lock and KNewPfordelta/.vscode/tags-34.wecode-lock differ
 diff -ruN '--exclude=.git' compression/LICENSE KNewPfordelta/LICENSE
 --- ./LICENSE	1970-01-01 08:00:00.000000000 +0800
 +++ ./LICENSE	2025-11-11 15:24:55.549586100 +0800
@@ -112,8 +119,8 @@ diff -ruN '--exclude=.git' compression/README KNewPfordelta/README
 -Note: This code is not threads safe.
 diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 --- ./README.md	1970-01-01 08:00:00.000000000 +0800
-+++ ./README.md	2025-11-11 15:24:58.069067600 +0800
-@@ -0,0 +1,362 @@
++++ ./README.md	2025-11-11 16:29:39.897226700 +0800
+@@ -0,0 +1,387 @@
 +# 项目介绍<a name="ZH-CN_TOPIC_0000002474977269"></a>
 +
 +KNewPfordelta是基于鲲鹏处理器提供的硬件加速解决方案，包含了NewPfordelta解压缩模块，是一种专为高效压缩与快速解压倒排索引设计的整数压缩算法，主要应用于搜索引擎、推荐系统等需要快速处理大规模有序整数序列（如文档ID列表、词频位置）的场景。可以显著降低处理器消耗，提高处理器效率。其通过分块处理、异常值分离、SIMD加速三重优化，在倒排索引压缩领域实现了存储成本与查询性能的极致平衡，尤其适用于对实时性要求严苛的大规模数据系统。其解压效率优势使其成为搜索引擎、推荐引擎等高性能系统的首选压缩方案之一。
@@ -327,15 +334,43 @@ diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 +
 +## 源码安装<a name="ZH-CN_TOPIC_0000002441726526"></a>
 +
-+KNewPfordelta源码下载方式：
++**安装步骤<a name="section1573082013383"></a>**
 +
-+```
-+git clone -b {tag} https://gitcode.com/boostkit/knewpfordelta.git
-+```
++1.  下载开源代码，假设安装路径为“/path/to“。
++
++    ```
++    cd /path/to
++    git clone https://github.com/diegocaro/compression.git
++    ```
++
++2.  把开源代码中windows换行符转成linux换行符。
++
++    ```
++    find compression/ -type f -exec dos2unix {} \;
++    ```
++
++3.  下载KNewPfordelta的patch文件，假设安装路径为“/path/to“。
++
++    ```
++    git clone https://gitcode.com/boostkit/knewpfordelta.git
++    ```
++
++4.  检查patch是否可应用于开源代码。如果执行下述命令不产生任何报错则可应用patch。
++
++    ```
++    cd compression
++    git apply --check ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
++    ```
++
++5.  应用patch。
++
++    ```
++    git apply  ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
++    ```
 +
 +## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
 +
-+获取源码后，进入KNewPfordelta文件夹，目录结构如下所示：
++应用patch后，进入开源代码文件夹，目录结构如下所示：
 +
 +```
 +total 120
@@ -403,7 +438,6 @@ diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 +性能测试结果：
 +
 +```
-+[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 +Get terms in total: 3555008, frequency in total: 151290570
 +Input term number: 137241877000,  encoded size: 19189124000, compression ratio: 0.1398, speed: 12493.6015 MB/s
 +```
@@ -411,7 +445,6 @@ diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 +功能测试结果：
 +
 +```
-+[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 +Get terms in total: 3555008, frequency in total: 151290570
 +Normal size: 122295
 +Compress size: 17800
@@ -442,7 +475,6 @@ diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 +性能测试结果：
 +
 +```
-+[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 +Get terms in total: 3555008, frequency in total: 151290570
 +PForDelta Performance Statistics (ns):
 +----------------------------------
@@ -467,7 +499,7 @@ diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 +
 +# 贡献指南<a name="ZH-CN_TOPIC_0000002441674592"></a>
 +
-+如果使用过程中有任何问题，或者需要反馈特性需求和bug报告，可以提交isssues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。
++如果使用过程中有任何问题，或者需要反馈特性需求和bug报告，可以提交issues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。
 +
 +# 免责声明<a name="ZH-CN_TOPIC_0000002475074525"></a>
 +
