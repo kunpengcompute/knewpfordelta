@@ -1,11 +1,16 @@
+diff -ruN ./compression/.git/COMMIT_EDITMSG ./KNewPfordelta/.git/COMMIT_EDITMSG
+--- ./compression/.git/COMMIT_EDITMSG	1970-01-01 08:00:00.000000000 +0800
++++ ./KNewPfordelta/.git/COMMIT_EDITMSG	2025-11-11 14:07:53.867265900 +0800
+@@ -0,0 +1 @@
++修改格式
 diff -ruN ./compression/.git/HEAD ./KNewPfordelta/.git/HEAD
---- ./compression/.git/HEAD	2025-11-11 11:44:39.098615700 +0800
+--- ./compression/.git/HEAD	2025-11-11 14:10:10.841098000 +0800
 +++ ./KNewPfordelta/.git/HEAD	2025-11-11 11:43:17.906622200 +0800
 @@ -1 +1 @@
 -ref: refs/heads/master
 +ref: refs/heads/dev
 diff -ruN ./compression/.git/config ./KNewPfordelta/.git/config
---- ./compression/.git/config	2025-11-11 11:44:38.464879900 +0800
+--- ./compression/.git/config	2025-11-11 14:10:10.853098100 +0800
 +++ ./KNewPfordelta/.git/config	2025-11-11 11:43:17.280567200 +0800
 @@ -6,8 +6,8 @@
  	symlinks = false
@@ -21,27 +26,38 @@ diff -ruN ./compression/.git/config ./KNewPfordelta/.git/config
 +	merge = refs/heads/dev
 Binary files ./compression/.git/index and ./KNewPfordelta/.git/index differ
 diff -ruN ./compression/.git/logs/HEAD ./KNewPfordelta/.git/logs/HEAD
---- ./compression/.git/logs/HEAD	2025-11-11 11:44:45.023912600 +0800
-+++ ./KNewPfordelta/.git/logs/HEAD	2025-11-11 11:43:23.063007200 +0800
-@@ -1 +1 @@
--0000000000000000000000000000000000000000 df38c01dbfe111cfbb4e66d96d4ff14190da90bb luzhuoying <974120112@qq.com> 1762832662 +0800	clone: from https://github.com/diegocaro/compression.git
+--- ./compression/.git/logs/HEAD	2025-11-11 14:10:10.846098400 +0800
++++ ./KNewPfordelta/.git/logs/HEAD	2025-11-11 14:07:53.873265300 +0800
+@@ -1 +1,2 @@
+-0000000000000000000000000000000000000000 df38c01dbfe111cfbb4e66d96d4ff14190da90bb luzhuoying <974120112@qq.com> 1762841410 +0800	clone: from https://github.com/diegocaro/compression.git
 +0000000000000000000000000000000000000000 94e075d346c6052e19f0968ffb31ae3a81e0f2eb luzhuoying <974120112@qq.com> 1762832547 +0800	clone: from https://gitcode.com/luzhuoying_/KNewPfordelta.git
++94e075d346c6052e19f0968ffb31ae3a81e0f2eb d6eaed1787576d97e43c1eeefecf12d95e4aae8d luzhuoying <974120112@qq.com> 1762841273 +0800	commit: 修改格式
 diff -ruN ./compression/.git/logs/refs/heads/dev ./KNewPfordelta/.git/logs/refs/heads/dev
 --- ./compression/.git/logs/refs/heads/dev	1970-01-01 08:00:00.000000000 +0800
-+++ ./KNewPfordelta/.git/logs/refs/heads/dev	2025-11-11 11:43:23.370447000 +0800
-@@ -0,0 +1 @@
++++ ./KNewPfordelta/.git/logs/refs/heads/dev	2025-11-11 14:07:53.873265300 +0800
+@@ -0,0 +1,2 @@
 +0000000000000000000000000000000000000000 94e075d346c6052e19f0968ffb31ae3a81e0f2eb luzhuoying <974120112@qq.com> 1762832547 +0800	clone: from https://gitcode.com/luzhuoying_/KNewPfordelta.git
++94e075d346c6052e19f0968ffb31ae3a81e0f2eb d6eaed1787576d97e43c1eeefecf12d95e4aae8d luzhuoying <974120112@qq.com> 1762841273 +0800	commit: 修改格式
 diff -ruN ./compression/.git/logs/refs/heads/master ./KNewPfordelta/.git/logs/refs/heads/master
---- ./compression/.git/logs/refs/heads/master	2025-11-11 11:44:45.377765100 +0800
+--- ./compression/.git/logs/refs/heads/master	2025-11-11 14:10:10.848096700 +0800
 +++ ./KNewPfordelta/.git/logs/refs/heads/master	1970-01-01 08:00:00.000000000 +0800
 @@ -1 +0,0 @@
--0000000000000000000000000000000000000000 df38c01dbfe111cfbb4e66d96d4ff14190da90bb luzhuoying <974120112@qq.com> 1762832662 +0800	clone: from https://github.com/diegocaro/compression.git
+-0000000000000000000000000000000000000000 df38c01dbfe111cfbb4e66d96d4ff14190da90bb luzhuoying <974120112@qq.com> 1762841410 +0800	clone: from https://github.com/diegocaro/compression.git
 diff -ruN ./compression/.git/logs/refs/remotes/origin/HEAD ./KNewPfordelta/.git/logs/refs/remotes/origin/HEAD
---- ./compression/.git/logs/refs/remotes/origin/HEAD	2025-11-11 11:44:45.711358300 +0800
+--- ./compression/.git/logs/refs/remotes/origin/HEAD	2025-11-11 14:10:10.839098500 +0800
 +++ ./KNewPfordelta/.git/logs/refs/remotes/origin/HEAD	2025-11-11 11:43:23.693954100 +0800
 @@ -1 +1 @@
--0000000000000000000000000000000000000000 df38c01dbfe111cfbb4e66d96d4ff14190da90bb luzhuoying <974120112@qq.com> 1762832662 +0800	clone: from https://github.com/diegocaro/compression.git
+-0000000000000000000000000000000000000000 df38c01dbfe111cfbb4e66d96d4ff14190da90bb luzhuoying <974120112@qq.com> 1762841410 +0800	clone: from https://github.com/diegocaro/compression.git
 +0000000000000000000000000000000000000000 6aa0f3eb983b859626c7c8a822f76f8355b8df3d luzhuoying <974120112@qq.com> 1762832547 +0800	clone: from https://gitcode.com/luzhuoying_/KNewPfordelta.git
+diff -ruN ./compression/.git/logs/refs/remotes/origin/dev ./KNewPfordelta/.git/logs/refs/remotes/origin/dev
+--- ./compression/.git/logs/refs/remotes/origin/dev	1970-01-01 08:00:00.000000000 +0800
++++ ./KNewPfordelta/.git/logs/refs/remotes/origin/dev	2025-11-11 14:08:14.463303800 +0800
+@@ -0,0 +1 @@
++94e075d346c6052e19f0968ffb31ae3a81e0f2eb d6eaed1787576d97e43c1eeefecf12d95e4aae8d luzhuoying <974120112@qq.com> 1762841294 +0800	update by push
+Binary files ./compression/.git/objects/36/aab56735fb31cf9ff0db2e95cc11aa6ebb5595 and ./KNewPfordelta/.git/objects/36/aab56735fb31cf9ff0db2e95cc11aa6ebb5595 differ
+Binary files ./compression/.git/objects/46/10748e81c55041506898e114571834f29a65b4 and ./KNewPfordelta/.git/objects/46/10748e81c55041506898e114571834f29a65b4 differ
+Binary files ./compression/.git/objects/75/42a31207910735f649f9e3cb9ed9e42d5f9874 and ./KNewPfordelta/.git/objects/75/42a31207910735f649f9e3cb9ed9e42d5f9874 differ
+Binary files ./compression/.git/objects/d6/eaed1787576d97e43c1eeefecf12d95e4aae8d and ./KNewPfordelta/.git/objects/d6/eaed1787576d97e43c1eeefecf12d95e4aae8d differ
 Binary files ./compression/.git/objects/pack/pack-65392ec0e3477076b46049537d41e8b6ae52503e.idx and ./KNewPfordelta/.git/objects/pack/pack-65392ec0e3477076b46049537d41e8b6ae52503e.idx differ
 Binary files ./compression/.git/objects/pack/pack-65392ec0e3477076b46049537d41e8b6ae52503e.pack and ./KNewPfordelta/.git/objects/pack/pack-65392ec0e3477076b46049537d41e8b6ae52503e.pack differ
 Binary files ./compression/.git/objects/pack/pack-65392ec0e3477076b46049537d41e8b6ae52503e.rev and ./KNewPfordelta/.git/objects/pack/pack-65392ec0e3477076b46049537d41e8b6ae52503e.rev differ
@@ -49,7 +65,7 @@ Binary files ./compression/.git/objects/pack/pack-ad7e1679f9f6d0c85fd1ea6beeb44b
 Binary files ./compression/.git/objects/pack/pack-ad7e1679f9f6d0c85fd1ea6beeb44bfdb15f87b7.pack and ./KNewPfordelta/.git/objects/pack/pack-ad7e1679f9f6d0c85fd1ea6beeb44bfdb15f87b7.pack differ
 Binary files ./compression/.git/objects/pack/pack-ad7e1679f9f6d0c85fd1ea6beeb44bfdb15f87b7.rev and ./KNewPfordelta/.git/objects/pack/pack-ad7e1679f9f6d0c85fd1ea6beeb44bfdb15f87b7.rev differ
 diff -ruN ./compression/.git/packed-refs ./KNewPfordelta/.git/packed-refs
---- ./compression/.git/packed-refs	2025-11-11 11:44:47.448036000 +0800
+--- ./compression/.git/packed-refs	2025-11-11 14:10:10.830094900 +0800
 +++ ./KNewPfordelta/.git/packed-refs	2025-11-11 11:43:24.935166300 +0800
 @@ -1,2 +1,3 @@
  # pack-refs with: peeled fully-peeled sorted 
@@ -58,14 +74,19 @@ diff -ruN ./compression/.git/packed-refs ./KNewPfordelta/.git/packed-refs
 +6aa0f3eb983b859626c7c8a822f76f8355b8df3d refs/remotes/origin/master
 diff -ruN ./compression/.git/refs/heads/dev ./KNewPfordelta/.git/refs/heads/dev
 --- ./compression/.git/refs/heads/dev	1970-01-01 08:00:00.000000000 +0800
-+++ ./KNewPfordelta/.git/refs/heads/dev	2025-11-11 11:43:25.224319400 +0800
++++ ./KNewPfordelta/.git/refs/heads/dev	2025-11-11 14:07:53.873265300 +0800
 @@ -0,0 +1 @@
-+94e075d346c6052e19f0968ffb31ae3a81e0f2eb
++d6eaed1787576d97e43c1eeefecf12d95e4aae8d
 diff -ruN ./compression/.git/refs/heads/master ./KNewPfordelta/.git/refs/heads/master
---- ./compression/.git/refs/heads/master	2025-11-11 11:44:47.766531700 +0800
+--- ./compression/.git/refs/heads/master	2025-11-11 14:10:10.845096500 +0800
 +++ ./KNewPfordelta/.git/refs/heads/master	1970-01-01 08:00:00.000000000 +0800
 @@ -1 +0,0 @@
 -df38c01dbfe111cfbb4e66d96d4ff14190da90bb
+diff -ruN ./compression/.git/refs/remotes/origin/dev ./KNewPfordelta/.git/refs/remotes/origin/dev
+--- ./compression/.git/refs/remotes/origin/dev	1970-01-01 08:00:00.000000000 +0800
++++ ./KNewPfordelta/.git/refs/remotes/origin/dev	2025-11-11 14:08:14.460312900 +0800
+@@ -0,0 +1 @@
++d6eaed1787576d97e43c1eeefecf12d95e4aae8d
 diff -ruN ./compression/LICENSE ./KNewPfordelta/LICENSE
 --- ./compression/LICENSE	1970-01-01 08:00:00.000000000 +0800
 +++ ./KNewPfordelta/LICENSE	2025-11-11 11:43:27.059273100 +0800
@@ -96,7 +117,7 @@ diff -ruN ./compression/LICENSE ./KNewPfordelta/LICENSE
 +OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 \ No newline at end of file
 diff -ruN ./compression/Makefile ./KNewPfordelta/Makefile
---- ./compression/Makefile	2025-11-11 11:44:49.709195800 +0800
+--- ./compression/Makefile	2025-11-11 14:10:10.858095600 +0800
 +++ ./KNewPfordelta/Makefile	2025-11-11 11:43:27.364623700 +0800
 @@ -1,20 +1,44 @@
  CC=gcc
@@ -165,7 +186,7 @@ diff -ruN ./compression/OWNERS ./KNewPfordelta/OWNERS
 +- luzhuoying_
 \ No newline at end of file
 diff -ruN ./compression/README ./KNewPfordelta/README
---- ./compression/README	2025-11-11 11:44:51.212938100 +0800
+--- ./compression/README	2025-11-11 14:10:10.858095600 +0800
 +++ ./KNewPfordelta/README	1970-01-01 08:00:00.000000000 +0800
 @@ -1,10 +0,0 @@
 -This repository contains algorithms to compress sorted integers arrays in C,
@@ -545,7 +566,7 @@ diff -ruN ./compression/README.md ./KNewPfordelta/README.md
 +
 +KNewPfordelta采用2-Clause BSD License许可证授权，支持修改代码和再开源。
 diff -ruN ./compression/coding_policy.c ./KNewPfordelta/coding_policy.c
---- ./compression/coding_policy.c	2025-11-11 11:44:48.430203200 +0800
+--- ./compression/coding_policy.c	2025-11-11 14:10:10.858095600 +0800
 +++ ./KNewPfordelta/coding_policy.c	2025-11-11 11:43:25.822176600 +0800
 @@ -6,60 +6,66 @@
  
@@ -666,7 +687,7 @@ diff -ruN ./compression/coding_policy.c ./KNewPfordelta/coding_policy.c
 +}
 \ No newline at end of file
 diff -ruN ./compression/coding_policy.h ./KNewPfordelta/coding_policy.h
---- ./compression/coding_policy.h	2025-11-11 11:44:48.757681100 +0800
+--- ./compression/coding_policy.h	2025-11-11 14:10:10.859097000 +0800
 +++ ./KNewPfordelta/coding_policy.h	2025-11-11 11:43:26.150695900 +0800
 @@ -1,10 +1,24 @@
  #ifndef CODING_POLICY_H_
@@ -696,7 +717,7 @@ diff -ruN ./compression/coding_policy.h ./KNewPfordelta/coding_policy.h
  
  
 diff -ruN ./compression/howtouse.c ./KNewPfordelta/howtouse.c
---- ./compression/howtouse.c	2025-11-11 11:44:49.393042200 +0800
+--- ./compression/howtouse.c	2025-11-11 14:10:10.860098300 +0800
 +++ ./KNewPfordelta/howtouse.c	2025-11-11 11:43:26.759542600 +0800
 @@ -3,7 +3,6 @@
  #include<limits.h>
@@ -916,7 +937,7 @@ diff -ruN ./compression/howtouse.c ./KNewPfordelta/howtouse.c
 +    return 0;
  }
 diff -ruN ./compression/pack.c ./KNewPfordelta/pack.c
---- ./compression/pack.c	2025-11-11 11:44:50.011505200 +0800
+--- ./compression/pack.c	2025-11-11 14:10:10.861098400 +0800
 +++ ./KNewPfordelta/pack.c	2025-11-11 11:43:28.008251600 +0800
 @@ -1,11 +1,11 @@
  ////
@@ -1000,36 +1021,112 @@ diff -ruN ./compression/pack.c ./KNewPfordelta/pack.c
 -  }
  }
 diff -ruN ./compression/pack.h ./KNewPfordelta/pack.h
---- ./compression/pack.h	2025-11-11 11:44:50.296003000 +0800
+--- ./compression/pack.h	2025-11-11 14:10:10.861098400 +0800
 +++ ./KNewPfordelta/pack.h	2025-11-11 11:43:28.290957400 +0800
-@@ -1,11 +1,11 @@
- ////
+@@ -1,50 +1,65 @@
+-////
 -// Copyright (c) 2012 Universidad de Concepción, Chile. 
-+// Copyright (c) 2012 Universidad de Concepción, Chile.
- //
- // Author: Diego Caro
- //
+-//
+-// Author: Diego Caro
+-//
 -// @UDEC_LICENSE_HEADER_START@ 
-+// @UDEC_LICENSE_HEADER_START@
- //
+-//
 -// @UDEC_LICENSE_HEADER_END@ 
+-
+-////
+-// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+-//
+-// Redistribution and use in source and binary forms, with or without
+-// modification, are permitted provided that the following conditions are met:
+-//
+-//  1. Redistributions of source code must retain the above copyright notice,
+-//     this list of conditions and the following disclaimer.
+-//  2. Redistributions in binary form must reproduce the above copyright notice,
+-//     this list of conditions and the following disclaimer in the documentation
+-//     and/or other materials provided with the distribution.
+-//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
+-//     of its contributors may be used to endorse or promote products derived
+-//     from this software without specific prior written permission.
+-//
+-// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+-// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+-// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+-// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+-// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+-// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+-// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+-// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+-// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+-// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+-// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-//
+-// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
+-//
+-// If you have any questions or problems with our code, please contact:
+-// jhe@cis.poly.edu
+-
+-////
+-// It includes some basic bitwise operations.
+-
+-#ifndef PACK_H_
+-#define PACK_H_
+-
+-void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w);
+-
+-#endif /* PACK_H_ */
++////
++// Copyright (c) 2012 Universidad de Concepción, Chile.
++//
++// Author: Diego Caro
++//
++// @UDEC_LICENSE_HEADER_START@
++//
 +// @UDEC_LICENSE_HEADER_END@
- 
- ////
- // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
-@@ -42,9 +42,24 @@
- ////
- // It includes some basic bitwise operations.
- 
++
++////
++// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
++//
++// Redistribution and use in source and binary forms, with or without
++// modification, are permitted provided that the following conditions are met:
++//
++//  1. Redistributions of source code must retain the above copyright notice,
++//     this list of conditions and the following disclaimer.
++//  2. Redistributions in binary form must reproduce the above copyright notice,
++//     this list of conditions and the following disclaimer in the documentation
++//     and/or other materials provided with the distribution.
++//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
++//     of its contributors may be used to endorse or promote products derived
++//     from this software without specific prior written permission.
++//
++// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++//
++// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
++//
++// If you have any questions or problems with our code, please contact:
++// jhe@cis.poly.edu
++
++////
++// It includes some basic bitwise operations.
++
 +////
 +// Modifications:
 +// - 2025 BoostKit: Pack exceptions with KNewPfordelta algorithm.
 +
- #ifndef PACK_H_
- #define PACK_H_
- 
- void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w);
- 
++#ifndef PACK_H_
++#define PACK_H_
++
++void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w);
++
 +/*
 + * @brief It is an extension or variant of the pack function, used in the expcetional data handling scenarios of PForDelta encoding
 + * @param v Original data array (uncompressed integers)
@@ -1041,9 +1138,9 @@ diff -ruN ./compression/pack.h ./KNewPfordelta/pack.h
 + */
 +void pack_except(unsigned int* v, unsigned int b, unsigned int* idx, unsigned int bb, unsigned int n, unsigned int* w);
 +
- #endif /* PACK_H_ */
++#endif /* PACK_H_ */
 diff -ruN ./compression/pfordelta.c ./KNewPfordelta/pfordelta.c
---- ./compression/pfordelta.c	2025-11-11 11:44:50.597014800 +0800
+--- ./compression/pfordelta.c	2025-11-11 14:10:10.862099000 +0800
 +++ ./KNewPfordelta/pfordelta.c	2025-11-11 11:43:28.612578900 +0800
 @@ -1,11 +1,11 @@
  ////
@@ -1443,7 +1540,7 @@ diff -ruN ./compression/pfordelta.c ./KNewPfordelta/pfordelta.c
 +    return tmp - input;
 +}
 diff -ruN ./compression/pfordelta.h ./KNewPfordelta/pfordelta.h
---- ./compression/pfordelta.h	2025-11-11 11:44:50.897724200 +0800
+--- ./compression/pfordelta.h	2025-11-11 14:10:10.862099000 +0800
 +++ ./KNewPfordelta/pfordelta.h	2025-11-11 11:43:28.928031300 +0800
 @@ -1,11 +1,11 @@
  ////
@@ -1487,7 +1584,7 @@ diff -ruN ./compression/pfordelta.h ./KNewPfordelta/pfordelta.h
  
  #endif
 diff -ruN ./compression/s16.c ./KNewPfordelta/s16.c
---- ./compression/s16.c	2025-11-11 11:44:51.529889600 +0800
+--- ./compression/s16.c	2025-11-11 14:10:10.863097100 +0800
 +++ ./KNewPfordelta/s16.c	1970-01-01 08:00:00.000000000 +0800
 @@ -1,527 +0,0 @@
 -////
@@ -2018,7 +2115,7 @@ diff -ruN ./compression/s16.c ./KNewPfordelta/s16.c
 -}
 -
 diff -ruN ./compression/s16.h ./KNewPfordelta/s16.h
---- ./compression/s16.h	2025-11-11 11:44:51.861169200 +0800
+--- ./compression/s16.h	2025-11-11 14:10:10.863097100 +0800
 +++ ./KNewPfordelta/s16.h	1970-01-01 08:00:00.000000000 +0800
 @@ -1,51 +0,0 @@
 -////
@@ -2796,52 +2893,65 @@ diff -ruN ./compression/test/newpfordelta_ut.c ./KNewPfordelta/test/newpfordelta
 +    return ret;
 +}
 diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
---- ./compression/unpack.c	2025-11-11 11:44:52.189550800 +0800
+--- ./compression/unpack.c	2025-11-11 14:10:10.863097100 +0800
 +++ ./KNewPfordelta/unpack.c	2025-11-11 11:43:31.693831500 +0800
-@@ -1,11 +1,11 @@
- ////
+@@ -1,740 +1,1413 @@
+-////
 -// Copyright (c) 2012 Universidad de Concepción, Chile. 
-+// Copyright (c) 2012 Universidad de Concepción, Chile.
- //
- // Author: Diego Caro
- //
+-//
+-// Author: Diego Caro
+-//
 -// @UDEC_LICENSE_HEADER_START@ 
-+// @UDEC_LICENSE_HEADER_START@
- //
+-//
 -// @UDEC_LICENSE_HEADER_END@ 
-+// @UDEC_LICENSE_HEADER_END@
- 
- ////
- // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
-@@ -40,12 +40,22 @@
- // jhe@cis.poly.edu
- //
- 
-+////
-+// Modifications:
-+// - 2025 BoostKit: Use the NEON vector instruction for data unpacking to optimize performance,
-+// controlled by the macro KP_OPTIMIZED.
-+
-+#ifdef KP_OPTIMIZED
-+#include <stddef.h>
-+#include <arm_neon.h>
-+#endif
- #include "unpack.h"
- 
- pf unpack[17] = {unpack0, unpack1, unpack2, unpack3, unpack4, unpack5, unpack6,
+-
+-////
+-// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+-//
+-// Redistribution and use in source and binary forms, with or without
+-// modification, are permitted provided that the following conditions are met:
+-//
+-//  1. Redistributions of source code must retain the above copyright notice,
+-//     this list of conditions and the following disclaimer.
+-//  2. Redistributions in binary form must reproduce the above copyright notice,
+-//     this list of conditions and the following disclaimer in the documentation
+-//     and/or other materials provided with the distribution.
+-//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
+-//     of its contributors may be used to endorse or promote products derived
+-//     from this software without specific prior written permission.
+-//
+-// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+-// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+-// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+-// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+-// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+-// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+-// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+-// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+-// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+-// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+-// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-//
+-// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
+-//
+-// If you have any questions or problems with our code, please contact:
+-// jhe@cis.poly.edu
+-//
+-
+-#include "unpack.h"
+-
+-pf unpack[17] = {unpack0, unpack1, unpack2, unpack3, unpack4, unpack5, unpack6,
 -		 unpack7, unpack8, unpack9, unpack10, unpack11, unpack12, unpack13,
 -		 unpack16, unpack20, unpack32};
-+         unpack7, unpack8, unpack9, unpack10, unpack11, unpack12, unpack13,
-+         unpack16, unpack20, unpack32};
- 
-+#ifndef KP_OPTIMIZED
- void unpack0(unsigned int* p, unsigned int* w, int BS) {
-   int i;
-   for (i = 0; i < BS; i++) {
-@@ -54,687 +64,1350 @@
- }
- 
- void unpack1(unsigned int* p, unsigned int* w, int BS) {
+-
+-void unpack0(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i++) {
+-    p[i] = 0;
+-  }
+-}
+-
+-void unpack1(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 1) {
 -    p[0] = (w[0] >> 31);
@@ -2877,44 +2987,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[0] >> 1) & 1;
 -    p[31] = (w[0]) & 1;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 1) {
-+        p[0] = (w[0] >> 31);
-+        p[1] = (w[0] >> 30) & 1;
-+        p[2] = (w[0] >> 29) & 1;
-+        p[3] = (w[0] >> 28) & 1;
-+        p[4] = (w[0] >> 27) & 1;
-+        p[5] = (w[0] >> 26) & 1;
-+        p[6] = (w[0] >> 25) & 1;
-+        p[7] = (w[0] >> 24) & 1;
-+        p[8] = (w[0] >> 23) & 1;
-+        p[9] = (w[0] >> 22) & 1;
-+        p[10] = (w[0] >> 21) & 1;
-+        p[11] = (w[0] >> 20) & 1;
-+        p[12] = (w[0] >> 19) & 1;
-+        p[13] = (w[0] >> 18) & 1;
-+        p[14] = (w[0] >> 17) & 1;
-+        p[15] = (w[0] >> 16) & 1;
-+        p[16] = (w[0] >> 15) & 1;
-+        p[17] = (w[0] >> 14) & 1;
-+        p[18] = (w[0] >> 13) & 1;
-+        p[19] = (w[0] >> 12) & 1;
-+        p[20] = (w[0] >> 11) & 1;
-+        p[21] = (w[0] >> 10) & 1;
-+        p[22] = (w[0] >> 9) & 1;
-+        p[23] = (w[0] >> 8) & 1;
-+        p[24] = (w[0] >> 7) & 1;
-+        p[25] = (w[0] >> 6) & 1;
-+        p[26] = (w[0] >> 5) & 1;
-+        p[27] = (w[0] >> 4) & 1;
-+        p[28] = (w[0] >> 3) & 1;
-+        p[29] = (w[0] >> 2) & 1;
-+        p[30] = (w[0] >> 1) & 1;
-+        p[31] = (w[0]) & 1;
-+    }
- }
- 
- void unpack2(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack2(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 2) {
 -    p[0] = (w[0] >> 30);
@@ -2950,44 +3025,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[1] >> 2) & 3;
 -    p[31] = (w[1]) & 3;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 2) {
-+        p[0] = (w[0] >> 30);
-+        p[1] = (w[0] >> 28) & 3;
-+        p[2] = (w[0] >> 26) & 3;
-+        p[3] = (w[0] >> 24) & 3;
-+        p[4] = (w[0] >> 22) & 3;
-+        p[5] = (w[0] >> 20) & 3;
-+        p[6] = (w[0] >> 18) & 3;
-+        p[7] = (w[0] >> 16) & 3;
-+        p[8] = (w[0] >> 14) & 3;
-+        p[9] = (w[0] >> 12) & 3;
-+        p[10] = (w[0] >> 10) & 3;
-+        p[11] = (w[0] >> 8) & 3;
-+        p[12] = (w[0] >> 6) & 3;
-+        p[13] = (w[0] >> 4) & 3;
-+        p[14] = (w[0] >> 2) & 3;
-+        p[15] = (w[0]) & 3;
-+        p[16] = (w[1] >> 30);
-+        p[17] = (w[1] >> 28) & 3;
-+        p[18] = (w[1] >> 26) & 3;
-+        p[19] = (w[1] >> 24) & 3;
-+        p[20] = (w[1] >> 22) & 3;
-+        p[21] = (w[1] >> 20) & 3;
-+        p[22] = (w[1] >> 18) & 3;
-+        p[23] = (w[1] >> 16) & 3;
-+        p[24] = (w[1] >> 14) & 3;
-+        p[25] = (w[1] >> 12) & 3;
-+        p[26] = (w[1] >> 10) & 3;
-+        p[27] = (w[1] >> 8) & 3;
-+        p[28] = (w[1] >> 6) & 3;
-+        p[29] = (w[1] >> 4) & 3;
-+        p[30] = (w[1] >> 2) & 3;
-+        p[31] = (w[1]) & 3;
-+    }
- }
- 
- void unpack3(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack3(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 3) {
 -    p[0] = (w[0] >> 29);
@@ -3025,46 +3065,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[2] >> 3) & 7;
 -    p[31] = (w[2]) & 7;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 3) {
-+        p[0] = (w[0] >> 29);
-+        p[1] = (w[0] >> 26) & 7;
-+        p[2] = (w[0] >> 23) & 7;
-+        p[3] = (w[0] >> 20) & 7;
-+        p[4] = (w[0] >> 17) & 7;
-+        p[5] = (w[0] >> 14) & 7;
-+        p[6] = (w[0] >> 11) & 7;
-+        p[7] = (w[0] >> 8) & 7;
-+        p[8] = (w[0] >> 5) & 7;
-+        p[9] = (w[0] >> 2) & 7;
-+        p[10] = (w[0] << 1) & 7;
-+        p[10] |= (w[1] >> 31);
-+        p[11] = (w[1] >> 28) & 7;
-+        p[12] = (w[1] >> 25) & 7;
-+        p[13] = (w[1] >> 22) & 7;
-+        p[14] = (w[1] >> 19) & 7;
-+        p[15] = (w[1] >> 16) & 7;
-+        p[16] = (w[1] >> 13) & 7;
-+        p[17] = (w[1] >> 10) & 7;
-+        p[18] = (w[1] >> 7) & 7;
-+        p[19] = (w[1] >> 4) & 7;
-+        p[20] = (w[1] >> 1) & 7;
-+        p[21] = (w[1] << 2) & 7;
-+        p[21] |= (w[2] >> 30);
-+        p[22] = (w[2] >> 27) & 7;
-+        p[23] = (w[2] >> 24) & 7;
-+        p[24] = (w[2] >> 21) & 7;
-+        p[25] = (w[2] >> 18) & 7;
-+        p[26] = (w[2] >> 15) & 7;
-+        p[27] = (w[2] >> 12) & 7;
-+        p[28] = (w[2] >> 9) & 7;
-+        p[29] = (w[2] >> 6) & 7;
-+        p[30] = (w[2] >> 3) & 7;
-+        p[31] = (w[2]) & 7;
-+    }
- }
- 
- void unpack4(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack4(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 4) {
 -    p[0] = (w[0] >> 28);
@@ -3100,44 +3103,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[3] >> 4) & 15;
 -    p[31] = (w[3]) & 15;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 4) {
-+        p[0] = (w[0] >> 28);
-+        p[1] = (w[0] >> 24) & 15;
-+        p[2] = (w[0] >> 20) & 15;
-+        p[3] = (w[0] >> 16) & 15;
-+        p[4] = (w[0] >> 12) & 15;
-+        p[5] = (w[0] >> 8) & 15;
-+        p[6] = (w[0] >> 4) & 15;
-+        p[7] = (w[0]) & 15;
-+        p[8] = (w[1] >> 28);
-+        p[9] = (w[1] >> 24) & 15;
-+        p[10] = (w[1] >> 20) & 15;
-+        p[11] = (w[1] >> 16) & 15;
-+        p[12] = (w[1] >> 12) & 15;
-+        p[13] = (w[1] >> 8) & 15;
-+        p[14] = (w[1] >> 4) & 15;
-+        p[15] = (w[1]) & 15;
-+        p[16] = (w[2] >> 28);
-+        p[17] = (w[2] >> 24) & 15;
-+        p[18] = (w[2] >> 20) & 15;
-+        p[19] = (w[2] >> 16) & 15;
-+        p[20] = (w[2] >> 12) & 15;
-+        p[21] = (w[2] >> 8) & 15;
-+        p[22] = (w[2] >> 4) & 15;
-+        p[23] = (w[2]) & 15;
-+        p[24] = (w[3] >> 28);
-+        p[25] = (w[3] >> 24) & 15;
-+        p[26] = (w[3] >> 20) & 15;
-+        p[27] = (w[3] >> 16) & 15;
-+        p[28] = (w[3] >> 12) & 15;
-+        p[29] = (w[3] >> 8) & 15;
-+        p[30] = (w[3] >> 4) & 15;
-+        p[31] = (w[3]) & 15;
-+    }
- }
- 
- void unpack5(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack5(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 5) {
 -    p[0] = (w[0] >> 27);
@@ -3177,48 +3145,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[4] >> 5) & 31;
 -    p[31] = (w[4]) & 31;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 5) {
-+        p[0] = (w[0] >> 27);
-+        p[1] = (w[0] >> 22) & 31;
-+        p[2] = (w[0] >> 17) & 31;
-+        p[3] = (w[0] >> 12) & 31;
-+        p[4] = (w[0] >> 7) & 31;
-+        p[5] = (w[0] >> 2) & 31;
-+        p[6] = (w[0] << 3) & 31;
-+        p[6] |= (w[1] >> 29);
-+        p[7] = (w[1] >> 24) & 31;
-+        p[8] = (w[1] >> 19) & 31;
-+        p[9] = (w[1] >> 14) & 31;
-+        p[10] = (w[1] >> 9) & 31;
-+        p[11] = (w[1] >> 4) & 31;
-+        p[12] = (w[1] << 1) & 31;
-+        p[12] |= (w[2] >> 31);
-+        p[13] = (w[2] >> 26) & 31;
-+        p[14] = (w[2] >> 21) & 31;
-+        p[15] = (w[2] >> 16) & 31;
-+        p[16] = (w[2] >> 11) & 31;
-+        p[17] = (w[2] >> 6) & 31;
-+        p[18] = (w[2] >> 1) & 31;
-+        p[19] = (w[2] << 4) & 31;
-+        p[19] |= (w[3] >> 28);
-+        p[20] = (w[3] >> 23) & 31;
-+        p[21] = (w[3] >> 18) & 31;
-+        p[22] = (w[3] >> 13) & 31;
-+        p[23] = (w[3] >> 8) & 31;
-+        p[24] = (w[3] >> 3) & 31;
-+        p[25] = (w[3] << 2) & 31;
-+        p[25] |= (w[4] >> 30);
-+        p[26] = (w[4] >> 25) & 31;
-+        p[27] = (w[4] >> 20) & 31;
-+        p[28] = (w[4] >> 15) & 31;
-+        p[29] = (w[4] >> 10) & 31;
-+        p[30] = (w[4] >> 5) & 31;
-+        p[31] = (w[4]) & 31;
-+    }
- }
- 
- void unpack6(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack6(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 6) {
 -    p[0] = (w[0] >> 26);
@@ -3258,48 +3187,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[5] >> 6) & 63;
 -    p[31] = (w[5]) & 63;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 6) {
-+        p[0] = (w[0] >> 26);
-+        p[1] = (w[0] >> 20) & 63;
-+        p[2] = (w[0] >> 14) & 63;
-+        p[3] = (w[0] >> 8) & 63;
-+        p[4] = (w[0] >> 2) & 63;
-+        p[5] = (w[0] << 4) & 63;
-+        p[5] |= (w[1] >> 28);
-+        p[6] = (w[1] >> 22) & 63;
-+        p[7] = (w[1] >> 16) & 63;
-+        p[8] = (w[1] >> 10) & 63;
-+        p[9] = (w[1] >> 4) & 63;
-+        p[10] = (w[1] << 2) & 63;
-+        p[10] |= (w[2] >> 30);
-+        p[11] = (w[2] >> 24) & 63;
-+        p[12] = (w[2] >> 18) & 63;
-+        p[13] = (w[2] >> 12) & 63;
-+        p[14] = (w[2] >> 6) & 63;
-+        p[15] = (w[2]) & 63;
-+        p[16] = (w[3] >> 26);
-+        p[17] = (w[3] >> 20) & 63;
-+        p[18] = (w[3] >> 14) & 63;
-+        p[19] = (w[3] >> 8) & 63;
-+        p[20] = (w[3] >> 2) & 63;
-+        p[21] = (w[3] << 4) & 63;
-+        p[21] |= (w[4] >> 28);
-+        p[22] = (w[4] >> 22) & 63;
-+        p[23] = (w[4] >> 16) & 63;
-+        p[24] = (w[4] >> 10) & 63;
-+        p[25] = (w[4] >> 4) & 63;
-+        p[26] = (w[4] << 2) & 63;
-+        p[26] |= (w[5] >> 30);
-+        p[27] = (w[5] >> 24) & 63;
-+        p[28] = (w[5] >> 18) & 63;
-+        p[29] = (w[5] >> 12) & 63;
-+        p[30] = (w[5] >> 6) & 63;
-+        p[31] = (w[5]) & 63;
-+    }
- }
- 
- void unpack7(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack7(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 7) {
 -    p[0] = (w[0] >> 25);
@@ -3341,50 +3231,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[6] >> 7) & 127;
 -    p[31] = (w[6]) & 127;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 7) {
-+        p[0] = (w[0] >> 25);
-+        p[1] = (w[0] >> 18) & 127;
-+        p[2] = (w[0] >> 11) & 127;
-+        p[3] = (w[0] >> 4) & 127;
-+        p[4] = (w[0] << 3) & 127;
-+        p[4] |= (w[1] >> 29);
-+        p[5] = (w[1] >> 22) & 127;
-+        p[6] = (w[1] >> 15) & 127;
-+        p[7] = (w[1] >> 8) & 127;
-+        p[8] = (w[1] >> 1) & 127;
-+        p[9] = (w[1] << 6) & 127;
-+        p[9] |= (w[2] >> 26);
-+        p[10] = (w[2] >> 19) & 127;
-+        p[11] = (w[2] >> 12) & 127;
-+        p[12] = (w[2] >> 5) & 127;
-+        p[13] = (w[2] << 2) & 127;
-+        p[13] |= (w[3] >> 30);
-+        p[14] = (w[3] >> 23) & 127;
-+        p[15] = (w[3] >> 16) & 127;
-+        p[16] = (w[3] >> 9) & 127;
-+        p[17] = (w[3] >> 2) & 127;
-+        p[18] = (w[3] << 5) & 127;
-+        p[18] |= (w[4] >> 27);
-+        p[19] = (w[4] >> 20) & 127;
-+        p[20] = (w[4] >> 13) & 127;
-+        p[21] = (w[4] >> 6) & 127;
-+        p[22] = (w[4] << 1) & 127;
-+        p[22] |= (w[5] >> 31);
-+        p[23] = (w[5] >> 24) & 127;
-+        p[24] = (w[5] >> 17) & 127;
-+        p[25] = (w[5] >> 10) & 127;
-+        p[26] = (w[5] >> 3) & 127;
-+        p[27] = (w[5] << 4) & 127;
-+        p[27] |= (w[6] >> 28);
-+        p[28] = (w[6] >> 21) & 127;
-+        p[29] = (w[6] >> 14) & 127;
-+        p[30] = (w[6] >> 7) & 127;
-+        p[31] = (w[6]) & 127;
-+    }
- }
- 
- void unpack8(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack8(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 8) {
 -    p[0] = (w[0] >> 24);
@@ -3420,44 +3269,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[7] >> 8) & 255;
 -    p[31] = (w[7]) & 255;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 8) {
-+        p[0] = (w[0] >> 24);
-+        p[1] = (w[0] >> 16) & 255;
-+        p[2] = (w[0] >> 8) & 255;
-+        p[3] = (w[0]) & 255;
-+        p[4] = (w[1] >> 24);
-+        p[5] = (w[1] >> 16) & 255;
-+        p[6] = (w[1] >> 8) & 255;
-+        p[7] = (w[1]) & 255;
-+        p[8] = (w[2] >> 24);
-+        p[9] = (w[2] >> 16) & 255;
-+        p[10] = (w[2] >> 8) & 255;
-+        p[11] = (w[2]) & 255;
-+        p[12] = (w[3] >> 24);
-+        p[13] = (w[3] >> 16) & 255;
-+        p[14] = (w[3] >> 8) & 255;
-+        p[15] = (w[3]) & 255;
-+        p[16] = (w[4] >> 24);
-+        p[17] = (w[4] >> 16) & 255;
-+        p[18] = (w[4] >> 8) & 255;
-+        p[19] = (w[4]) & 255;
-+        p[20] = (w[5] >> 24);
-+        p[21] = (w[5] >> 16) & 255;
-+        p[22] = (w[5] >> 8) & 255;
-+        p[23] = (w[5]) & 255;
-+        p[24] = (w[6] >> 24);
-+        p[25] = (w[6] >> 16) & 255;
-+        p[26] = (w[6] >> 8) & 255;
-+        p[27] = (w[6]) & 255;
-+        p[28] = (w[7] >> 24);
-+        p[29] = (w[7] >> 16) & 255;
-+        p[30] = (w[7] >> 8) & 255;
-+        p[31] = (w[7]) & 255;
-+    }
- }
- 
- void unpack9(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack9(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 9) {
 -    p[0] = (w[0] >> 23);
@@ -3501,52 +3315,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[8] >> 9) & 511;
 -    p[31] = (w[8]) & 511;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 9) {
-+        p[0] = (w[0] >> 23);
-+        p[1] = (w[0] >> 14) & 511;
-+        p[2] = (w[0] >> 5) & 511;
-+        p[3] = (w[0] << 4) & 511;
-+        p[3] |= (w[1] >> 28);
-+        p[4] = (w[1] >> 19) & 511;
-+        p[5] = (w[1] >> 10) & 511;
-+        p[6] = (w[1] >> 1) & 511;
-+        p[7] = (w[1] << 8) & 511;
-+        p[7] |= (w[2] >> 24);
-+        p[8] = (w[2] >> 15) & 511;
-+        p[9] = (w[2] >> 6) & 511;
-+        p[10] = (w[2] << 3) & 511;
-+        p[10] |= (w[3] >> 29);
-+        p[11] = (w[3] >> 20) & 511;
-+        p[12] = (w[3] >> 11) & 511;
-+        p[13] = (w[3] >> 2) & 511;
-+        p[14] = (w[3] << 7) & 511;
-+        p[14] |= (w[4] >> 25);
-+        p[15] = (w[4] >> 16) & 511;
-+        p[16] = (w[4] >> 7) & 511;
-+        p[17] = (w[4] << 2) & 511;
-+        p[17] |= (w[5] >> 30);
-+        p[18] = (w[5] >> 21) & 511;
-+        p[19] = (w[5] >> 12) & 511;
-+        p[20] = (w[5] >> 3) & 511;
-+        p[21] = (w[5] << 6) & 511;
-+        p[21] |= (w[6] >> 26);
-+        p[22] = (w[6] >> 17) & 511;
-+        p[23] = (w[6] >> 8) & 511;
-+        p[24] = (w[6] << 1) & 511;
-+        p[24] |= (w[7] >> 31);
-+        p[25] = (w[7] >> 22) & 511;
-+        p[26] = (w[7] >> 13) & 511;
-+        p[27] = (w[7] >> 4) & 511;
-+        p[28] = (w[7] << 5) & 511;
-+        p[28] |= (w[8] >> 27);
-+        p[29] = (w[8] >> 18) & 511;
-+        p[30] = (w[8] >> 9) & 511;
-+        p[31] = (w[8]) & 511;
-+    }
- }
- 
- void unpack10(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack10(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 10) {
 -    p[0] = (w[0] >> 22);
@@ -3590,52 +3361,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[9] >> 10) & 1023;
 -    p[31] = (w[9]) & 1023;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 10) {
-+        p[0] = (w[0] >> 22);
-+        p[1] = (w[0] >> 12) & 1023;
-+        p[2] = (w[0] >> 2) & 1023;
-+        p[3] = (w[0] << 8) & 1023;
-+        p[3] |= (w[1] >> 24);
-+        p[4] = (w[1] >> 14) & 1023;
-+        p[5] = (w[1] >> 4) & 1023;
-+        p[6] = (w[1] << 6) & 1023;
-+        p[6] |= (w[2] >> 26);
-+        p[7] = (w[2] >> 16) & 1023;
-+        p[8] = (w[2] >> 6) & 1023;
-+        p[9] = (w[2] << 4) & 1023;
-+        p[9] |= (w[3] >> 28);
-+        p[10] = (w[3] >> 18) & 1023;
-+        p[11] = (w[3] >> 8) & 1023;
-+        p[12] = (w[3] << 2) & 1023;
-+        p[12] |= (w[4] >> 30);
-+        p[13] = (w[4] >> 20) & 1023;
-+        p[14] = (w[4] >> 10) & 1023;
-+        p[15] = (w[4]) & 1023;
-+        p[16] = (w[5] >> 22);
-+        p[17] = (w[5] >> 12) & 1023;
-+        p[18] = (w[5] >> 2) & 1023;
-+        p[19] = (w[5] << 8) & 1023;
-+        p[19] |= (w[6] >> 24);
-+        p[20] = (w[6] >> 14) & 1023;
-+        p[21] = (w[6] >> 4) & 1023;
-+        p[22] = (w[6] << 6) & 1023;
-+        p[22] |= (w[7] >> 26);
-+        p[23] = (w[7] >> 16) & 1023;
-+        p[24] = (w[7] >> 6) & 1023;
-+        p[25] = (w[7] << 4) & 1023;
-+        p[25] |= (w[8] >> 28);
-+        p[26] = (w[8] >> 18) & 1023;
-+        p[27] = (w[8] >> 8) & 1023;
-+        p[28] = (w[8] << 2) & 1023;
-+        p[28] |= (w[9] >> 30);
-+        p[29] = (w[9] >> 20) & 1023;
-+        p[30] = (w[9] >> 10) & 1023;
-+        p[31] = (w[9]) & 1023;
-+    }
- }
- 
- void unpack11(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack11(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 11) {
 -    p[0] = (w[0] >> 21);
@@ -3681,54 +3409,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[10] >> 11) & 2047;
 -    p[31] = (w[10]) & 2047;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 11) {
-+        p[0] = (w[0] >> 21);
-+        p[1] = (w[0] >> 10) & 2047;
-+        p[2] = (w[0] << 1) & 2047;
-+        p[2] |= (w[1] >> 31);
-+        p[3] = (w[1] >> 20) & 2047;
-+        p[4] = (w[1] >> 9) & 2047;
-+        p[5] = (w[1] << 2) & 2047;
-+        p[5] |= (w[2] >> 30);
-+        p[6] = (w[2] >> 19) & 2047;
-+        p[7] = (w[2] >> 8) & 2047;
-+        p[8] = (w[2] << 3) & 2047;
-+        p[8] |= (w[3] >> 29);
-+        p[9] = (w[3] >> 18) & 2047;
-+        p[10] = (w[3] >> 7) & 2047;
-+        p[11] = (w[3] << 4) & 2047;
-+        p[11] |= (w[4] >> 28);
-+        p[12] = (w[4] >> 17) & 2047;
-+        p[13] = (w[4] >> 6) & 2047;
-+        p[14] = (w[4] << 5) & 2047;
-+        p[14] |= (w[5] >> 27);
-+        p[15] = (w[5] >> 16) & 2047;
-+        p[16] = (w[5] >> 5) & 2047;
-+        p[17] = (w[5] << 6) & 2047;
-+        p[17] |= (w[6] >> 26);
-+        p[18] = (w[6] >> 15) & 2047;
-+        p[19] = (w[6] >> 4) & 2047;
-+        p[20] = (w[6] << 7) & 2047;
-+        p[20] |= (w[7] >> 25);
-+        p[21] = (w[7] >> 14) & 2047;
-+        p[22] = (w[7] >> 3) & 2047;
-+        p[23] = (w[7] << 8) & 2047;
-+        p[23] |= (w[8] >> 24);
-+        p[24] = (w[8] >> 13) & 2047;
-+        p[25] = (w[8] >> 2) & 2047;
-+        p[26] = (w[8] << 9) & 2047;
-+        p[26] |= (w[9] >> 23);
-+        p[27] = (w[9] >> 12) & 2047;
-+        p[28] = (w[9] >> 1) & 2047;
-+        p[29] = (w[9] << 10) & 2047;
-+        p[29] |= (w[10] >> 22);
-+        p[30] = (w[10] >> 11) & 2047;
-+        p[31] = (w[10]) & 2047;
-+    }
- }
- 
- void unpack12(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack12(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 12) {
 -    p[0] = (w[0] >> 20);
@@ -3772,52 +3455,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[11] >> 12) & 4095;
 -    p[31] = (w[11]) & 4095;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 12) {
-+        p[0] = (w[0] >> 20);
-+        p[1] = (w[0] >> 8) & 4095;
-+        p[2] = (w[0] << 4) & 4095;
-+        p[2] |= (w[1] >> 28);
-+        p[3] = (w[1] >> 16) & 4095;
-+        p[4] = (w[1] >> 4) & 4095;
-+        p[5] = (w[1] << 8) & 4095;
-+        p[5] |= (w[2] >> 24);
-+        p[6] = (w[2] >> 12) & 4095;
-+        p[7] = (w[2]) & 4095;
-+        p[8] = (w[3] >> 20);
-+        p[9] = (w[3] >> 8) & 4095;
-+        p[10] = (w[3] << 4) & 4095;
-+        p[10] |= (w[4] >> 28);
-+        p[11] = (w[4] >> 16) & 4095;
-+        p[12] = (w[4] >> 4) & 4095;
-+        p[13] = (w[4] << 8) & 4095;
-+        p[13] |= (w[5] >> 24);
-+        p[14] = (w[5] >> 12) & 4095;
-+        p[15] = (w[5]) & 4095;
-+        p[16] = (w[6] >> 20);
-+        p[17] = (w[6] >> 8) & 4095;
-+        p[18] = (w[6] << 4) & 4095;
-+        p[18] |= (w[7] >> 28);
-+        p[19] = (w[7] >> 16) & 4095;
-+        p[20] = (w[7] >> 4) & 4095;
-+        p[21] = (w[7] << 8) & 4095;
-+        p[21] |= (w[8] >> 24);
-+        p[22] = (w[8] >> 12) & 4095;
-+        p[23] = (w[8]) & 4095;
-+        p[24] = (w[9] >> 20);
-+        p[25] = (w[9] >> 8) & 4095;
-+        p[26] = (w[9] << 4) & 4095;
-+        p[26] |= (w[10] >> 28);
-+        p[27] = (w[10] >> 16) & 4095;
-+        p[28] = (w[10] >> 4) & 4095;
-+        p[29] = (w[10] << 8) & 4095;
-+        p[29] |= (w[11] >> 24);
-+        p[30] = (w[11] >> 12) & 4095;
-+        p[31] = (w[11]) & 4095;
-+    }
- }
- 
- void unpack13(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack13(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 13) {
 -    p[0] = (w[0] >> 19);
@@ -3865,56 +3505,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[12] >> 13) & 8191;
 -    p[31] = (w[12]) & 8191;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 13) {
-+        p[0] = (w[0] >> 19);
-+        p[1] = (w[0] >> 6) & 8191;
-+        p[2] = (w[0] << 7) & 8191;
-+        p[2] |= (w[1] >> 25);
-+        p[3] = (w[1] >> 12) & 8191;
-+        p[4] = (w[1] << 1) & 8191;
-+        p[4] |= (w[2] >> 31);
-+        p[5] = (w[2] >> 18) & 8191;
-+        p[6] = (w[2] >> 5) & 8191;
-+        p[7] = (w[2] << 8) & 8191;
-+        p[7] |= (w[3] >> 24);
-+        p[8] = (w[3] >> 11) & 8191;
-+        p[9] = (w[3] << 2) & 8191;
-+        p[9] |= (w[4] >> 30);
-+        p[10] = (w[4] >> 17) & 8191;
-+        p[11] = (w[4] >> 4) & 8191;
-+        p[12] = (w[4] << 9) & 8191;
-+        p[12] |= (w[5] >> 23);
-+        p[13] = (w[5] >> 10) & 8191;
-+        p[14] = (w[5] << 3) & 8191;
-+        p[14] |= (w[6] >> 29);
-+        p[15] = (w[6] >> 16) & 8191;
-+        p[16] = (w[6] >> 3) & 8191;
-+        p[17] = (w[6] << 10) & 8191;
-+        p[17] |= (w[7] >> 22);
-+        p[18] = (w[7] >> 9) & 8191;
-+        p[19] = (w[7] << 4) & 8191;
-+        p[19] |= (w[8] >> 28);
-+        p[20] = (w[8] >> 15) & 8191;
-+        p[21] = (w[8] >> 2) & 8191;
-+        p[22] = (w[8] << 11) & 8191;
-+        p[22] |= (w[9] >> 21);
-+        p[23] = (w[9] >> 8) & 8191;
-+        p[24] = (w[9] << 5) & 8191;
-+        p[24] |= (w[10] >> 27);
-+        p[25] = (w[10] >> 14) & 8191;
-+        p[26] = (w[10] >> 1) & 8191;
-+        p[27] = (w[10] << 12) & 8191;
-+        p[27] |= (w[11] >> 20);
-+        p[28] = (w[11] >> 7) & 8191;
-+        p[29] = (w[11] << 6) & 8191;
-+        p[29] |= (w[12] >> 26);
-+        p[30] = (w[12] >> 13) & 8191;
-+        p[31] = (w[12]) & 8191;
-+    }
- }
- 
- void unpack16(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack16(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 16) {
 -    p[0] = (w[0] >> 16);
@@ -3950,44 +3543,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] = (w[15] >> 16);
 -    p[31] = (w[15]) & 65535;
 -  }
-+    int i;
-+    for (i = 0; i < BS; i += 32, p += 32, w += 16) {
-+        p[0] = (w[0] >> 16);
-+        p[1] = (w[0]) & 65535;
-+        p[2] = (w[1] >> 16);
-+        p[3] = (w[1]) & 65535;
-+        p[4] = (w[2] >> 16);
-+        p[5] = (w[2]) & 65535;
-+        p[6] = (w[3] >> 16);
-+        p[7] = (w[3]) & 65535;
-+        p[8] = (w[4] >> 16);
-+        p[9] = (w[4]) & 65535;
-+        p[10] = (w[5] >> 16);
-+        p[11] = (w[5]) & 65535;
-+        p[12] = (w[6] >> 16);
-+        p[13] = (w[6]) & 65535;
-+        p[14] = (w[7] >> 16);
-+        p[15] = (w[7]) & 65535;
-+        p[16] = (w[8] >> 16);
-+        p[17] = (w[8]) & 65535;
-+        p[18] = (w[9] >> 16);
-+        p[19] = (w[9]) & 65535;
-+        p[20] = (w[10] >> 16);
-+        p[21] = (w[10]) & 65535;
-+        p[22] = (w[11] >> 16);
-+        p[23] = (w[11]) & 65535;
-+        p[24] = (w[12] >> 16);
-+        p[25] = (w[12]) & 65535;
-+        p[26] = (w[13] >> 16);
-+        p[27] = (w[13]) & 65535;
-+        p[28] = (w[14] >> 16);
-+        p[29] = (w[14]) & 65535;
-+        p[30] = (w[15] >> 16);
-+        p[31] = (w[15]) & 65535;
-+    }
- }
- 
- void unpack20(unsigned int* p, unsigned int* w, int BS) {
+-}
+-
+-void unpack20(unsigned int* p, unsigned int* w, int BS) {
 -  int i;
 -  for (i = 0; i < BS; i += 32, p += 32, w += 20) {
 -    p[0] = (w[0] >> 12);
@@ -4039,6 +3597,705 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 -    p[30] |= (w[19] >> 20);
 -    p[31] = (w[19]) & ((1 << 20) - 1);
 -  }
+-}
+-
+-void unpack32(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 32) {
+-    p[0] = w[0];
+-    p[1] = w[1];
+-    p[2] = w[2];
+-    p[3] = w[3];
+-    p[4] = w[4];
+-    p[5] = w[5];
+-    p[6] = w[6];
+-    p[7] = w[7];
+-    p[8] = w[8];
+-    p[9] = w[9];
+-    p[10] = w[10];
+-    p[11] = w[11];
+-    p[12] = w[12];
+-    p[13] = w[13];
+-    p[14] = w[14];
+-    p[15] = w[15];
+-    p[16] = w[16];
+-    p[17] = w[17];
+-    p[18] = w[18];
+-    p[19] = w[19];
+-    p[20] = w[20];
+-    p[21] = w[21];
+-    p[22] = w[22];
+-    p[23] = w[23];
+-    p[24] = w[24];
+-    p[25] = w[25];
+-    p[26] = w[26];
+-    p[27] = w[27];
+-    p[28] = w[28];
+-    p[29] = w[29];
+-    p[30] = w[30];
+-    p[31] = w[31];
+-  }
+-}
++////
++// Copyright (c) 2012 Universidad de Concepción, Chile.
++//
++// Author: Diego Caro
++//
++// @UDEC_LICENSE_HEADER_START@
++//
++// @UDEC_LICENSE_HEADER_END@
++
++////
++// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
++//
++// Redistribution and use in source and binary forms, with or without
++// modification, are permitted provided that the following conditions are met:
++//
++//  1. Redistributions of source code must retain the above copyright notice,
++//     this list of conditions and the following disclaimer.
++//  2. Redistributions in binary form must reproduce the above copyright notice,
++//     this list of conditions and the following disclaimer in the documentation
++//     and/or other materials provided with the distribution.
++//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
++//     of its contributors may be used to endorse or promote products derived
++//     from this software without specific prior written permission.
++//
++// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++//
++// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
++//
++// If you have any questions or problems with our code, please contact:
++// jhe@cis.poly.edu
++//
++
++////
++// Modifications:
++// - 2025 BoostKit: Use the NEON vector instruction for data unpacking to optimize performance,
++// controlled by the macro KP_OPTIMIZED.
++
++#ifdef KP_OPTIMIZED
++#include <stddef.h>
++#include <arm_neon.h>
++#endif
++#include "unpack.h"
++
++pf unpack[17] = {unpack0, unpack1, unpack2, unpack3, unpack4, unpack5, unpack6,
++         unpack7, unpack8, unpack9, unpack10, unpack11, unpack12, unpack13,
++         unpack16, unpack20, unpack32};
++
++#ifndef KP_OPTIMIZED
++void unpack0(unsigned int* p, unsigned int* w, int BS) {
++  int i;
++  for (i = 0; i < BS; i++) {
++    p[i] = 0;
++  }
++}
++
++void unpack1(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 1) {
++        p[0] = (w[0] >> 31);
++        p[1] = (w[0] >> 30) & 1;
++        p[2] = (w[0] >> 29) & 1;
++        p[3] = (w[0] >> 28) & 1;
++        p[4] = (w[0] >> 27) & 1;
++        p[5] = (w[0] >> 26) & 1;
++        p[6] = (w[0] >> 25) & 1;
++        p[7] = (w[0] >> 24) & 1;
++        p[8] = (w[0] >> 23) & 1;
++        p[9] = (w[0] >> 22) & 1;
++        p[10] = (w[0] >> 21) & 1;
++        p[11] = (w[0] >> 20) & 1;
++        p[12] = (w[0] >> 19) & 1;
++        p[13] = (w[0] >> 18) & 1;
++        p[14] = (w[0] >> 17) & 1;
++        p[15] = (w[0] >> 16) & 1;
++        p[16] = (w[0] >> 15) & 1;
++        p[17] = (w[0] >> 14) & 1;
++        p[18] = (w[0] >> 13) & 1;
++        p[19] = (w[0] >> 12) & 1;
++        p[20] = (w[0] >> 11) & 1;
++        p[21] = (w[0] >> 10) & 1;
++        p[22] = (w[0] >> 9) & 1;
++        p[23] = (w[0] >> 8) & 1;
++        p[24] = (w[0] >> 7) & 1;
++        p[25] = (w[0] >> 6) & 1;
++        p[26] = (w[0] >> 5) & 1;
++        p[27] = (w[0] >> 4) & 1;
++        p[28] = (w[0] >> 3) & 1;
++        p[29] = (w[0] >> 2) & 1;
++        p[30] = (w[0] >> 1) & 1;
++        p[31] = (w[0]) & 1;
++    }
++}
++
++void unpack2(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 2) {
++        p[0] = (w[0] >> 30);
++        p[1] = (w[0] >> 28) & 3;
++        p[2] = (w[0] >> 26) & 3;
++        p[3] = (w[0] >> 24) & 3;
++        p[4] = (w[0] >> 22) & 3;
++        p[5] = (w[0] >> 20) & 3;
++        p[6] = (w[0] >> 18) & 3;
++        p[7] = (w[0] >> 16) & 3;
++        p[8] = (w[0] >> 14) & 3;
++        p[9] = (w[0] >> 12) & 3;
++        p[10] = (w[0] >> 10) & 3;
++        p[11] = (w[0] >> 8) & 3;
++        p[12] = (w[0] >> 6) & 3;
++        p[13] = (w[0] >> 4) & 3;
++        p[14] = (w[0] >> 2) & 3;
++        p[15] = (w[0]) & 3;
++        p[16] = (w[1] >> 30);
++        p[17] = (w[1] >> 28) & 3;
++        p[18] = (w[1] >> 26) & 3;
++        p[19] = (w[1] >> 24) & 3;
++        p[20] = (w[1] >> 22) & 3;
++        p[21] = (w[1] >> 20) & 3;
++        p[22] = (w[1] >> 18) & 3;
++        p[23] = (w[1] >> 16) & 3;
++        p[24] = (w[1] >> 14) & 3;
++        p[25] = (w[1] >> 12) & 3;
++        p[26] = (w[1] >> 10) & 3;
++        p[27] = (w[1] >> 8) & 3;
++        p[28] = (w[1] >> 6) & 3;
++        p[29] = (w[1] >> 4) & 3;
++        p[30] = (w[1] >> 2) & 3;
++        p[31] = (w[1]) & 3;
++    }
++}
++
++void unpack3(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 3) {
++        p[0] = (w[0] >> 29);
++        p[1] = (w[0] >> 26) & 7;
++        p[2] = (w[0] >> 23) & 7;
++        p[3] = (w[0] >> 20) & 7;
++        p[4] = (w[0] >> 17) & 7;
++        p[5] = (w[0] >> 14) & 7;
++        p[6] = (w[0] >> 11) & 7;
++        p[7] = (w[0] >> 8) & 7;
++        p[8] = (w[0] >> 5) & 7;
++        p[9] = (w[0] >> 2) & 7;
++        p[10] = (w[0] << 1) & 7;
++        p[10] |= (w[1] >> 31);
++        p[11] = (w[1] >> 28) & 7;
++        p[12] = (w[1] >> 25) & 7;
++        p[13] = (w[1] >> 22) & 7;
++        p[14] = (w[1] >> 19) & 7;
++        p[15] = (w[1] >> 16) & 7;
++        p[16] = (w[1] >> 13) & 7;
++        p[17] = (w[1] >> 10) & 7;
++        p[18] = (w[1] >> 7) & 7;
++        p[19] = (w[1] >> 4) & 7;
++        p[20] = (w[1] >> 1) & 7;
++        p[21] = (w[1] << 2) & 7;
++        p[21] |= (w[2] >> 30);
++        p[22] = (w[2] >> 27) & 7;
++        p[23] = (w[2] >> 24) & 7;
++        p[24] = (w[2] >> 21) & 7;
++        p[25] = (w[2] >> 18) & 7;
++        p[26] = (w[2] >> 15) & 7;
++        p[27] = (w[2] >> 12) & 7;
++        p[28] = (w[2] >> 9) & 7;
++        p[29] = (w[2] >> 6) & 7;
++        p[30] = (w[2] >> 3) & 7;
++        p[31] = (w[2]) & 7;
++    }
++}
++
++void unpack4(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 4) {
++        p[0] = (w[0] >> 28);
++        p[1] = (w[0] >> 24) & 15;
++        p[2] = (w[0] >> 20) & 15;
++        p[3] = (w[0] >> 16) & 15;
++        p[4] = (w[0] >> 12) & 15;
++        p[5] = (w[0] >> 8) & 15;
++        p[6] = (w[0] >> 4) & 15;
++        p[7] = (w[0]) & 15;
++        p[8] = (w[1] >> 28);
++        p[9] = (w[1] >> 24) & 15;
++        p[10] = (w[1] >> 20) & 15;
++        p[11] = (w[1] >> 16) & 15;
++        p[12] = (w[1] >> 12) & 15;
++        p[13] = (w[1] >> 8) & 15;
++        p[14] = (w[1] >> 4) & 15;
++        p[15] = (w[1]) & 15;
++        p[16] = (w[2] >> 28);
++        p[17] = (w[2] >> 24) & 15;
++        p[18] = (w[2] >> 20) & 15;
++        p[19] = (w[2] >> 16) & 15;
++        p[20] = (w[2] >> 12) & 15;
++        p[21] = (w[2] >> 8) & 15;
++        p[22] = (w[2] >> 4) & 15;
++        p[23] = (w[2]) & 15;
++        p[24] = (w[3] >> 28);
++        p[25] = (w[3] >> 24) & 15;
++        p[26] = (w[3] >> 20) & 15;
++        p[27] = (w[3] >> 16) & 15;
++        p[28] = (w[3] >> 12) & 15;
++        p[29] = (w[3] >> 8) & 15;
++        p[30] = (w[3] >> 4) & 15;
++        p[31] = (w[3]) & 15;
++    }
++}
++
++void unpack5(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 5) {
++        p[0] = (w[0] >> 27);
++        p[1] = (w[0] >> 22) & 31;
++        p[2] = (w[0] >> 17) & 31;
++        p[3] = (w[0] >> 12) & 31;
++        p[4] = (w[0] >> 7) & 31;
++        p[5] = (w[0] >> 2) & 31;
++        p[6] = (w[0] << 3) & 31;
++        p[6] |= (w[1] >> 29);
++        p[7] = (w[1] >> 24) & 31;
++        p[8] = (w[1] >> 19) & 31;
++        p[9] = (w[1] >> 14) & 31;
++        p[10] = (w[1] >> 9) & 31;
++        p[11] = (w[1] >> 4) & 31;
++        p[12] = (w[1] << 1) & 31;
++        p[12] |= (w[2] >> 31);
++        p[13] = (w[2] >> 26) & 31;
++        p[14] = (w[2] >> 21) & 31;
++        p[15] = (w[2] >> 16) & 31;
++        p[16] = (w[2] >> 11) & 31;
++        p[17] = (w[2] >> 6) & 31;
++        p[18] = (w[2] >> 1) & 31;
++        p[19] = (w[2] << 4) & 31;
++        p[19] |= (w[3] >> 28);
++        p[20] = (w[3] >> 23) & 31;
++        p[21] = (w[3] >> 18) & 31;
++        p[22] = (w[3] >> 13) & 31;
++        p[23] = (w[3] >> 8) & 31;
++        p[24] = (w[3] >> 3) & 31;
++        p[25] = (w[3] << 2) & 31;
++        p[25] |= (w[4] >> 30);
++        p[26] = (w[4] >> 25) & 31;
++        p[27] = (w[4] >> 20) & 31;
++        p[28] = (w[4] >> 15) & 31;
++        p[29] = (w[4] >> 10) & 31;
++        p[30] = (w[4] >> 5) & 31;
++        p[31] = (w[4]) & 31;
++    }
++}
++
++void unpack6(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 6) {
++        p[0] = (w[0] >> 26);
++        p[1] = (w[0] >> 20) & 63;
++        p[2] = (w[0] >> 14) & 63;
++        p[3] = (w[0] >> 8) & 63;
++        p[4] = (w[0] >> 2) & 63;
++        p[5] = (w[0] << 4) & 63;
++        p[5] |= (w[1] >> 28);
++        p[6] = (w[1] >> 22) & 63;
++        p[7] = (w[1] >> 16) & 63;
++        p[8] = (w[1] >> 10) & 63;
++        p[9] = (w[1] >> 4) & 63;
++        p[10] = (w[1] << 2) & 63;
++        p[10] |= (w[2] >> 30);
++        p[11] = (w[2] >> 24) & 63;
++        p[12] = (w[2] >> 18) & 63;
++        p[13] = (w[2] >> 12) & 63;
++        p[14] = (w[2] >> 6) & 63;
++        p[15] = (w[2]) & 63;
++        p[16] = (w[3] >> 26);
++        p[17] = (w[3] >> 20) & 63;
++        p[18] = (w[3] >> 14) & 63;
++        p[19] = (w[3] >> 8) & 63;
++        p[20] = (w[3] >> 2) & 63;
++        p[21] = (w[3] << 4) & 63;
++        p[21] |= (w[4] >> 28);
++        p[22] = (w[4] >> 22) & 63;
++        p[23] = (w[4] >> 16) & 63;
++        p[24] = (w[4] >> 10) & 63;
++        p[25] = (w[4] >> 4) & 63;
++        p[26] = (w[4] << 2) & 63;
++        p[26] |= (w[5] >> 30);
++        p[27] = (w[5] >> 24) & 63;
++        p[28] = (w[5] >> 18) & 63;
++        p[29] = (w[5] >> 12) & 63;
++        p[30] = (w[5] >> 6) & 63;
++        p[31] = (w[5]) & 63;
++    }
++}
++
++void unpack7(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 7) {
++        p[0] = (w[0] >> 25);
++        p[1] = (w[0] >> 18) & 127;
++        p[2] = (w[0] >> 11) & 127;
++        p[3] = (w[0] >> 4) & 127;
++        p[4] = (w[0] << 3) & 127;
++        p[4] |= (w[1] >> 29);
++        p[5] = (w[1] >> 22) & 127;
++        p[6] = (w[1] >> 15) & 127;
++        p[7] = (w[1] >> 8) & 127;
++        p[8] = (w[1] >> 1) & 127;
++        p[9] = (w[1] << 6) & 127;
++        p[9] |= (w[2] >> 26);
++        p[10] = (w[2] >> 19) & 127;
++        p[11] = (w[2] >> 12) & 127;
++        p[12] = (w[2] >> 5) & 127;
++        p[13] = (w[2] << 2) & 127;
++        p[13] |= (w[3] >> 30);
++        p[14] = (w[3] >> 23) & 127;
++        p[15] = (w[3] >> 16) & 127;
++        p[16] = (w[3] >> 9) & 127;
++        p[17] = (w[3] >> 2) & 127;
++        p[18] = (w[3] << 5) & 127;
++        p[18] |= (w[4] >> 27);
++        p[19] = (w[4] >> 20) & 127;
++        p[20] = (w[4] >> 13) & 127;
++        p[21] = (w[4] >> 6) & 127;
++        p[22] = (w[4] << 1) & 127;
++        p[22] |= (w[5] >> 31);
++        p[23] = (w[5] >> 24) & 127;
++        p[24] = (w[5] >> 17) & 127;
++        p[25] = (w[5] >> 10) & 127;
++        p[26] = (w[5] >> 3) & 127;
++        p[27] = (w[5] << 4) & 127;
++        p[27] |= (w[6] >> 28);
++        p[28] = (w[6] >> 21) & 127;
++        p[29] = (w[6] >> 14) & 127;
++        p[30] = (w[6] >> 7) & 127;
++        p[31] = (w[6]) & 127;
++    }
++}
++
++void unpack8(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 8) {
++        p[0] = (w[0] >> 24);
++        p[1] = (w[0] >> 16) & 255;
++        p[2] = (w[0] >> 8) & 255;
++        p[3] = (w[0]) & 255;
++        p[4] = (w[1] >> 24);
++        p[5] = (w[1] >> 16) & 255;
++        p[6] = (w[1] >> 8) & 255;
++        p[7] = (w[1]) & 255;
++        p[8] = (w[2] >> 24);
++        p[9] = (w[2] >> 16) & 255;
++        p[10] = (w[2] >> 8) & 255;
++        p[11] = (w[2]) & 255;
++        p[12] = (w[3] >> 24);
++        p[13] = (w[3] >> 16) & 255;
++        p[14] = (w[3] >> 8) & 255;
++        p[15] = (w[3]) & 255;
++        p[16] = (w[4] >> 24);
++        p[17] = (w[4] >> 16) & 255;
++        p[18] = (w[4] >> 8) & 255;
++        p[19] = (w[4]) & 255;
++        p[20] = (w[5] >> 24);
++        p[21] = (w[5] >> 16) & 255;
++        p[22] = (w[5] >> 8) & 255;
++        p[23] = (w[5]) & 255;
++        p[24] = (w[6] >> 24);
++        p[25] = (w[6] >> 16) & 255;
++        p[26] = (w[6] >> 8) & 255;
++        p[27] = (w[6]) & 255;
++        p[28] = (w[7] >> 24);
++        p[29] = (w[7] >> 16) & 255;
++        p[30] = (w[7] >> 8) & 255;
++        p[31] = (w[7]) & 255;
++    }
++}
++
++void unpack9(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 9) {
++        p[0] = (w[0] >> 23);
++        p[1] = (w[0] >> 14) & 511;
++        p[2] = (w[0] >> 5) & 511;
++        p[3] = (w[0] << 4) & 511;
++        p[3] |= (w[1] >> 28);
++        p[4] = (w[1] >> 19) & 511;
++        p[5] = (w[1] >> 10) & 511;
++        p[6] = (w[1] >> 1) & 511;
++        p[7] = (w[1] << 8) & 511;
++        p[7] |= (w[2] >> 24);
++        p[8] = (w[2] >> 15) & 511;
++        p[9] = (w[2] >> 6) & 511;
++        p[10] = (w[2] << 3) & 511;
++        p[10] |= (w[3] >> 29);
++        p[11] = (w[3] >> 20) & 511;
++        p[12] = (w[3] >> 11) & 511;
++        p[13] = (w[3] >> 2) & 511;
++        p[14] = (w[3] << 7) & 511;
++        p[14] |= (w[4] >> 25);
++        p[15] = (w[4] >> 16) & 511;
++        p[16] = (w[4] >> 7) & 511;
++        p[17] = (w[4] << 2) & 511;
++        p[17] |= (w[5] >> 30);
++        p[18] = (w[5] >> 21) & 511;
++        p[19] = (w[5] >> 12) & 511;
++        p[20] = (w[5] >> 3) & 511;
++        p[21] = (w[5] << 6) & 511;
++        p[21] |= (w[6] >> 26);
++        p[22] = (w[6] >> 17) & 511;
++        p[23] = (w[6] >> 8) & 511;
++        p[24] = (w[6] << 1) & 511;
++        p[24] |= (w[7] >> 31);
++        p[25] = (w[7] >> 22) & 511;
++        p[26] = (w[7] >> 13) & 511;
++        p[27] = (w[7] >> 4) & 511;
++        p[28] = (w[7] << 5) & 511;
++        p[28] |= (w[8] >> 27);
++        p[29] = (w[8] >> 18) & 511;
++        p[30] = (w[8] >> 9) & 511;
++        p[31] = (w[8]) & 511;
++    }
++}
++
++void unpack10(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 10) {
++        p[0] = (w[0] >> 22);
++        p[1] = (w[0] >> 12) & 1023;
++        p[2] = (w[0] >> 2) & 1023;
++        p[3] = (w[0] << 8) & 1023;
++        p[3] |= (w[1] >> 24);
++        p[4] = (w[1] >> 14) & 1023;
++        p[5] = (w[1] >> 4) & 1023;
++        p[6] = (w[1] << 6) & 1023;
++        p[6] |= (w[2] >> 26);
++        p[7] = (w[2] >> 16) & 1023;
++        p[8] = (w[2] >> 6) & 1023;
++        p[9] = (w[2] << 4) & 1023;
++        p[9] |= (w[3] >> 28);
++        p[10] = (w[3] >> 18) & 1023;
++        p[11] = (w[3] >> 8) & 1023;
++        p[12] = (w[3] << 2) & 1023;
++        p[12] |= (w[4] >> 30);
++        p[13] = (w[4] >> 20) & 1023;
++        p[14] = (w[4] >> 10) & 1023;
++        p[15] = (w[4]) & 1023;
++        p[16] = (w[5] >> 22);
++        p[17] = (w[5] >> 12) & 1023;
++        p[18] = (w[5] >> 2) & 1023;
++        p[19] = (w[5] << 8) & 1023;
++        p[19] |= (w[6] >> 24);
++        p[20] = (w[6] >> 14) & 1023;
++        p[21] = (w[6] >> 4) & 1023;
++        p[22] = (w[6] << 6) & 1023;
++        p[22] |= (w[7] >> 26);
++        p[23] = (w[7] >> 16) & 1023;
++        p[24] = (w[7] >> 6) & 1023;
++        p[25] = (w[7] << 4) & 1023;
++        p[25] |= (w[8] >> 28);
++        p[26] = (w[8] >> 18) & 1023;
++        p[27] = (w[8] >> 8) & 1023;
++        p[28] = (w[8] << 2) & 1023;
++        p[28] |= (w[9] >> 30);
++        p[29] = (w[9] >> 20) & 1023;
++        p[30] = (w[9] >> 10) & 1023;
++        p[31] = (w[9]) & 1023;
++    }
++}
++
++void unpack11(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 11) {
++        p[0] = (w[0] >> 21);
++        p[1] = (w[0] >> 10) & 2047;
++        p[2] = (w[0] << 1) & 2047;
++        p[2] |= (w[1] >> 31);
++        p[3] = (w[1] >> 20) & 2047;
++        p[4] = (w[1] >> 9) & 2047;
++        p[5] = (w[1] << 2) & 2047;
++        p[5] |= (w[2] >> 30);
++        p[6] = (w[2] >> 19) & 2047;
++        p[7] = (w[2] >> 8) & 2047;
++        p[8] = (w[2] << 3) & 2047;
++        p[8] |= (w[3] >> 29);
++        p[9] = (w[3] >> 18) & 2047;
++        p[10] = (w[3] >> 7) & 2047;
++        p[11] = (w[3] << 4) & 2047;
++        p[11] |= (w[4] >> 28);
++        p[12] = (w[4] >> 17) & 2047;
++        p[13] = (w[4] >> 6) & 2047;
++        p[14] = (w[4] << 5) & 2047;
++        p[14] |= (w[5] >> 27);
++        p[15] = (w[5] >> 16) & 2047;
++        p[16] = (w[5] >> 5) & 2047;
++        p[17] = (w[5] << 6) & 2047;
++        p[17] |= (w[6] >> 26);
++        p[18] = (w[6] >> 15) & 2047;
++        p[19] = (w[6] >> 4) & 2047;
++        p[20] = (w[6] << 7) & 2047;
++        p[20] |= (w[7] >> 25);
++        p[21] = (w[7] >> 14) & 2047;
++        p[22] = (w[7] >> 3) & 2047;
++        p[23] = (w[7] << 8) & 2047;
++        p[23] |= (w[8] >> 24);
++        p[24] = (w[8] >> 13) & 2047;
++        p[25] = (w[8] >> 2) & 2047;
++        p[26] = (w[8] << 9) & 2047;
++        p[26] |= (w[9] >> 23);
++        p[27] = (w[9] >> 12) & 2047;
++        p[28] = (w[9] >> 1) & 2047;
++        p[29] = (w[9] << 10) & 2047;
++        p[29] |= (w[10] >> 22);
++        p[30] = (w[10] >> 11) & 2047;
++        p[31] = (w[10]) & 2047;
++    }
++}
++
++void unpack12(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 12) {
++        p[0] = (w[0] >> 20);
++        p[1] = (w[0] >> 8) & 4095;
++        p[2] = (w[0] << 4) & 4095;
++        p[2] |= (w[1] >> 28);
++        p[3] = (w[1] >> 16) & 4095;
++        p[4] = (w[1] >> 4) & 4095;
++        p[5] = (w[1] << 8) & 4095;
++        p[5] |= (w[2] >> 24);
++        p[6] = (w[2] >> 12) & 4095;
++        p[7] = (w[2]) & 4095;
++        p[8] = (w[3] >> 20);
++        p[9] = (w[3] >> 8) & 4095;
++        p[10] = (w[3] << 4) & 4095;
++        p[10] |= (w[4] >> 28);
++        p[11] = (w[4] >> 16) & 4095;
++        p[12] = (w[4] >> 4) & 4095;
++        p[13] = (w[4] << 8) & 4095;
++        p[13] |= (w[5] >> 24);
++        p[14] = (w[5] >> 12) & 4095;
++        p[15] = (w[5]) & 4095;
++        p[16] = (w[6] >> 20);
++        p[17] = (w[6] >> 8) & 4095;
++        p[18] = (w[6] << 4) & 4095;
++        p[18] |= (w[7] >> 28);
++        p[19] = (w[7] >> 16) & 4095;
++        p[20] = (w[7] >> 4) & 4095;
++        p[21] = (w[7] << 8) & 4095;
++        p[21] |= (w[8] >> 24);
++        p[22] = (w[8] >> 12) & 4095;
++        p[23] = (w[8]) & 4095;
++        p[24] = (w[9] >> 20);
++        p[25] = (w[9] >> 8) & 4095;
++        p[26] = (w[9] << 4) & 4095;
++        p[26] |= (w[10] >> 28);
++        p[27] = (w[10] >> 16) & 4095;
++        p[28] = (w[10] >> 4) & 4095;
++        p[29] = (w[10] << 8) & 4095;
++        p[29] |= (w[11] >> 24);
++        p[30] = (w[11] >> 12) & 4095;
++        p[31] = (w[11]) & 4095;
++    }
++}
++
++void unpack13(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 13) {
++        p[0] = (w[0] >> 19);
++        p[1] = (w[0] >> 6) & 8191;
++        p[2] = (w[0] << 7) & 8191;
++        p[2] |= (w[1] >> 25);
++        p[3] = (w[1] >> 12) & 8191;
++        p[4] = (w[1] << 1) & 8191;
++        p[4] |= (w[2] >> 31);
++        p[5] = (w[2] >> 18) & 8191;
++        p[6] = (w[2] >> 5) & 8191;
++        p[7] = (w[2] << 8) & 8191;
++        p[7] |= (w[3] >> 24);
++        p[8] = (w[3] >> 11) & 8191;
++        p[9] = (w[3] << 2) & 8191;
++        p[9] |= (w[4] >> 30);
++        p[10] = (w[4] >> 17) & 8191;
++        p[11] = (w[4] >> 4) & 8191;
++        p[12] = (w[4] << 9) & 8191;
++        p[12] |= (w[5] >> 23);
++        p[13] = (w[5] >> 10) & 8191;
++        p[14] = (w[5] << 3) & 8191;
++        p[14] |= (w[6] >> 29);
++        p[15] = (w[6] >> 16) & 8191;
++        p[16] = (w[6] >> 3) & 8191;
++        p[17] = (w[6] << 10) & 8191;
++        p[17] |= (w[7] >> 22);
++        p[18] = (w[7] >> 9) & 8191;
++        p[19] = (w[7] << 4) & 8191;
++        p[19] |= (w[8] >> 28);
++        p[20] = (w[8] >> 15) & 8191;
++        p[21] = (w[8] >> 2) & 8191;
++        p[22] = (w[8] << 11) & 8191;
++        p[22] |= (w[9] >> 21);
++        p[23] = (w[9] >> 8) & 8191;
++        p[24] = (w[9] << 5) & 8191;
++        p[24] |= (w[10] >> 27);
++        p[25] = (w[10] >> 14) & 8191;
++        p[26] = (w[10] >> 1) & 8191;
++        p[27] = (w[10] << 12) & 8191;
++        p[27] |= (w[11] >> 20);
++        p[28] = (w[11] >> 7) & 8191;
++        p[29] = (w[11] << 6) & 8191;
++        p[29] |= (w[12] >> 26);
++        p[30] = (w[12] >> 13) & 8191;
++        p[31] = (w[12]) & 8191;
++    }
++}
++
++void unpack16(unsigned int* p, unsigned int* w, int BS) {
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 16) {
++        p[0] = (w[0] >> 16);
++        p[1] = (w[0]) & 65535;
++        p[2] = (w[1] >> 16);
++        p[3] = (w[1]) & 65535;
++        p[4] = (w[2] >> 16);
++        p[5] = (w[2]) & 65535;
++        p[6] = (w[3] >> 16);
++        p[7] = (w[3]) & 65535;
++        p[8] = (w[4] >> 16);
++        p[9] = (w[4]) & 65535;
++        p[10] = (w[5] >> 16);
++        p[11] = (w[5]) & 65535;
++        p[12] = (w[6] >> 16);
++        p[13] = (w[6]) & 65535;
++        p[14] = (w[7] >> 16);
++        p[15] = (w[7]) & 65535;
++        p[16] = (w[8] >> 16);
++        p[17] = (w[8]) & 65535;
++        p[18] = (w[9] >> 16);
++        p[19] = (w[9]) & 65535;
++        p[20] = (w[10] >> 16);
++        p[21] = (w[10]) & 65535;
++        p[22] = (w[11] >> 16);
++        p[23] = (w[11]) & 65535;
++        p[24] = (w[12] >> 16);
++        p[25] = (w[12]) & 65535;
++        p[26] = (w[13] >> 16);
++        p[27] = (w[13]) & 65535;
++        p[28] = (w[14] >> 16);
++        p[29] = (w[14]) & 65535;
++        p[30] = (w[15] >> 16);
++        p[31] = (w[15]) & 65535;
++    }
++}
++
++void unpack20(unsigned int* p, unsigned int* w, int BS) {
 +    int i;
 +    for (i = 0; i < BS; i += 32, p += 32, w += 20) {
 +        p[0] = (w[0] >> 12);
@@ -4090,44 +4347,9 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 +        p[30] |= (w[19] >> 20);
 +        p[31] = (w[19]) & ((1 << 20) - 1);
 +    }
- }
- 
- void unpack32(unsigned int* p, unsigned int* w, int BS) {
--  int i;
--  for (i = 0; i < BS; i += 32, p += 32, w += 32) {
--    p[0] = w[0];
--    p[1] = w[1];
--    p[2] = w[2];
--    p[3] = w[3];
--    p[4] = w[4];
--    p[5] = w[5];
--    p[6] = w[6];
--    p[7] = w[7];
--    p[8] = w[8];
--    p[9] = w[9];
--    p[10] = w[10];
--    p[11] = w[11];
--    p[12] = w[12];
--    p[13] = w[13];
--    p[14] = w[14];
--    p[15] = w[15];
--    p[16] = w[16];
--    p[17] = w[17];
--    p[18] = w[18];
--    p[19] = w[19];
--    p[20] = w[20];
--    p[21] = w[21];
--    p[22] = w[22];
--    p[23] = w[23];
--    p[24] = w[24];
--    p[25] = w[25];
--    p[26] = w[26];
--    p[27] = w[27];
--    p[28] = w[28];
--    p[29] = w[29];
--    p[30] = w[30];
--    p[31] = w[31];
--  }
++}
++
++void unpack32(unsigned int* p, unsigned int* w, int BS) {
 +    int i;
 +    for (i = 0; i < BS; i += 32, p += 32, w += 32) {
 +        p[0] = w[0];
@@ -4367,7 +4589,7 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 +        p[21] = ((w3 << 4) & MASK) | (w4 >> 28);
 +        p[26] = ((w4 << 2) & MASK) | (w5 >> 30);
 +    }
- }
++}
 +
 +void unpack7(unsigned int* p, unsigned int* w, int BS) {
 +    static const uint32_t MASK = (1U << 7) - 1;
@@ -4829,20 +5051,140 @@ diff -ruN ./compression/unpack.c ./KNewPfordelta/unpack.c
 +#endif
 \ No newline at end of file
 diff -ruN ./compression/unpack.h ./KNewPfordelta/unpack.h
---- ./compression/unpack.h	2025-11-11 11:44:52.493026100 +0800
+--- ./compression/unpack.h	2025-11-11 14:10:10.864096800 +0800
 +++ ./KNewPfordelta/unpack.h	2025-11-11 11:43:32.003643400 +0800
-@@ -1,11 +1,11 @@
- ////
+@@ -1,67 +1,67 @@
+-////
 -// Copyright (c) 2012 Universidad de Concepción, Chile. 
-+// Copyright (c) 2012 Universidad de Concepción, Chile.
- //
- // Author: Diego Caro
- //
+-//
+-// Author: Diego Caro
+-//
 -// @UDEC_LICENSE_HEADER_START@ 
-+// @UDEC_LICENSE_HEADER_START@
- //
+-//
 -// @UDEC_LICENSE_HEADER_END@ 
+-
+-////
+-// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+-//
+-// Redistribution and use in source and binary forms, with or without
+-// modification, are permitted provided that the following conditions are met:
+-//
+-//  1. Redistributions of source code must retain the above copyright notice,
+-//     this list of conditions and the following disclaimer.
+-//  2. Redistributions in binary form must reproduce the above copyright notice,
+-//     this list of conditions and the following disclaimer in the documentation
+-//     and/or other materials provided with the distribution.
+-//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
+-//     of its contributors may be used to endorse or promote products derived
+-//     from this software without specific prior written permission.
+-//
+-// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+-// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+-// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+-// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+-// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+-// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+-// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+-// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+-// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+-// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+-// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-//
+-// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
+-//
+-// If you have any questions or problems with our code, please contact:
+-// jhe@cis.poly.edu
+-//
+-
+-#ifndef UNPACK_H_
+-#define UNPACK_H_
+-
+-void unpack0(unsigned int* p, unsigned int* w, int BS);
+-void unpack1(unsigned int* p, unsigned int* w, int BS);
+-void unpack2(unsigned int* p, unsigned int* w, int BS);
+-void unpack3(unsigned int* p, unsigned int* w, int BS);
+-void unpack4(unsigned int* p, unsigned int* w, int BS);
+-void unpack5(unsigned int* p, unsigned int* w, int BS);
+-void unpack6(unsigned int* p, unsigned int* w, int BS);
+-void unpack7(unsigned int* p, unsigned int* w, int BS);
+-void unpack8(unsigned int* p, unsigned int* w, int BS);
+-void unpack9(unsigned int* p, unsigned int* w, int BS);
+-void unpack10(unsigned int* p, unsigned int* w, int BS);
+-void unpack11(unsigned int* p, unsigned int* w, int BS);
+-void unpack12(unsigned int* p, unsigned int* w, int BS);
+-void unpack13(unsigned int* p, unsigned int* w, int BS);
+-void unpack16(unsigned int* p, unsigned int* w, int BS);
+-void unpack20(unsigned int* p, unsigned int* w, int BS);
+-void unpack32(unsigned int* p, unsigned int* w, int BS);
+-
+-// Pointer to a function
+-typedef void (*pf)(unsigned int* p, unsigned int* w, int BS);
+-
+-#endif /* UNPACK_H_ */
++////
++// Copyright (c) 2012 Universidad de Concepción, Chile.
++//
++// Author: Diego Caro
++//
++// @UDEC_LICENSE_HEADER_START@
++//
 +// @UDEC_LICENSE_HEADER_END@
- 
- ////
- // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
++
++////
++// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
++//
++// Redistribution and use in source and binary forms, with or without
++// modification, are permitted provided that the following conditions are met:
++//
++//  1. Redistributions of source code must retain the above copyright notice,
++//     this list of conditions and the following disclaimer.
++//  2. Redistributions in binary form must reproduce the above copyright notice,
++//     this list of conditions and the following disclaimer in the documentation
++//     and/or other materials provided with the distribution.
++//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
++//     of its contributors may be used to endorse or promote products derived
++//     from this software without specific prior written permission.
++//
++// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++//
++// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
++//
++// If you have any questions or problems with our code, please contact:
++// jhe@cis.poly.edu
++//
++
++#ifndef UNPACK_H_
++#define UNPACK_H_
++
++void unpack0(unsigned int* p, unsigned int* w, int BS);
++void unpack1(unsigned int* p, unsigned int* w, int BS);
++void unpack2(unsigned int* p, unsigned int* w, int BS);
++void unpack3(unsigned int* p, unsigned int* w, int BS);
++void unpack4(unsigned int* p, unsigned int* w, int BS);
++void unpack5(unsigned int* p, unsigned int* w, int BS);
++void unpack6(unsigned int* p, unsigned int* w, int BS);
++void unpack7(unsigned int* p, unsigned int* w, int BS);
++void unpack8(unsigned int* p, unsigned int* w, int BS);
++void unpack9(unsigned int* p, unsigned int* w, int BS);
++void unpack10(unsigned int* p, unsigned int* w, int BS);
++void unpack11(unsigned int* p, unsigned int* w, int BS);
++void unpack12(unsigned int* p, unsigned int* w, int BS);
++void unpack13(unsigned int* p, unsigned int* w, int BS);
++void unpack16(unsigned int* p, unsigned int* w, int BS);
++void unpack20(unsigned int* p, unsigned int* w, int BS);
++void unpack32(unsigned int* p, unsigned int* w, int BS);
++
++// Pointer to a function
++typedef void (*pf)(unsigned int* p, unsigned int* w, int BS);
++
++#endif /* UNPACK_H_ */
