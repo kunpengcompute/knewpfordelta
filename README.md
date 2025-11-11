@@ -236,13 +236,13 @@ int decompress\_pfordelta\(unsigned int\* input, unsigned int\* output, int num\
 
     ```
     cd compression
-    git apply --check ../KNewPfordelta/knewpfordelta.patch
+    git apply --check ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
     ```
 
 5.  应用patch。
 
     ```
-    git apply  ../KNewPfordelta/knewpfordelta.patch
+    git apply  ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
     ```
 
 ## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
