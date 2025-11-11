@@ -6,7 +6,7 @@ KNewPfordelta是基于鲲鹏处理器提供的硬件加速解决方案，包含�
 
 # 版本说明<a name="ZH-CN_TOPIC_0000002441674588"></a>
 
-KNewPfordelta的是基于开源google的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
+KNewPfordelta基于开源google的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
 
 # 接口说明<a name="ZH-CN_TOPIC_0000002475074521"></a>
 
