@@ -211,15 +211,43 @@ int decompress\_pfordelta\(unsigned int\* input, unsigned int\* output, int num\
 
 ## 源码安装<a name="ZH-CN_TOPIC_0000002441726526"></a>
 
-KNewPfordelta源码下载方式：
+**安装步骤<a name="section1573082013383"></a>**
 
-```
-git clone -b {tag} https://gitcode.com/boostkit/knewpfordelta.git
-```
+1.  下载开源代码，假设安装路径为“/path/to“。
+
+    ```
+    cd /path/to
+    git clone https://github.com/diegocaro/compression.git
+    ```
+
+2.  把开源代码中windows换行符转成linux换行符。
+
+    ```
+    find compression/ -type f -exec dos2unix {} \;
+    ```
+
+3.  下载KNewPfordelta的patch文件，假设安装路径为“/path/to“。
+
+    ```
+    git clone https://gitcode.com/boostkit/knewpfordelta.git
+    ```
+
+4.  检查patch是否可应用于开源代码。如果执行下述命令不产生任何报错则可应用patch。
+
+    ```
+    cd compression
+    git apply --check ../KNewPfordelta/knewpfordelta.patch
+    ```
+
+5.  应用patch。
+
+    ```
+    git apply  ../KNewPfordelta/knewpfordelta.patch
+    ```
 
 ## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
 
-获取源码后，进入KNewPfordelta文件夹，目录结构如下所示：
+应用patch后，进入开源代码文件夹，目录结构如下所示：
 
 ```
 total 120
@@ -287,7 +315,6 @@ term\_list\_articles.txt和doc\_id\_chunk\_articles.bin分别为词频txt文件�
 性能测试结果：
 
 ```
-[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 Get terms in total: 3555008, frequency in total: 151290570
 Input term number: 137241877000,  encoded size: 19189124000, compression ratio: 0.1398, speed: 12493.6015 MB/s
 ```
@@ -295,7 +322,6 @@ Input term number: 137241877000,  encoded size: 19189124000, compression ratio: 
 功能测试结果：
 
 ```
-[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 Get terms in total: 3555008, frequency in total: 151290570
 Normal size: 122295
 Compress size: 17800
@@ -326,7 +352,6 @@ numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/d
 性能测试结果：
 
 ```
-[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 Get terms in total: 3555008, frequency in total: 151290570
 PForDelta Performance Statistics (ns):
 ----------------------------------
