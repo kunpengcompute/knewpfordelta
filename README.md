@@ -236,7 +236,7 @@ int decompress\_pfordelta\(unsigned int\* input, unsigned int\* output, int num\
 
     ```
     cd compression
-    patch -p1 < ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
+    patch -p1 < ../knewpfordelta/0001-boostsra-knewpfordelta.patch
     ```
 
 ## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
