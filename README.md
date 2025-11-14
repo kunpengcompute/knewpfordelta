@@ -6,7 +6,7 @@ KNewPfordelta是基于鲲鹏处理器提供的硬件加速解决方案，包含�
 
 # 版本说明<a name="ZH-CN_TOPIC_0000002441674588"></a>
 
-KNewPfordelta的是基于开源google的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
+KNewPfordelta基于google开源的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
 
 # 接口说明<a name="ZH-CN_TOPIC_0000002475074521"></a>
 
@@ -211,15 +211,37 @@ int decompress\_pfordelta\(unsigned int\* input, unsigned int\* output, int num\
 
 ## 源码安装<a name="ZH-CN_TOPIC_0000002441726526"></a>
 
-KNewPfordelta源码下载方式：
+**安装步骤<a name="section1573082013383"></a>**
 
-```
-git clone -b {tag} https://gitcode.com/boostkit/knewpfordelta.git
-```
+1.  下载开源代码，假设安装路径为“/path/to“。
+
+    ```
+    cd /path/to
+    git clone https://github.com/diegocaro/compression.git
+    ```
+
+2.  把开源代码中windows换行符转成linux换行符。
+
+    ```
+    find compression/ -type f -exec dos2unix {} \;
+    ```
+
+3.  下载KNewPfordelta的patch文件，假设安装路径为“/path/to“。
+
+    ```
+    git clone -b v1.0.0 https://gitcode.com/boostkit/knewpfordelta.git
+    ```
+
+4.  应用patch。
+
+    ```
+    cd compression
+    patch -p1 < ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
+    ```
 
 ## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
 
-获取源码后，进入KNewPfordelta文件夹，目录结构如下所示：
+应用patch后，进入开源代码文件夹，目录结构如下所示：
 
 ```
 total 120
@@ -287,7 +309,6 @@ term\_list\_articles.txt和doc\_id\_chunk\_articles.bin分别为词频txt文件�
 性能测试结果：
 
 ```
-[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 Get terms in total: 3555008, frequency in total: 151290570
 Input term number: 137241877000,  encoded size: 19189124000, compression ratio: 0.1398, speed: 12493.6015 MB/s
 ```
@@ -295,7 +316,6 @@ Input term number: 137241877000,  encoded size: 19189124000, compression ratio: 
 功能测试结果：
 
 ```
-[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 Get terms in total: 3555008, frequency in total: 151290570
 Normal size: 122295
 Compress size: 17800
@@ -326,7 +346,6 @@ numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/d
 性能测试结果：
 
 ```
-[root@localhost KNewPfordelta]# numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
 Get terms in total: 3555008, frequency in total: 151290570
 PForDelta Performance Statistics (ns):
 ----------------------------------
@@ -351,7 +370,7 @@ Case 14: Unpack16    36.6 ns (  59.2%) | Except    25.2 ns (  40.8%) | Calls    
 
 # 贡献指南<a name="ZH-CN_TOPIC_0000002441674592"></a>
 
-如果使用过程中有任何问题，或者需要反馈特性需求和bug报告，可以提交isssues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。
+如果使用过程中有任何问题，或者需要反馈特性需求和bug报告，可以提交issues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。
 
 # 免责声明<a name="ZH-CN_TOPIC_0000002475074525"></a>
 
