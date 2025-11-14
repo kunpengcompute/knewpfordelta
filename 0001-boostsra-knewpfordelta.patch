@@ -113,7 +113,7 @@ diff -ruN '--exclude=.git' compression/README KNewPfordelta/README
 diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 --- ./README.md	1970-01-01 08:00:00.000000000 +0800
 +++ ./README.md	2025-11-11 16:29:39.897226700 +0800
-@@ -0,0 +1,387 @@
+@@ -0,0 +1,381 @@
 +# 项目介绍<a name="ZH-CN_TOPIC_0000002474977269"></a>
 +
 +KNewPfordelta是基于鲲鹏处理器提供的硬件加速解决方案，包含了NewPfordelta解压缩模块，是一种专为高效压缩与快速解压倒排索引设计的整数压缩算法，主要应用于搜索引擎、推荐系统等需要快速处理大规模有序整数序列（如文档ID列表、词频位置）的场景。可以显著降低处理器消耗，提高处理器效率。其通过分块处理、异常值分离、SIMD加速三重优化，在倒排索引压缩领域实现了存储成本与查询性能的极致平衡，尤其适用于对实时性要求严苛的大规模数据系统。其解压效率优势使其成为搜索引擎、推荐引擎等高性能系统的首选压缩方案之一。
@@ -345,20 +345,14 @@ diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
 +3.  下载KNewPfordelta的patch文件，假设安装路径为“/path/to“。
 +
 +    ```
-+    git clone https://gitcode.com/boostkit/knewpfordelta.git
++    git clone -b v1.0.0 https://gitcode.com/boostkit/knewpfordelta.git
 +    ```
 +
-+4.  检查patch是否可应用于开源代码。如果执行下述命令不产生任何报错则可应用patch。
++4.  应用patch。
 +
 +    ```
 +    cd compression
-+    git apply --check ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
-+    ```
-+
-+5.  应用patch。
-+
-+    ```
-+    git apply  ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
++    patch -p1 < ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
 +    ```
 +
 +## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
