@@ -1,0 +1,4799 @@
+diff -ruN '--exclude=.git' compression/LICENSE KNewPfordelta/LICENSE
+--- ./LICENSE	1970-01-01 08:00:00.000000000 +0800
++++ ./LICENSE	2025-11-11 15:24:55.549586100 +0800
+@@ -0,0 +1,24 @@
++BSD 2-Clause License
++
++Copyright (c) 2025, Universidad de Concepción, Chile
++
++Redistribution and use in source and binary forms, with or without
++modification, are permitted provided that the following conditions are met:
++
++1. Redistributions of source code must retain the above copyright notice, this
++   list of conditions and the following disclaimer.
++
++2. Redistributions in binary form must reproduce the above copyright notice, 
++   this list of conditions and the following disclaimer in the documentation
++   and/or other materials provided with the distribution.
++
++THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS”
++AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
++DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
++FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
++DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
++SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
++CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
++OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/Makefile KNewPfordelta/Makefile
+--- ./Makefile	2025-11-11 15:23:04.588287300 +0800
++++ ./Makefile	2025-11-11 15:24:55.906114600 +0800
+@@ -1,20 +1,44 @@
+ CC=gcc
+-CFLAGS=-Wall -O9
++CFLAGS=-Wall -O3 -ffast-math -falign-functions=32 -falign-loops=32 -finline-functions -ftree-vectorize
+ LDFLAGS=
+-SOURCES=howtouse.c pack.c pfordelta.c s16.c unpack.c coding_policy.c
++SOURCES=$(wildcard *.c) $(wildcard test/*.c)
+ OBJECTS=$(SOURCES:.c=.o)
+-EXECUTABLE=howtouse
++EXECUTABLES=newpfordelta_perf newpfordelta_ut howtouse
++
++implementer := $(shell awk -F':[ \t]+' '/CPU implementer/{print $$2; exit}' /proc/cpuinfo | cut -d' ' -f1)
++ifeq ($(implementer), 0x48)
++    CFLAGS += -DKP_OPTIMIZED -march=armv8.2-a
++else
++    $(info Compilation on non-Kunpeng CPUs)
++endif
+ 
+ debug: CFLAGS+=-g
+ debug: LDFLAGS+=-g
+ 
+-all: $(SOURCES) $(EXECUTABLE)
+-	
+-$(EXECUTABLE): $(OBJECTS) 
+-	$(CC) $(LDFLAGS) $(OBJECTS) -o $@
++ifeq ($(perf), 1)
++    CFLAGS += -DUNPACK_TIME
++    $(info UNPACK_TIME use)
++endif
++
++ifeq ($(gcov), 1)
++    CFLAGS += -g --coverage -fprofile-arcs -ftest-coverage
++    LDFLAGS = -lgcov
++    $(info Build GCOV version)
++endif
++
++all: $(EXECUTABLES)
++
++newpfordelta_perf: test/newpfordelta_perf.o pack.o unpack.o pfordelta.o coding_policy.o
++	$(CC) $(LDFLAGS) $^ -o $@ $(LDFLAGS)
++
++newpfordelta_ut: test/newpfordelta_ut.o pack.o unpack.o pfordelta.o coding_policy.o
++	$(CC) $(LDFLAGS) $^ -o $@ $(LDFLAGS)
++
++howtouse: howtouse.o pack.o unpack.o pfordelta.o coding_policy.o
++	$(CC) $(LDFLAGS) $^ -o $@ $(LDFLAGS)
+ 
+-.cpp.o:
+-	$(CC) $(CFLAGS) $< -o $@
++.c.o:
++	$(CC) $(CFLAGS) -c $< -o $@
+ 
+ clean:
+-	rm $(OBJECTS) $(EXECUTABLE)
++	rm -rf $(OBJECTS) $(EXECUTABLES) *.gc* coverage.info coverage_report
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/OWNERS KNewPfordelta/OWNERS
+--- ./OWNERS	1970-01-01 08:00:00.000000000 +0800
++++ ./OWNERS	2025-11-11 15:24:56.291523900 +0800
+@@ -0,0 +1,5 @@
++reviewers:
++- wujunhaoo
++- lloraine_Liu
++- liuliuyiyidingding
++- luzhuoying_
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/README KNewPfordelta/README
+--- ./README	2025-11-11 15:23:06.164291100 +0800
++++ ./README	1970-01-01 08:00:00.000000000 +0800
+@@ -1,10 +0,0 @@
+-This repository contains algorithms to compress sorted integers arrays in C,
+-forked from Poly IR Toolkit http://code.google.com/p/poly-ir-toolkit/
+-
+-The algorithms already coded are:
+- - Simple16
+- - PForDelta
+-
+-More info on the header of each .c file.
+-
+-Note: This code is not threads safe.
+diff -ruN '--exclude=.git' compression/README.md KNewPfordelta/README.md
+--- ./README.md	1970-01-01 08:00:00.000000000 +0800
++++ ./README.md	2025-11-11 16:29:39.897226700 +0800
+@@ -0,0 +1,381 @@
++# 项目介绍<a name="ZH-CN_TOPIC_0000002474977269"></a>
++
++KNewPfordelta是基于鲲鹏处理器提供的硬件加速解决方案，包含了NewPfordelta解压缩模块，是一种专为高效压缩与快速解压倒排索引设计的整数压缩算法，主要应用于搜索引擎、推荐系统等需要快速处理大规模有序整数序列（如文档ID列表、词频位置）的场景。可以显著降低处理器消耗，提高处理器效率。其通过分块处理、异常值分离、SIMD加速三重优化，在倒排索引压缩领域实现了存储成本与查询性能的极致平衡，尤其适用于对实时性要求严苛的大规模数据系统。其解压效率优势使其成为搜索引擎、推荐引擎等高性能系统的首选压缩方案之一。
++
++本文介绍了KNewPfordelta的应用流程。
++
++# 版本说明<a name="ZH-CN_TOPIC_0000002441674588"></a>
++
++KNewPfordelt基于google开源的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
++
++# 接口说明<a name="ZH-CN_TOPIC_0000002475074521"></a>
++
++
++
++## compress\_pfordelta<a name="ZH-CN_TOPIC_0000002441726518"></a>
++
++
++
++
++
++
++### 接口概述<a name="ZH-CN_TOPIC_0000002477640773"></a>
++
++支持compress\_pfordelta倒排索引压缩算子，可于实际离线业务场景使用compress\_pfordelta算子进行数据压缩。
++
++### 接口定义<a name="ZH-CN_TOPIC_0000002476066325"></a>
++
++int compress\_pfordelta\(unsigned int \*input, unsigned int \*output, int num\_input\_elements, int \_block\_size\);
++
++### 功能<a name="ZH-CN_TOPIC_0000002441886410"></a>
++
++使用pfordelta算法压缩数据。
++
++### 参数说明<a name="ZH-CN_TOPIC_0000002475046553"></a>
++
++<a name="table16638832164111"></a>
++<table><thead align="left"><tr id="row963833219412"><th class="cellrowborder" valign="top" width="20.580000000000002%" id="mcps1.1.3.1.1"><p id="p4638163264117"><a name="p4638163264117"></a><a name="p4638163264117"></a>参数</p>
++</th>
++<th class="cellrowborder" valign="top" width="79.42%" id="mcps1.1.3.1.2"><p id="p1663818324417"><a name="p1663818324417"></a><a name="p1663818324417"></a>说明</p>
++</th>
++</tr>
++</thead>
++<tbody><tr id="row2638332154115"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p146381032164118"><a name="p146381032164118"></a><a name="p146381032164118"></a>input</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p463912320417"><a name="p463912320417"></a><a name="p463912320417"></a>压缩的源数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）</p>
++</td>
++</tr>
++<tr id="row136393329413"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p1763993220411"><a name="p1763993220411"></a><a name="p1763993220411"></a>output</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p1663915324414"><a name="p1663915324414"></a><a name="p1663915324414"></a>压缩后的输出数据的内存空间指针（非空）</p>
++</td>
++</tr>
++<tr id="row363914327413"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p16391032194110"><a name="p16391032194110"></a><a name="p16391032194110"></a>num_input_elements</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p1363913322418"><a name="p1363913322418"></a><a name="p1363913322418"></a>压缩的数据个数（正整数）</p>
++</td>
++</tr>
++<tr id="row14639103214114"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p1063917329412"><a name="p1063917329412"></a><a name="p1063917329412"></a>_block_size</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p1863913254112"><a name="p1863913254112"></a><a name="p1863913254112"></a>分块压缩的数据个数（32的整数倍）</p>
++</td>
++</tr>
++</tbody>
++</table>
++
++### 返回值说明<a name="ZH-CN_TOPIC_0000002475126345"></a>
++
++<a name="table20980145964417"></a>
++<table><thead align="left"><tr id="row12980195974411"><th class="cellrowborder" valign="top" width="20.74%" id="mcps1.1.3.1.1"><p id="p11980115919445"><a name="p11980115919445"></a><a name="p11980115919445"></a>返回值</p>
++</th>
++<th class="cellrowborder" valign="top" width="79.25999999999999%" id="mcps1.1.3.1.2"><p id="p1798085915442"><a name="p1798085915442"></a><a name="p1798085915442"></a>说明</p>
++</th>
++</tr>
++</thead>
++<tbody><tr id="row2980145944419"><td class="cellrowborder" valign="top" width="20.74%" headers="mcps1.1.3.1.1 "><p id="p159801359164415"><a name="p159801359164415"></a><a name="p159801359164415"></a>-1</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.25999999999999%" headers="mcps1.1.3.1.2 "><p id="p1980145944414"><a name="p1980145944414"></a><a name="p1980145944414"></a>压缩失败</p>
++</td>
++</tr>
++<tr id="row1398011595445"><td class="cellrowborder" valign="top" width="20.74%" headers="mcps1.1.3.1.1 "><p id="p12980185918443"><a name="p12980185918443"></a><a name="p12980185918443"></a>其他值</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.25999999999999%" headers="mcps1.1.3.1.2 "><p id="p39806593446"><a name="p39806593446"></a><a name="p39806593446"></a>压缩后数据长度</p>
++</td>
++</tr>
++</tbody>
++</table>
++
++## decompress\_pfordelta<a name="ZH-CN_TOPIC_0000002441726522"></a>
++
++
++
++
++
++
++### 接口概述<a name="ZH-CN_TOPIC_0000002444440706"></a>
++
++支持decompress\_pfordelta倒排索引解压缩算子，在线业务中使用decompress\_pfordelta算子进行数据解压缩。
++
++### 接口定义<a name="ZH-CN_TOPIC_0000002476146137"></a>
++
++int decompress\_pfordelta\(unsigned int\* input, unsigned int\* output, int num\_input\_elements, int \_block\_size\);
++
++### 功能<a name="ZH-CN_TOPIC_0000002441886414"></a>
++
++使用pfordelta算法解压数据。
++
++### 参数说明<a name="ZH-CN_TOPIC_0000002475046557"></a>
++
++<a name="table16638832164111"></a>
++<table><thead align="left"><tr id="row963833219412"><th class="cellrowborder" valign="top" width="20.580000000000002%" id="mcps1.1.3.1.1"><p id="p4638163264117"><a name="p4638163264117"></a><a name="p4638163264117"></a>参数</p>
++</th>
++<th class="cellrowborder" valign="top" width="79.42%" id="mcps1.1.3.1.2"><p id="p1663818324417"><a name="p1663818324417"></a><a name="p1663818324417"></a>说明</p>
++</th>
++</tr>
++</thead>
++<tbody><tr id="row2638332154115"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p146381032164118"><a name="p146381032164118"></a><a name="p146381032164118"></a>input</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p463912320417"><a name="p463912320417"></a><a name="p463912320417"></a>解压的源数据的内存空间指针（非空）</p>
++</td>
++</tr>
++<tr id="row136393329413"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p1763993220411"><a name="p1763993220411"></a><a name="p1763993220411"></a>output</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p1663915324414"><a name="p1663915324414"></a><a name="p1663915324414"></a>解压后的输出数据的内存空间指针，空间大小必须为_block_size的整数倍（非空）</p>
++</td>
++</tr>
++<tr id="row363914327413"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p16391032194110"><a name="p16391032194110"></a><a name="p16391032194110"></a>num_input_elements</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p1363913322418"><a name="p1363913322418"></a><a name="p1363913322418"></a>解压后的数据个数（同原压缩的数据个数）（正整数）</p>
++</td>
++</tr>
++<tr id="row14639103214114"><td class="cellrowborder" valign="top" width="20.580000000000002%" headers="mcps1.1.3.1.1 "><p id="p1063917329412"><a name="p1063917329412"></a><a name="p1063917329412"></a>_block_size</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.42%" headers="mcps1.1.3.1.2 "><p id="p1863913254112"><a name="p1863913254112"></a><a name="p1863913254112"></a>分块解压的数据个数（32的整数倍，与压缩时相同）</p>
++</td>
++</tr>
++</tbody>
++</table>
++
++### 返回值说明<a name="ZH-CN_TOPIC_0000002475126349"></a>
++
++<a name="table20980145964417"></a>
++<table><thead align="left"><tr id="row12980195974411"><th class="cellrowborder" valign="top" width="20.74%" id="mcps1.1.3.1.1"><p id="p11980115919445"><a name="p11980115919445"></a><a name="p11980115919445"></a>返回值</p>
++</th>
++<th class="cellrowborder" valign="top" width="79.25999999999999%" id="mcps1.1.3.1.2"><p id="p1798085915442"><a name="p1798085915442"></a><a name="p1798085915442"></a>说明</p>
++</th>
++</tr>
++</thead>
++<tbody><tr id="row2980145944419"><td class="cellrowborder" valign="top" width="20.74%" headers="mcps1.1.3.1.1 "><p id="p159801359164415"><a name="p159801359164415"></a><a name="p159801359164415"></a>-1</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.25999999999999%" headers="mcps1.1.3.1.2 "><p id="p1980145944414"><a name="p1980145944414"></a><a name="p1980145944414"></a>解压缩失败</p>
++</td>
++</tr>
++<tr id="row1398011595445"><td class="cellrowborder" valign="top" width="20.74%" headers="mcps1.1.3.1.1 "><p id="p12980185918443"><a name="p12980185918443"></a><a name="p12980185918443"></a>其他值</p>
++</td>
++<td class="cellrowborder" valign="top" width="79.25999999999999%" headers="mcps1.1.3.1.2 "><p id="p39806593446"><a name="p39806593446"></a><a name="p39806593446"></a>被解压缩数据长度</p>
++</td>
++</tr>
++</tbody>
++</table>
++
++# 环境部署<a name="ZH-CN_TOPIC_0000002474994709"></a>
++
++
++
++
++## 已验证环境<a name="ZH-CN_TOPIC_0000002477636841"></a>
++
++<a name="table4692134313211"></a>
++<table><thead align="left"><tr id="row1169294312212"><th class="cellrowborder" valign="top" width="10.16898310168983%" id="mcps1.1.8.1.1"><p id="p116921643172119"><a name="p116921643172119"></a><a name="p116921643172119"></a>算法</p>
++</th>
++<th class="cellrowborder" valign="top" width="13.0986901309869%" id="mcps1.1.8.1.2"><p id="p863511211788"><a name="p863511211788"></a><a name="p863511211788"></a>包类型</p>
++</th>
++<th class="cellrowborder" valign="top" width="15.988401159884011%" id="mcps1.1.8.1.3"><p id="p12692144313211"><a name="p12692144313211"></a><a name="p12692144313211"></a>操作系统</p>
++</th>
++<th class="cellrowborder" valign="top" width="15.468453154684534%" id="mcps1.1.8.1.4"><p id="p06926438214"><a name="p06926438214"></a><a name="p06926438214"></a>CPU类型</p>
++</th>
++<th class="cellrowborder" valign="top" width="10.63893610638936%" id="mcps1.1.8.1.5"><p id="p269284310216"><a name="p269284310216"></a><a name="p269284310216"></a>内存</p>
++</th>
++<th class="cellrowborder" valign="top" width="13.468653134686532%" id="mcps1.1.8.1.6"><p id="p196922434215"><a name="p196922434215"></a><a name="p196922434215"></a>编译器</p>
++</th>
++<th class="cellrowborder" valign="top" width="21.16788321167883%" id="mcps1.1.8.1.7"><p id="p1769219435210"><a name="p1769219435210"></a><a name="p1769219435210"></a>其他</p>
++</th>
++</tr>
++</thead>
++<tbody><tr id="row146931643192111"><td class="cellrowborder" rowspan="3" valign="top" width="10.16898310168983%" headers="mcps1.1.8.1.1 "><p id="p136931043112119"><a name="p136931043112119"></a><a name="p136931043112119"></a>KNewPfordelta</p>
++</td>
++<td class="cellrowborder" rowspan="3" valign="top" width="13.0986901309869%" headers="mcps1.1.8.1.2 "><p id="p205001128437"><a name="p205001128437"></a><a name="p205001128437"></a>源码包</p>
++</td>
++<td class="cellrowborder" valign="top" width="15.988401159884011%" headers="mcps1.1.8.1.3 "><p id="p169051215102219"><a name="p169051215102219"></a><a name="p169051215102219"></a>openEuler 20.03 LTS SP4</p>
++</td>
++<td class="cellrowborder" rowspan="3" valign="top" width="15.468453154684534%" headers="mcps1.1.8.1.4 "><p id="p9692124320219"><a name="p9692124320219"></a><a name="p9692124320219"></a>鲲鹏920 7282C处理器</p>
++</td>
++<td class="cellrowborder" rowspan="3" valign="top" width="10.63893610638936%" headers="mcps1.1.8.1.5 "><p id="p106931843112119"><a name="p106931843112119"></a><a name="p106931843112119"></a>无</p>
++<p id="p11454195134817"><a name="p11454195134817"></a><a name="p11454195134817"></a></p>
++</td>
++<td class="cellrowborder" valign="top" width="13.468653134686532%" headers="mcps1.1.8.1.6 "><p id="p1069394310214"><a name="p1069394310214"></a><a name="p1069394310214"></a>GCC 10.3.1</p>
++</td>
++<td class="cellrowborder" rowspan="3" valign="top" width="21.16788321167883%" headers="mcps1.1.8.1.7 "><p id="p6191571983"><a name="p6191571983"></a><a name="p6191571983"></a>Make 4.3</p>
++</td>
++</tr>
++<tr id="row18453185115487"><td class="cellrowborder" valign="top" headers="mcps1.1.8.1.1 "><p id="p1454175113483"><a name="p1454175113483"></a><a name="p1454175113483"></a>openEuler 22.03 LTS SP3</p>
++</td>
++<td class="cellrowborder" rowspan="2" valign="top" headers="mcps1.1.8.1.2 "><p id="p553011554287"><a name="p553011554287"></a><a name="p553011554287"></a>GCC 12.3.1</p>
++</td>
++</tr>
++<tr id="row3141756184815"><td class="cellrowborder" valign="top" headers="mcps1.1.8.1.1 "><p id="p815456184815"><a name="p815456184815"></a><a name="p815456184815"></a>openEuler 24.03 LTS SP1</p>
++</td>
++</tr>
++</tbody>
++</table>
++
++## 源码安装<a name="ZH-CN_TOPIC_0000002441726526"></a>
++
++**安装步骤<a name="section1573082013383"></a>**
++
++1.  下载开源代码，假设安装路径为“/path/to“。
++
++    ```
++    cd /path/to
++    git clone https://github.com/diegocaro/compression.git
++    ```
++
++2.  把开源代码中windows换行符转成linux换行符。
++
++    ```
++    find compression/ -type f -exec dos2unix {} \;
++    ```
++
++3.  下载KNewPfordelta的patch文件，假设安装路径为“/path/to“。
++
++    ```
++    git clone -b v1.0.0 https://gitcode.com/boostkit/knewpfordelta.git
++    ```
++
++4.  应用patch。
++
++    ```
++    cd compression
++    patch -p1 < ../KNewPfordelta/0001-boostsra-knewpfordelta.patch
++    ```
++
++## 源码说明<a name="ZH-CN_TOPIC_0000002441886418"></a>
++
++应用patch后，进入开源代码文件夹，目录结构如下所示：
++
++```
++total 120
++-rw-r--r-- 1 root root  1492 Aug 19 16:23 LICENSE
++-rw-r--r-- 1 root root  1224 Aug 19 16:23 Makefile
++-rw-r--r-- 1 root root  7258 Aug 19 18:22 README.md
++-rw-r--r-- 1 root root  2648 Aug 19 16:39 coding_policy.c
++-rw-r--r-- 1 root root  1407 Aug 19 16:39 coding_policy.h
++-rw-r--r-- 1 root root  4005 Aug 19 16:39 coding_policy_helper.h
++-rw-r--r-- 1 root root  3691 Aug 19 16:39 howtouse.c
++-rw-r--r-- 1 root root  3297 Aug 19 16:43 pack.c
++-rw-r--r-- 1 root root  2823 Aug 19 16:43 pack.h
++-rw-r--r-- 1 root root  9370 Aug 19 16:43 pfordelta.c
++-rw-r--r-- 1 root root  2731 Aug 19 16:43 pfordelta.h
++-rw-r--r-- 1 root root 59149 Aug 19 16:44 unpack.c
++-rw-r--r-- 1 root root  3012 Aug 19 16:39 unpack.h
++drwxr-xr-x 1 root root     0 Aug 19 17:18 test/
++    total 17
++    drwxr-xr-x 1 root root    0 Aug 19 16:40 gen_data/
++    -rwxr-xr-x 1 root root  299 Aug 19 17:22 gencover.sh*
++    -rw-r--r-- 1 root root 7725 Aug 19 16:45 newpfordelta_perf.c
++    -rw-r--r-- 1 root root 6726 Aug 19 16:46 newpfordelta_ut.c
++```
++
++coding\_policy.h：KNewPfordelta算子引用头文件。
++
++Makefile：功能及性能编译文件。
++
++test：测试的文件目录。
++
++gencover.sh：覆盖率可视化生成文件。
++
++gen\_data：用于生成倒排索引测试数据集的文件目录。
++
++# 快速上手<a name="ZH-CN_TOPIC_0000002441514712"></a>
++
++
++
++## 解压缩测试<a name="ZH-CN_TOPIC_0000002475046561"></a>
++
++性能测试可执行文件：newpfordelta\_perf。
++
++功能测试可执行文件：newpfordelta\_ut。
++
++编译方法如下：
++
++```
++make
++```
++
++性能测试示例：
++
++```
++numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
++```
++
++功能测试示例：
++
++```
++numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
++```
++
++term\_list\_articles.txt和doc\_id\_chunk\_articles.bin分别为词频txt文件和文档ID二进制bin文件，可使用gen\_data下的数据集生成文件进行生成。
++
++性能测试结果：
++
++```
++Get terms in total: 3555008, frequency in total: 151290570
++Input term number: 137241877000,  encoded size: 19189124000, compression ratio: 0.1398, speed: 12493.6015 MB/s
++```
++
++功能测试结果：
++
++```
++Get terms in total: 3555008, frequency in total: 151290570
++Normal size: 122295
++Compress size: 17800
++Consumed size: 17800
++...
++Normal size: 1
++Compress size: 5
++Consumed size: 5
++/path/to/term_list_articles.txt / /path/to/doc_id_chunk_articles.bin compress and decompress succeed
++```
++
++## 解压缩unpack函数及异常值性能测试<a name="ZH-CN_TOPIC_0000002475126353"></a>
++
++编译方法如下：
++
++```
++ make perf=1
++```
++
++性能测试可执行文件：newpfordelta\_perf。
++
++测试示例：
++
++```
++numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
++```
++
++性能测试结果：
++
++```
++Get terms in total: 3555008, frequency in total: 151290570
++PForDelta Performance Statistics (ns):
++----------------------------------
++Case  1: Unpack1    35.3 ns (  46.9%) | Except    39.9 ns (  53.1%) | Calls 329004000
++Case  2: Unpack2    36.6 ns (  40.4%) | Except    54.0 ns (  59.6%) | Calls 120888000
++Case  3: Unpack3    39.8 ns (  42.9%) | Except    53.0 ns (  57.1%) | Calls 167990000
++Case  4: Unpack4    36.5 ns (  42.2%) | Except    50.0 ns (  57.8%) | Calls 175859000
++Case  5: Unpack5    41.5 ns (  46.1%) | Except    48.5 ns (  53.9%) | Calls 138077000
++Case  6: Unpack6    41.5 ns (  46.6%) | Except    47.5 ns (  53.4%) | Calls 88812000
++Case  7: Unpack7    43.5 ns (  48.3%) | Except    46.5 ns (  51.7%) | Calls 47688000
++Case  8: Unpack8    38.8 ns (  46.5%) | Except    44.7 ns (  53.5%) | Calls 22205000
++Case  9: Unpack9    48.8 ns (  52.4%) | Except    44.3 ns (  47.6%) | Calls  9227000
++Case 10: Unpack10    49.7 ns (  53.5%) | Except    43.3 ns (  46.5%) | Calls  3589000
++Case 11: Unpack11    51.7 ns (  54.0%) | Except    44.0 ns (  46.0%) | Calls  1228000
++Case 12: Unpack12    50.8 ns (  54.1%) | Except    43.0 ns (  45.9%) | Calls   499000
++Case 13: Unpack13    51.8 ns (  54.1%) | Except    44.0 ns (  45.9%) | Calls   148000
++Case 14: Unpack16    36.6 ns (  59.2%) | Except    25.2 ns (  40.8%) | Calls    84000
++```
++
++>![](public_sys-resources/icon-note.gif) **说明：** 
++>清除生成文件的指令：make clean
++
++# 贡献指南<a name="ZH-CN_TOPIC_0000002441674592"></a>
++
++如果使用过程中有任何问题，或者需要反馈特性需求和bug报告，可以提交issues联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。
++
++# 免责声明<a name="ZH-CN_TOPIC_0000002475074525"></a>
++
++此代码仓计划参与Pfordelta开源组件，仅作Pfordelta性能提升，编码风格遵照原生开源软件，继承原生开源软件安全设计，不破坏原生开源软件设计及编码风格和方式，软件的任何漏洞与安全问题，均由相应的上游社区根据其漏洞和安全响应机制解决。请密切关注上游社区发布的通知和版本更新。鲲鹏计算社区对软件的漏洞及安全问题不承担任何责任。
++
++# 许可证书<a name="ZH-CN_TOPIC_0000002474994713"></a>
++
++KNewPfordelta采用2-Clause BSD License许可证授权，支持修改代码和再开源。
+diff -ruN '--exclude=.git' compression/coding_policy.c KNewPfordelta/coding_policy.c
+--- ./coding_policy.c	2025-11-11 15:23:03.316281900 +0800
++++ ./coding_policy.c	2025-11-11 15:24:54.126842900 +0800
+@@ -6,60 +6,66 @@
+ 
+ // The 'input' array size should be at least an upper multiple of 'block_size_'.
+ int compress_pfordelta(unsigned int *input, unsigned int *output, int num_input_elements, int block_size_) {
+-  int num_whole_blocks = num_input_elements / block_size_;
+-  int encoded_offset = 0;
+-  int unencoded_offset = 0;
+-
+-  int left_to_encode;
+-  int pad_until;
+-  int i;
+-
+-  block_size = block_size_;
+-
+-  while (num_whole_blocks-- > 0) {
+-    encoded_offset += pfor_compress(input + unencoded_offset, output + encoded_offset, block_size_);
+-    unencoded_offset += block_size_;
+-  }
+-
+-  left_to_encode = num_input_elements % block_size_;
+-  if (left_to_encode != 0) {
+-    // Encode leftover portion with a blockwise coder, and pad it to the blocksize.
+-    // Assumption here is that the 'input' array size is at least an upper multiple of 'block_size_'.
+-    pad_until = block_size_ * ((num_input_elements / block_size_) + 1);
+-
+-    for (i = num_input_elements; i < pad_until; ++i) {
+-      input[i] = 0;
+-    }
+-    encoded_offset += pfor_compress(input + unencoded_offset, output + encoded_offset, block_size_);
+-    unencoded_offset += block_size_;
+-  }
++    if (input == NULL || output == NULL || num_input_elements <= 0 || block_size_ % 32 != 0) {
++        return -1;
++    }
++    int num_whole_blocks = num_input_elements / block_size_;
++    int encoded_offset = 0;
++    int unencoded_offset = 0;
++
++    int left_to_encode;
++    int pad_until;
++    int i;
++
++    block_size = block_size_;
++
++    while (num_whole_blocks-- > 0) {
++        encoded_offset += pfor_compress(input + unencoded_offset, output + encoded_offset, block_size_);
++        unencoded_offset += block_size_;
++    }
+ 
+-  return encoded_offset;
++    left_to_encode = num_input_elements % block_size_;
++    if (left_to_encode != 0) {
++        // Encode leftover portion with a blockwise coder, and pad it to the blocksize.
++        // Assumption here is that the 'input' array size is at least an upper multiple of 'block_size_'.
++        pad_until = block_size_ * ((num_input_elements / block_size_) + 1);
++
++        for (i = num_input_elements; i < pad_until; ++i) {
++            input[i] = 0;
++        }
++        encoded_offset += pfor_compress(input + unencoded_offset, output + encoded_offset, block_size_);
++        unencoded_offset += block_size_;
++    }
++
++    return encoded_offset;
+ }
+ 
+ 
+ // The 'output' array size should be at least an upper multiple of 'block_size_'.
+ int decompress_pfordelta(unsigned int* input, unsigned int* output, int num_input_elements, int _block_size) {
+-  int num_whole_blocks = num_input_elements / _block_size;
+-  int encoded_offset = 0;
+-  int unencoded_offset = 0;
+-  int left_to_encode;
+-
+-  block_size = _block_size;
+-
+-  //printf("num_input_elements: %d\n", num_input_elements);
+-  while (num_whole_blocks-- > 0) {
+-    encoded_offset += pfor_decompress(input + encoded_offset, output + unencoded_offset, _block_size);
+-    unencoded_offset += _block_size;
+-  }
+-
+-  left_to_encode = num_input_elements % _block_size;
+-  if (left_to_encode != 0) {
+-    // Decode leftover portion with a blockwise coder, since it was padded to the blocksize.
+-    // Assumption here is that the 'output' array size is at least an upper multiple of 'block_size_'.
+-    encoded_offset += pfor_decompress(input + encoded_offset, output + unencoded_offset, _block_size);
+-    unencoded_offset += _block_size;
+-  }
++    if (input == NULL || output == NULL || num_input_elements <= 0 || _block_size % 32 != 0) {
++        return -1;
++    }
++    int num_whole_blocks = num_input_elements / _block_size;
++    int encoded_offset = 0;
++    int unencoded_offset = 0;
++    int left_to_encode;
++
++    block_size = _block_size;
++
++    //printf("num_input_elements: %d\n", num_input_elements);
++    while (num_whole_blocks-- > 0) {
++        encoded_offset += pfor_decompress(input + encoded_offset, output + unencoded_offset, _block_size);
++        unencoded_offset += _block_size;
++    }
+ 
+-  return encoded_offset;
+-}
++    left_to_encode = num_input_elements % _block_size;
++    if (left_to_encode != 0) {
++        // Decode leftover portion with a blockwise coder, since it was padded to the blocksize.
++        // Assumption here is that the 'output' array size is at least an upper multiple of 'block_size_'.
++        encoded_offset += pfor_decompress(input + encoded_offset, output + unencoded_offset, _block_size);
++        unencoded_offset += _block_size;
++    }
++
++    return encoded_offset;
++}
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/coding_policy.h KNewPfordelta/coding_policy.h
+--- ./coding_policy.h	2025-11-11 15:23:03.635285100 +0800
++++ ./coding_policy.h	2025-11-11 15:24:54.500278500 +0800
+@@ -1,10 +1,24 @@
+ #ifndef CODING_POLICY_H_
+ #define CODING_POLICY_H_
+ 
+-// The 'input' array size should be at least an upper multiple of 'BLOCK_SIZE'.
++/*
++ * @brief Compress data using the KNewPfordelta algorithm
++ * @param input Pointer to the compressed source data memory space, and the space size must be an integer multiple of _block_size (non-null)
++ * @param output Pointer to the memory space of the compressed output data (non-null)
++ * @param num_input_elements Number of compressed data items (positive integer)
++ * @param _block_size Number of data blocks compressed (multiple of 32)
++ * @return int The length of the compressed data,-1 for compression failure
++ */
+ int compress_pfordelta(unsigned int *input, unsigned int *output, int num_input_elements, int _block_size);
+ 
+-// The 'output' array size should be at least an upper multiple of 'block_size_'.
++/*
++ * @brief Decompress data using the KNewPfordelta algorithm
++ * @param input Pointer to the decompressed source data memory space (non-null)
++ * @param output Pointer to the decompressed output data memory space, and the space size must be an integer multiple of _block_size (non-null)
++ * @param num_input_elements Number of decompressed data items (positive integer)
++ * @param _block_size Number of data blocks decompressed (multiple of 32)
++ * @return int The original data length before decompression, which should match the compressed data length, -1 for decompression failure
++ */
+ int decompress_pfordelta(unsigned int* input, unsigned int* output, int num_input_elements, int _block_size);
+ 
+ 
+diff -ruN '--exclude=.git' compression/howtouse.c KNewPfordelta/howtouse.c
+--- ./howtouse.c	2025-11-11 15:23:04.271285800 +0800
++++ ./howtouse.c	2025-11-11 15:24:55.208686000 +0800
+@@ -3,7 +3,6 @@
+ #include<limits.h>
+ #include<string.h>
+ #include "pfordelta.h"
+-#include "s16.h"
+ #include "coding_policy_helper.h"
+ #include "coding_policy.h"
+ 
+@@ -11,125 +10,99 @@
+ 
+ // Print unsigned integer in binary format with spaces separating each byte.
+ void print_binary(unsigned int num) {
+-  int arr[32];
+-  int i = 0;
+-  while (i++ < 32 || num / 2 != 0) {
+-    arr[i - 1] = num % 2;
+-    num /= 2;
+-  }
+-
+-  for (i = 31; i >= 0; i--) {
+-    printf("%d", arr[i]);
+-    if (i % 8 == 0)
+-      printf(" ");
+-  }
++    int arr[32];
++    int i = 0;
++    while (i++ < 32 || num / 2 != 0) {
++        arr[i - 1] = num % 2;
++        num /= 2;
++    }
++
++    for (i = 31; i >= 0; i--) {
++        printf("%d", arr[i]);
++        if (i % 8 == 0)
++            printf(" ");
++    }
+ }
+ 
+ void test_compression() {
+-  int num_blocks = 2;
+-  int size = 130;
+-  unsigned int ay[130] = {1,0,1,1,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0};
+-  unsigned int *array=NULL;
+-  unsigned int *decompressor_out=NULL;
+-  unsigned int *compressor_out=NULL;
+-
+-  int a, b, i;
+-
+-  array = malloc(sizeof(unsigned int)*_block_size*num_blocks);
+-  memcpy(array, ay, size);
+-  printf("size array: %d\n", sizeof(ay)/sizeof(unsigned int));
+-  printf("size compressor out: %d\n", CompressedOutBufferUpperbound(_block_size) * num_blocks);
+-  printf("size decompressor out: %d\n", UncompressedOutBufferUpperbound(_block_size * num_blocks));
+-
+-  compressor_out = malloc( sizeof(unsigned int) * CompressedOutBufferUpperbound(_block_size) * num_blocks);
+-  a = compress_pfordelta(array, compressor_out, size, _block_size);
+-  for(i = 0; i < a; i++) {
+-    //print_binary(compressor_out[i]);
+-  }
+-  printf("space used by pfordelta: %d\n", a);
+-  free(compressor_out);
+-  free(array);
+-  return;
+-
+-  *decompressor_out = malloc( sizeof(unsigned int) * UncompressedOutBufferUpperbound(_block_size * num_blocks));
+-  printf("========== decompressing ==============\n");
+-  b = decompress_pfordelta(compressor_out, decompressor_out, size, _block_size);
+-  printf("printing\n");
+-  for(i = 0; i < size; i++) {
+-  //  printf("%u -> %u\n", array[i], decompressor_out[i]);
+-  }
++    int num_blocks = 2;
++    int size = 130;
++    unsigned int ay[130] = {1,0,1,1,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0};
++    unsigned int *array=NULL;
++    unsigned int *decompressor_out=NULL;
++    unsigned int *compressor_out=NULL;
++
++    int a, b, i;
++
++    array = (unsigned int *)malloc(sizeof(unsigned int)*_block_size*num_blocks);
++    memcpy(array, ay, size);
++    printf("size array: %ld\n", sizeof(ay)/sizeof(unsigned int));
++    printf("size compressor out: %d\n", CompressedOutBufferUpperbound(_block_size) * num_blocks);
++    printf("size decompressor out: %d\n", UncompressedOutBufferUpperbound(_block_size * num_blocks));
++
++    compressor_out = (unsigned int *)malloc( sizeof(unsigned int) * CompressedOutBufferUpperbound(_block_size) * num_blocks);
++    a = compress_pfordelta(array, compressor_out, size, _block_size);
++    for(i = 0; i < a; i++) {
++        //print_binary(compressor_out[i]);
++    }
++    printf("space used by pfordelta: %d\n", a);
++    free(compressor_out);
++    free(array);
++    return;
++
++    decompressor_out = (unsigned int *)malloc( sizeof(unsigned int) * UncompressedOutBufferUpperbound(_block_size * num_blocks));
++    printf("========== decompressing ==============\n");
++    b = decompress_pfordelta(compressor_out, decompressor_out, size, _block_size);
++    printf("printing\n");
++    for(i = 0; i < size; i++) {
++        //  printf("%u -> %u\n", array[i], decompressor_out[i]);
++    }
+ 
+-  printf("a: %d\nb: %d\n", a, b);
++    printf("a: %d\nb: %d\n", a, b);
+ }
+ 
+ 
+ void test_pfordelta() {
+-  //unsigned int input[] = {2322231,2,3,4,5,6,7,8,9,10};
+-  unsigned int input[128] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,10,10,10,10,10,10,10};
+-  unsigned int *coded;
+-  unsigned int *output;
+-
+-  int size = 128;
+-  int newsize;
+-  int finalsize;
+-  int i;
+-
+-  coded = (unsigned int *) malloc( size * sizeof(unsigned int) );
+-  output = (unsigned int *) malloc( size * sizeof(unsigned int) );
+-  //printf("coded = %X\n", coded);
+-  //printf("output = %X\n", output);
+-  newsize = compress_pfordelta(input, coded, size, 32);
+-  finalsize = decompress_pfordelta(coded, output, size, 32);
+-
+-  printf("Normal size: %d\n", size);
+-  printf("Compress size: %d\n", newsize);
+-  printf("Consumed size: %d\n", finalsize);
+-  for(i = 0; i < size; i++) {
+-    printf("%u -> %X -> %u\n", input[i], coded[i], output[i]);
+-  }
+-}
+-
+-void test_s16() {
+-  unsigned int input[] = {2322231,2,3,4,5,6,7,8,9,10};
+-  unsigned int *coded;
+-  unsigned int *output;
+-
+-  int size = 10;
+-  int newsize;
+-  int finalsize;
+-  int i;
+-
+-  coded = (unsigned int *) malloc( size * sizeof(unsigned int) );
+-  output = (unsigned int *) malloc( size * sizeof(unsigned int) );
+-  //printf("coded = %X\n", coded);
+-  //printf("output = %X\n", output);
+-  newsize = s16_compress(input, coded, size);
+-  finalsize = s16_decompress(coded, output, size);
+-
+-  printf("Normal size: %d\n", size);
+-  printf("Compress size: %d\n", newsize);
+-  printf("Consumed size: %d\n", finalsize);
+-  for(i = 0; i < size; i++) {
+-    printf("%u -> %X -> %u\n", input[i], coded[i], output[i]);
+-  }
++    //unsigned int input[] = {2322231,2,3,4,5,6,7,8,9,10};
++    unsigned int input[128] = {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,10,10,10,10,10,10,10};
++    unsigned int *coded;
++    unsigned int *output;
++
++    int size = 128;
++    int newsize;
++    int finalsize;
++    int i;
++
++    coded = (unsigned int *) malloc( size * sizeof(unsigned int) );
++    output = (unsigned int *) malloc( size * sizeof(unsigned int) );
++    //printf("coded = %X\n", coded);
++    //printf("output = %X\n", output);
++    newsize = compress_pfordelta(input, coded, size, 32);
++    finalsize = decompress_pfordelta(coded, output, size, 32);
++
++    printf("Normal size: %d\n", size);
++    printf("Compress size: %d\n", newsize);
++    printf("Consumed size: %d\n", finalsize);
++    for(i = 0; i < size; i++) {
++        printf("%u -> %X -> %u\n", input[i], coded[i], output[i]);
++    }
+ }
+ 
+ // Example of usage
+ int main(int argc, char *argv[]) {
+-  //test_compression();
+-  //test_pfordelta();
+-  //test_s16();
+-  int i;
+-  int a;
+-  unsigned int p[128];
+-  unsigned int t[128];
+-  p[0] = 2;
+-  p[1] = 2;
+-  p[2] = 3;
+-  p[3] = 0xffff;  
+-  a = compress_pfordelta(p,t,4,32);
+-  
+-  printf("new size: %d\n",a);
+-  for (i = 0; i < a; i++ ) { print_binary(t[i]); printf("\n"); };
+-  return 0;
++    test_compression();
++    test_pfordelta();
++    int i;
++    int a;
++    unsigned int p[128];
++    unsigned int t[128];
++    p[0] = 2;
++    p[1] = 2;
++    p[2] = 3;
++    p[3] = 0xffff;
++    a = compress_pfordelta(p,t,4,32);
++
++    printf("new size: %d\n",a);
++    for (i = 0; i < a; i++ ) { print_binary(t[i]); printf("\n"); };
++    return 0;
+ }
+diff -ruN '--exclude=.git' compression/pack.c KNewPfordelta/pack.c
+--- ./pack.c	2025-11-11 15:23:04.895287500 +0800
++++ ./pack.c	2025-11-11 15:24:56.646953700 +0800
+@@ -1,11 +1,11 @@
+ ////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
++// Copyright (c) 2012 Universidad de Concepción, Chile.
+ //
+ // Author: Diego Caro
+ //
+-// @UDEC_LICENSE_HEADER_START@ 
++// @UDEC_LICENSE_HEADER_START@
+ //
+-// @UDEC_LICENSE_HEADER_END@ 
++// @UDEC_LICENSE_HEADER_END@
+ 
+ ////
+ // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+@@ -40,21 +40,53 @@
+ // jhe@cis.poly.edu
+ //
+ 
++////
++// Modifications:
++// - 2025 BoostKit: Pack exceptions with KNewPfordelta algorithm.
++
+ #include "pack.h"
+ 
+ void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w) {
+-  unsigned int i;
+-  int bp, wp, s;
++    unsigned int i;
++    int bp, wp, s;
++
++    for (bp = 0, i = 0; i < n; i++, bp += b) {
++        wp = bp >> 5;
++        s = 32 - b - (bp & 31);
++        if (s >= 0) {
++            w[wp] |= ((v[i] & ((0x1 << b) - 1)) << s);
++        } else {
++            s = -s;
++            w[wp] |= ((v[i] & ((0x1 << b) - 1)) >> s);
++            w[wp + 1] = ((v[i] & ((0x1 << b) - 1)) << (32 - s));
++        }
++    }
++}
++
++void pack_except(unsigned int* v, unsigned int b, unsigned int* idx, unsigned int bb, unsigned int n, unsigned int* w) {
++    unsigned int i;
++    int bp, wp, s;
++
++    for (bp = 0, i = 0; i < n; i++, bp += (bb - b)) {
++        wp = bp >> 5;
++        s = 32 - 8 - (bp & 31);
++        if (s >= 0) {
++            w[wp] |= (idx[i] << s);
++        } else {
++            s = -s;
++            w[wp] |= (idx[i] >> s);
++            w[wp + 1] = (idx[i] << (32 - s));
++        }
++        bp += 8;
+ 
+-  for (bp = 0, i = 0; i < n; i++, bp += b) {
+-    wp = bp >> 5;
+-    s = 32 - b - (bp & 31);
+-    if (s >= 0)
+-      w[wp] |= (v[i] << s);
+-    else {
+-      s = -s;
+-      w[wp] |= (v[i] >> s);
+-      w[wp + 1] = (v[i] << (32 - s));
++        wp = bp >> 5;
++        s = 32 - (bb - b) - (bp & 31);
++        if (s >= 0) {
++            w[wp] |= ((v[idx[i]] >> b) << s);
++        } else {
++            s = -s;
++            w[wp] |= (v[idx[i]] >> (s + b));
++            w[wp + 1] = ((v[idx[i]] >> b) << (32 - s));
++        }
+     }
+-  }
+ }
+diff -ruN '--exclude=.git' compression/pack.h KNewPfordelta/pack.h
+--- ./pack.h	2025-11-11 15:23:05.211286500 +0800
++++ ./pack.h	2025-11-11 15:24:56.969894600 +0800
+@@ -1,11 +1,11 @@
+ ////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
++// Copyright (c) 2012 Universidad de Concepción, Chile.
+ //
+ // Author: Diego Caro
+ //
+-// @UDEC_LICENSE_HEADER_START@ 
++// @UDEC_LICENSE_HEADER_START@
+ //
+-// @UDEC_LICENSE_HEADER_END@ 
++// @UDEC_LICENSE_HEADER_END@
+ 
+ ////
+ // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+@@ -42,9 +42,24 @@
+ ////
+ // It includes some basic bitwise operations.
+ 
++////
++// Modifications:
++// - 2025 BoostKit: Pack exceptions with KNewPfordelta algorithm.
++
+ #ifndef PACK_H_
+ #define PACK_H_
+ 
+ void pack(unsigned int* v, unsigned int b, unsigned int n, unsigned int* w);
+ 
++/*
++ * @brief It is an extension or variant of the pack function, used in the expcetional data handling scenarios of PForDelta encoding
++ * @param v Original data array (uncompressed integers)
++ * @param b The bit width of non-exceptional data(e.g., 8, 16, 32)
++ * @param idx The index array of exceptional data
++ * @param bb The bit width of exceptional data (usually larger than b, such as 32) 
++ * @param n The number of integers to be packed
++ * @param w The output buffer
++ */
++void pack_except(unsigned int* v, unsigned int b, unsigned int* idx, unsigned int bb, unsigned int n, unsigned int* w);
++
+ #endif /* PACK_H_ */
+diff -ruN '--exclude=.git' compression/pfordelta.c KNewPfordelta/pfordelta.c
+--- ./pfordelta.c	2025-11-11 15:23:05.534288400 +0800
++++ ./pfordelta.c	2025-11-11 15:24:57.317249600 +0800
+@@ -1,11 +1,11 @@
+ ////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
++// Copyright (c) 2012 Universidad de Concepción, Chile.
+ //
+ // Author: Diego Caro
+ //
+-// @UDEC_LICENSE_HEADER_START@ 
++// @UDEC_LICENSE_HEADER_START@
+ //
+-// @UDEC_LICENSE_HEADER_END@ 
++// @UDEC_LICENSE_HEADER_END@
+ 
+ ////
+ // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+@@ -52,7 +52,7 @@
+ // size, and the number of integers coded without exceptions.
+ //
+ // 1. Original algorithm from:
+-//     http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.101.3316 and 
++//     http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.101.3316 and
+ //     http://dx.doi.org/10.1109/ICDE.2006.150
+ //
+ // 2. Optimizacion from:
+@@ -62,24 +62,34 @@
+ //   * C++ http://code.google.com/p/poly-ir-toolkit/source/browse/trunk/src/compression_toolkit/pfor_coding.cc
+ //   * Java https://github.com/hyan/kamikaze/blob/master/src/main/java/com/kamikaze/pfordelta/PForDelta.java
+ //
+-// This code is based on an implementation in C++ of the Poly-IR-Toolkit. 
++// This code is based on an implementation in C++ of the Poly-IR-Toolkit.
+ // It's available at http://code.google.com/p/poly-ir-toolkit/source/browse/trunk/src/compression_toolkit/pfor_coding.cc
+ //
+ 
++////
++// Modifications:
++// - 2025 BoostKit: Encode and decode exceptions with KNewPfordelta algorithm.
++
+ #include<stdio.h>
+ #include<stdlib.h>
++#include<limits.h>
++#ifdef UNPACK_TIME
++#include <stdint.h>
++#include <time.h>
++#endif
+ 
+ #include "pfordelta.h"
+ #include "pack.h" //for pack function
+ #include "unpack.h"
+ 
+-extern pf unpack[17]; //array to the unpack functions defined in unpack.h
++#ifdef UNPACK_TIME
++double g_UnpackTimeSum[17] = {0.0};
++uint64_t g_UnpackCount[17] = {0};
++double g_ExceptTimeSum[17] = {0.0};
++uint64_t g_ExceptCount[17] = {0};
++#endif
+ 
+-// from pfor_coding.h
+-int b;  // b size
+-int unpack_count; // 
+-int t; // code for exception size in bits
+-int start; // first exception
++extern pf unpack[17]; //array to the unpack functions defined in unpack.h
+ 
+ int block_size = 128; // can be 32, 64, 128, 256
+                       // depende del tamaño del size <64, <128, <256
+@@ -98,112 +108,95 @@
+ // Returns:
+ //    the number of 32-bits words used to compress the input
+ int pfor_compress(unsigned int *input, unsigned int *output, int size) {
+-  int flag = -1; // ?
+-  unsigned int* w;
+-  int k; // ?
+-  for (k = 0; flag < 0; k++) {
+-    w = output + 1;
+-    flag = pfor_encode(&w, input, k);
+-  }
++    int flag = -1; // ?
++    unsigned int* w;
++    int k; // ?
++    for (k = 0; flag < 0; k++) {
++        w = output + 1;
++        flag = pfor_encode_new(&w, input, k);
++    }
+ 
+-  *output = flag;
+-  return w - output;
++    *output = flag;
++    return w - output;
+ }
+ 
+ // w: output
+ // p: input
+ // j: ?
+-int pfor_encode(unsigned int** w, unsigned int* p, int num) {
+-  // bb bit size of exceptions
+-  // t code for bit size exceptions
+-  // i index to retrieve all numbers in block size
+-  // l index for last exception
+-  // n index for exceptions
+-  // s
+-  int i, l, n, bb, t, s;
+-  unsigned int m; // largest number in sequence
+-  int b = pfor_cnum[num + 1]; // the b value in pfordelta :)
+-  int start;  // first exception ;)
+-
+-  unsigned int out[block_size]; // array for non-exceptions
+-  unsigned int ex[block_size]; // array for exceptions
+-  
+-  //printf("unsing b = %d bits\n",b);
+-  
+-  // All numbers in 32bit code, worst case
+-  if (b == 32) {
++int pfor_encode_new(unsigned int** w, unsigned int* p, int num) {
++    // bb bit size of exceptions
++    // t code for bit size exceptions
++    // i index to retrieve all numbers in block size
++    // n index for exceptions
++    // s
++    int i, n, bb, t, s;
++    unsigned int m; // largest number in sequence
++    int b = pfor_cnum[num + 1]; // the b value in pfordelta :)
++
++    unsigned int out[block_size]; // array for non-exceptions
++    unsigned int ex[block_size];  // array for exceptions index
++
++    //printf("unsing b = %d bits\n",b);
++
++    // All numbers in 32bit code, worst case
++    if (b == 32) {
+     for (i = 0; i < block_size; i++) {
+-      (*w)[i] = p[i];
++        (*w)[i] = p[i];
+     }
+     *w += block_size;
+-    return ((num << 12) + (2 << 10) + block_size);
+-  }
+-
+-  // Find the largest number we're encoding.
+-  for (m = 0, i = 0; i < block_size; i++) {
+-    if (p[i] > m)
+-      m = p[i];
+-  }
+-
+-  // Setting bit size for exceptions 8, 16 or 32 bits
+-  if (m < 256) {
+-    bb = 8;
+-    t = 0;
+-  } else if (m < 65536) {
+-    bb = 16;
+-    t = 1;
+-  } else {
+-    bb = 32;
+-    t = 2;
+-  }
+-
+-  //printf("using %d bits for exceptions\n",bb);
+-
+-  // Selecting exceptions and non-exceptions
+-  for (start = 0, n = 0, l = -1, i = 0; i < block_size; i++) {
+-    if ((p[i] >= (unsigned) (1 << b)) // p[i] fits in b bits?
+-	|| ((l >= 0) && (i - l == (1 << b))) // the distance between this exception 
+-	) {                                  // and the last exception fits in b bits
+-      if (l < 0)
+-        start = i;
+-      else
+-        out[l] = i - l - 1;
+-
+-      ex[n++] = p[i];
+-      l = i;
+-    } else {
+-      out[i] = p[i];
++    return ((num << 12) + (2 << 10));
+     }
+-  }
+ 
+-  if (l >= 0)
+-    out[l] = (1 << b) - 1;
+-  else
+-    start = block_size;
+-
+-  if ( (double) (n) <= FRAC * (double) (block_size)) {
+-    // non-exceptions in b bits
+-
+-    // s*bytes is the size of the b-bits words non-exception
+-    s = ((b * block_size) >> 5); 
+-    for (i = 0; i < s; i++) {
+-      (*w)[i] = 0;
++    // Selecting exceptions and non-exceptions
++    for (n = 0, i = 0; i < block_size; i++) {
++        out[i] = p[i];
++        if (p[i] >= (unsigned) (1 << b)) // p[i] fits in b bits?
++            ex[n++] = i;
+     }
+-    pack(out, b, block_size, *w);
+-    *w += s;
+ 
+-    // exceptions in bb bits
+-    // size*4bytes of the excepcion array
+-    s = ((bb * n) >> 5) + ((((bb * n) & 31) > 0) ? 1 : 0);
+-    for (i = 0; i < s; i++) {
+-      (*w)[i] = 0;
++    if ( (double) (n) <= FRAC * (double) (block_size)) {
++        // non-exceptions in b bits
++
++        // Find the largest number we're encoding.
++        for (m = 0, i = 0; i < block_size; i++) {
++            if (p[i] > m)
++                m = p[i];
++        }
++
++        // Setting bit size for exceptions 8, 16 or 32 bits
++        if (m < 256) {
++            bb = 8;
++            t = 0;
++        } else if (m < 65536) {
++            bb = 16;
++            t = 1;
++        } else {
++            bb = 32;
++            t = 2;
++        }
++
++        //printf("using %d bits for exceptions\n",bb);
++
++        // s*bytes is the size of the b-bits words non-exception
++        s = ((b * block_size) >> 5);
++        for (i = 0; i < s; i++) {
++            (*w)[i] = 0;
++        }
++        pack(out, b, block_size, *w);
++        *w += s;
++
++        // exceptions in bb bits
++        // size*(8+bb-b)bits of the excepcion array
++        s = (((8 + bb - b) * n) >> 5) + (((((8 + bb - b) * n) & 31) > 0) ? 1 : 0);
++        for (i = 0; i < s; i++) {
++            (*w)[i] = 0;
++        }
++        pack_except(out, b, ex, bb, n, *w);
++        *w += s;
++        return ((num << 12) + (t << 10) + n); // this is the header!!!
+     }
+-    pack(ex, bb, n, *w);
+-    *w += s;
+-    return ((num << 12) + (t << 10) + start); // this is the header!!!
+-  }
+ 
+-  return -1;
++    return -1;
+ }
+ 
+ //
+@@ -216,72 +209,78 @@
+ //    the number of 32-bits consumed in input
+ //
+ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
+-  unsigned int* tmp = input;
+-  int flag = *tmp;
+-  
+-  b = pfor_cnum[((flag >> 12) & 15) + 1];
+-  unpack_count = ((flag >> 12) & 15) + 1;
+-  t = (flag >> 10) & 3;
+-  start = flag & 1023;
+-
+-  tmp++;
+-  tmp = pfor_decode(output, tmp, flag);
+-  return tmp - input;
+-}
++#ifdef UNPACK_TIME
++    struct timespec startSpec, endSpec;
++#endif
++    unsigned int* tmp = input;
++    int __attribute__((aligned(256))) flag = *tmp;
++    int local_unpack_count = ((flag >> 12) & 15) + 1;
++    int local_b = pfor_cnum[local_unpack_count];
++    int local_t = (flag >> 10) & 3;
++    int local_start = flag & 1023;
++    tmp++;
++    int i, s, bp, wp, bb;
++    unsigned int x;
++
++#ifdef UNPACK_TIME
++    clock_gettime(CLOCK_MONOTONIC, &startSpec);
++#endif
++
++    (unpack[local_unpack_count])(output, tmp, size);
++
++#ifdef UNPACK_TIME
++    clock_gettime(CLOCK_MONOTONIC, &endSpec);
++    double unpackTime = (endSpec.tv_sec - startSpec.tv_sec) * 1000000000.0 +
++                         (endSpec.tv_nsec - startSpec.tv_nsec);
++    g_UnpackTimeSum[local_unpack_count] += unpackTime;
++    g_UnpackCount[local_unpack_count]++;
++#endif
++
++#ifdef UNPACK_TIME
++    clock_gettime(CLOCK_MONOTONIC, &startSpec);
++#endif
++
++    if (local_b > 0 && size > INT_MAX / local_b) {
++        fprintf(stderr, "Error: The size is out of range\n");
++        return -1;
++    }
++    tmp += ((local_b * size) >> 5);
+ 
+-unsigned* pfor_decode(unsigned int* _p, unsigned int* _w, int flag) {
+-  int i, s;
+-  unsigned int x;
+-  
+-  // Esta es una llamada a un arreglo de funciones de unpack.
+-  // La idea es ahorrarse un if o switch-case por cada una de
+-  // las funciones que dependenden de unpack_count.
+-  // La definición de arreglo unpack[] está en "coding.h"
+-  // El código equivalente con switch-case sería:
+-  //   switch(unpack_count) { */
+-  //     case 0: unpack0(_p, _w, block_size); break;
+-  //     case 1: unpack1(_p, _w, block_size); break;
+-  //     ...
+-  //     case n: unpack...; break; }
+-  (unpack[unpack_count])(_p, _w, block_size);
+-
+-  _w += ((b * block_size) >> 5);
+-
+-  switch (t) {
+-    case 0:
+-      for (s = start, i = 0; s < block_size; i++) {
+-        x = _p[s] + 1;
+-        _p[s] = (_w[i >> 2] >> (24 - ((i & 3) << 3))) & 255;
+-        s += x;
+-      }
+-      _w += (i >> 2);
+-
+-      if ((i & 3) > 0)
+-        _w++;
+-      break;
+-
+-    case 1:
+-      for (s = start, i = 0; s < block_size; i++) {
+-        x = _p[s] + 1;
+-        _p[s] = (_w[i >> 1] >> (16 - ((i & 1) << 4))) & 65535;
+-        s += x;
+-      }
+-      _w += (i >> 1);
+-      if ((i & 1) > 0)
+-        _w++;
+-      break;
+-
+-    case 2:
+-      for (s = start, i = 0; s < block_size; i++) {
+-        x = _p[s] + 1;
+-        _p[s] = _w[i];
+-        s += x;
+-      }
+-      _w += i;
+-      break;
+-  }
+-  return _w;
+-}
++    bb = 8 * (0x1 << local_t);
++    for (i = 0, bp = 0; i < local_start; i++) {
++        wp = bp >> 5;
++        s = 32 - 8 - (bp & 31);
++        if (s >= 0) {
++            x = (tmp[wp] >> s) & 0xFF;
++        } else {
++            s = -s;
++            x = (tmp[wp] << s) & 0xFF;
++            x |= ((tmp[wp + 1] >> (32 - s)) & ((0x1 << s) - 1));
++        }
++        bp += 8;
++
++        wp = bp >> 5;
++        s = 32 - (bb - local_b) - (bp & 31);
++        if (s >= 0) {
++            output[x] |= (((tmp[wp] >> s) & ((0x1 << (bb - local_b)) - 1)) << local_b);
++        } else {
++            s = -s;
++            output[x] |= ((tmp[wp] & ((0x1 << (bb - local_b - s)) - 1)) << (local_b + s));
++            output[x] |= (((tmp[wp + 1] >> (32 - s)) & ((0x1 << s) - 1)) << local_b);
++        }
++        bp += (bb - local_b);
++    }
+ 
++    wp = (bp >> 5) + (((bp & 31) > 0) ? 1 : 0);
++    tmp += wp;
+ 
++#ifdef UNPACK_TIME
++    clock_gettime(CLOCK_MONOTONIC, &endSpec);
++    double exceptTime = (endSpec.tv_sec - startSpec.tv_sec) * 1000000000.0 +
++                         (endSpec.tv_nsec - startSpec.tv_nsec);
++    g_ExceptTimeSum[local_unpack_count] += exceptTime;
++    g_ExceptCount[local_unpack_count]++;
++#endif
+ 
++    return tmp - input;
++}
+diff -ruN '--exclude=.git' compression/pfordelta.h KNewPfordelta/pfordelta.h
+--- ./pfordelta.h	2025-11-11 15:23:05.838289800 +0800
++++ ./pfordelta.h	2025-11-11 15:24:57.693371100 +0800
+@@ -1,11 +1,11 @@
+ ////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
++// Copyright (c) 2012 Universidad de Concepción, Chile.
+ //
+ // Author: Diego Caro
+ //
+-// @UDEC_LICENSE_HEADER_START@ 
++// @UDEC_LICENSE_HEADER_START@
+ //
+-// @UDEC_LICENSE_HEADER_END@ 
++// @UDEC_LICENSE_HEADER_END@
+ 
+ ////
+ // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+@@ -40,12 +40,23 @@
+ // jhe@cis.poly.edu
+ //
+ 
++////
++// Modifications:
++// - 2025 BoostKit: Encode and decode exceptions with KNewPfordelta algorithm.
++
+ #ifndef PFORDELTA_H_
+ #define PFORDELTA_H_
+ 
+ int pfor_compress(unsigned int *input, unsigned int *output, int size);
+-int  pfor_encode(unsigned int** w, unsigned int* p, int num);
+ int pfor_decompress(unsigned int* input, unsigned int* output, int size);
+-unsigned* pfor_decode(unsigned int* _p, unsigned int* _w, int flag);
++
++/*
++ * @brief Divide the integer sequence into "non-exceptional data" and "excetional data," and encode them using different bit widths respectively
++ * @param w The output pointer, used to store compressed data
++ * @param p The input array containing the original integers to be compressed
++ * @param num Block Number
++ * @return int Encoded header information, -1 for encoding failure or conditions not met
++ */
++int pfor_encode_new(unsigned int** w, unsigned int* p, int num);
+ 
+ #endif
+diff -ruN '--exclude=.git' compression/s16.c KNewPfordelta/s16.c
+--- ./s16.c	2025-11-11 15:23:06.476289800 +0800
++++ ./s16.c	1970-01-01 08:00:00.000000000 +0800
+@@ -1,527 +0,0 @@
+-////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
+-//
+-// Author: Diego Caro
+-//
+-// @UDEC_LICENSE_HEADER_START@ 
+-//
+-// @UDEC_LICENSE_HEADER_END@ 
+-
+-////
+-// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+-//
+-// Redistribution and use in source and binary forms, with or without
+-// modification, are permitted provided that the following conditions are met:
+-//
+-//  1. Redistributions of source code must retain the above copyright notice,
+-//     this list of conditions and the following disclaimer.
+-//  2. Redistributions in binary form must reproduce the above copyright notice,
+-//     this list of conditions and the following disclaimer in the documentation
+-//     and/or other materials provided with the distribution.
+-//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
+-//     of its contributors may be used to endorse or promote products derived
+-//     from this software without specific prior written permission.
+-//
+-// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+-// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+-// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+-// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+-// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+-// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+-// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+-// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+-// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+-// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+-// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-//
+-// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
+-//
+-// If you have any questions or problems with our code, please contact:
+-// jhe@cis.poly.edu
+-//
+-
+-////
+-// This is an implementation of Simple16 algorithm for sorted integer arrays.
+-// The basic ideas are based on papers from:
+-//   1. http://www2008.org/papers/pdf/p387-zhangA.pdf 
+-//   2. http://www2009.org/proceedings/pdf/p401.pdf 
+-//
+-// The maximum possible integer value Simple16 can encode is < 2^28 (this is 
+-// dertermined by the Simple16 algorithm itself). Therefore, in order to use
+-// Simple16, the application must write their own code to encode numbers in 
+-// the range of [2^28, 2^32). A simple way is just write those numbers as 
+-// 32-bit integers (that is, no compression for very big numbers). 
+-//
+-// Alternative implementations:
+-//   * C++ http://code.google.com/p/poly-ir-toolkit/source/browse/trunk/src/compression_toolkit/s16_coding.cc
+-//   * Java https://github.com/hyan/kamikaze/blob/master/src/main/java/com/kamikaze/pfordelta/Simple16.java
+-//
+-// This code is based on an implementation in C++ of the Poly-IR-Toolkit. 
+-// It's available at http://code.google.com/p/poly-ir-toolkit/source/browse/trunk/src/compression_toolkit/s16_coding.cc
+-//
+-
+-#include<stdio.h>
+-#include<stdlib.h>
+-#include"s16.h"
+-
+-unsigned int cbits[16][28] = 
+-  { {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
+-    {2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0},
+-    {1,1,1,1,1,1,1,2,2,2,2,2,2,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0},
+-    {1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,0,0,0,0,0,0,0},
+-    {2,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {4,3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {3,4,4,4,4,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {4,4,4,4,4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {5,5,5,5,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {4,4,5,5,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {6,6,6,5,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {5,5,6,6,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {7,7,7,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {10,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {14,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+-    {28,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0} };
+-
+-int s16_cnum[16] = {28, 21, 21, 21, 14, 9, 8, 7, 6, 6, 5, 5, 4, 3, 2, 1};
+-
+-//
+-// Compress an integer array using Simple16
+-// Parameters:
+-//    input pointer to the array of integers to compress
+-//    output pointer to the array of compressed integers
+-//    size number of integers to compress
+-// Returns:
+-//    the number of compressed integers
+-//
+-// Idea of compress algorithm:
+-//
+-// - do the next 28 numbers fit into one bit each?
+-//   - if yes: use that case 
+-//   - if no: do the next 21 numbers fits in an array of 7 integers of 2 bits and 14 integers of 1 bit each?
+-//      - if yes: use that case 
+-//      - if no: do the next 21 numbers fits in an array of 7 integers of 1 bit and 7 integers 2 bits and 7 integers of 1 bit each?
+-//      ... and so on .
+-int s16_compress(unsigned int* input, unsigned int* output, int size) {
+-  int left = size;
+-  unsigned int* tmp = output;
+-  int ret;
+-
+-  while (left > 0) {
+-    ret = s16_encode(tmp, input, left);
+-    input += ret;
+-    left -= ret;
+-    tmp++;
+-  }
+-
+-  return tmp - output;
+-}
+-
+-int s16_encode(unsigned int* _w, unsigned int* _p, unsigned int m) {
+-  unsigned int _k, _j, _m, _o;
+-
+-  for (_k = 0; _k < 16; _k++) {
+-    (*_w) = _k << 28;
+-    _m = (s16_cnum[_k] < m) ? s16_cnum[_k] : m;
+-
+-    for (_j = 0, _o = 0; (_j < _m) && (*(_p + _j) < (unsigned int) (1 << cbits[_k][_j]));) {
+-      (*_w) += ((*(_p + _j)) << _o);
+-      _o += cbits[_k][_j];
+-      _j++;
+-    }
+-    if (_j == _m) {
+-      (_p) += _m;
+-      (_w)++;
+-      break;
+-    }
+-  }
+-
+-  return _m;
+-}
+-
+-
+-//
+-// Decompress an integer array using Simple16
+-// Parameters:
+-//    input pointer to the array of compressed integers to decompress
+-//    output pointer to the array of integers
+-//    size number of integers to decompress
+-// Returns:
+-//    the number of processed integers
+-//
+-int s16_decompress(unsigned int* input, unsigned int* output, int size) {
+-  unsigned int *_p = output;
+-  int num;
+-  unsigned int* tmp = input;
+-  int left = size;
+- 
+-  while (left > 0) {
+-    num = s16_decode(tmp, _p);
+-    _p += num;
+-    left -= num;
+-    tmp++;
+-  }
+-
+-  return tmp - input;
+-}
+-
+-int s16_decode(unsigned int *_w, unsigned int *_p) {
+-  int _k = (*_w) >> 28;
+-  switch (_k) {
+-    case 0:
+-      *_p = (*_w) & 1;
+-      _p++;
+-      *_p = (*_w >> 1) & 1;
+-      _p++;
+-      *_p = (*_w >> 2) & 1;
+-      _p++;
+-      *_p = (*_w >> 3) & 1;
+-      _p++;
+-      *_p = (*_w >> 4) & 1;
+-      _p++;
+-      *_p = (*_w >> 5) & 1;
+-      _p++;
+-      *_p = (*_w >> 6) & 1;
+-      _p++;
+-      *_p = (*_w >> 7) & 1;
+-      _p++;
+-      *_p = (*_w >> 8) & 1;
+-      _p++;
+-      *_p = (*_w >> 9) & 1;
+-      _p++;
+-      *_p = (*_w >> 10) & 1;
+-      _p++;
+-      *_p = (*_w >> 11) & 1;
+-      _p++;
+-      *_p = (*_w >> 12) & 1;
+-      _p++;
+-      *_p = (*_w >> 13) & 1;
+-      _p++;
+-      *_p = (*_w >> 14) & 1;
+-      _p++;
+-      *_p = (*_w >> 15) & 1;
+-      _p++;
+-      *_p = (*_w >> 16) & 1;
+-      _p++;
+-      *_p = (*_w >> 17) & 1;
+-      _p++;
+-      *_p = (*_w >> 18) & 1;
+-      _p++;
+-      *_p = (*_w >> 19) & 1;
+-      _p++;
+-      *_p = (*_w >> 20) & 1;
+-      _p++;
+-      *_p = (*_w >> 21) & 1;
+-      _p++;
+-      *_p = (*_w >> 22) & 1;
+-      _p++;
+-      *_p = (*_w >> 23) & 1;
+-      _p++;
+-      *_p = (*_w >> 24) & 1;
+-      _p++;
+-      *_p = (*_w >> 25) & 1;
+-      _p++;
+-      *_p = (*_w >> 26) & 1;
+-      _p++;
+-      *_p = (*_w >> 27) & 1;
+-      _p++;
+-      break;
+-    case 1:
+-      *_p = (*_w) & 3;
+-      _p++;
+-      *_p = (*_w >> 2) & 3;
+-      _p++;
+-      *_p = (*_w >> 4) & 3;
+-      _p++;
+-      *_p = (*_w >> 6) & 3;
+-      _p++;
+-      *_p = (*_w >> 8) & 3;
+-      _p++;
+-      *_p = (*_w >> 10) & 3;
+-      _p++;
+-      *_p = (*_w >> 12) & 3;
+-      _p++;
+-      *_p = (*_w >> 14) & 1;
+-      _p++;
+-      *_p = (*_w >> 15) & 1;
+-      _p++;
+-      *_p = (*_w >> 16) & 1;
+-      _p++;
+-      *_p = (*_w >> 17) & 1;
+-      _p++;
+-      *_p = (*_w >> 18) & 1;
+-      _p++;
+-      *_p = (*_w >> 19) & 1;
+-      _p++;
+-      *_p = (*_w >> 20) & 1;
+-      _p++;
+-      *_p = (*_w >> 21) & 1;
+-      _p++;
+-      *_p = (*_w >> 22) & 1;
+-      _p++;
+-      *_p = (*_w >> 23) & 1;
+-      _p++;
+-      *_p = (*_w >> 24) & 1;
+-      _p++;
+-      *_p = (*_w >> 25) & 1;
+-      _p++;
+-      *_p = (*_w >> 26) & 1;
+-      _p++;
+-      *_p = (*_w >> 27) & 1;
+-      _p++;
+-      break;
+-    case 2:
+-      *_p = (*_w) & 1;
+-      _p++;
+-      *_p = (*_w >> 1) & 1;
+-      _p++;
+-      *_p = (*_w >> 2) & 1;
+-      _p++;
+-      *_p = (*_w >> 3) & 1;
+-      _p++;
+-      *_p = (*_w >> 4) & 1;
+-      _p++;
+-      *_p = (*_w >> 5) & 1;
+-      _p++;
+-      *_p = (*_w >> 6) & 1;
+-      _p++;
+-      *_p = (*_w >> 7) & 3;
+-      _p++;
+-      *_p = (*_w >> 9) & 3;
+-      _p++;
+-      *_p = (*_w >> 11) & 3;
+-      _p++;
+-      *_p = (*_w >> 13) & 3;
+-      _p++;
+-      *_p = (*_w >> 15) & 3;
+-      _p++;
+-      *_p = (*_w >> 17) & 3;
+-      _p++;
+-      *_p = (*_w >> 19) & 3;
+-      _p++;
+-      *_p = (*_w >> 21) & 1;
+-      _p++;
+-      *_p = (*_w >> 22) & 1;
+-      _p++;
+-      *_p = (*_w >> 23) & 1;
+-      _p++;
+-      *_p = (*_w >> 24) & 1;
+-      _p++;
+-      *_p = (*_w >> 25) & 1;
+-      _p++;
+-      *_p = (*_w >> 26) & 1;
+-      _p++;
+-      *_p = (*_w >> 27) & 1;
+-      _p++;
+-      break;
+-    case 3:
+-      *_p = (*_w) & 1;
+-      _p++;
+-      *_p = (*_w >> 1) & 1;
+-      _p++;
+-      *_p = (*_w >> 2) & 1;
+-      _p++;
+-      *_p = (*_w >> 3) & 1;
+-      _p++;
+-      *_p = (*_w >> 4) & 1;
+-      _p++;
+-      *_p = (*_w >> 5) & 1;
+-      _p++;
+-      *_p = (*_w >> 6) & 1;
+-      _p++;
+-      *_p = (*_w >> 7) & 1;
+-      _p++;
+-      *_p = (*_w >> 8) & 1;
+-      _p++;
+-      *_p = (*_w >> 9) & 1;
+-      _p++;
+-      *_p = (*_w >> 10) & 1;
+-      _p++;
+-      *_p = (*_w >> 11) & 1;
+-      _p++;
+-      *_p = (*_w >> 12) & 1;
+-      _p++;
+-      *_p = (*_w >> 13) & 1;
+-      _p++;
+-      *_p = (*_w >> 14) & 3;
+-      _p++;
+-      *_p = (*_w >> 16) & 3;
+-      _p++;
+-      *_p = (*_w >> 18) & 3;
+-      _p++;
+-      *_p = (*_w >> 20) & 3;
+-      _p++;
+-      *_p = (*_w >> 22) & 3;
+-      _p++;
+-      *_p = (*_w >> 24) & 3;
+-      _p++;
+-      *_p = (*_w >> 26) & 3;
+-      _p++;
+-      break;
+-    case 4:
+-      *_p = (*_w) & 3;
+-      _p++;
+-      *_p = (*_w >> 2) & 3;
+-      _p++;
+-      *_p = (*_w >> 4) & 3;
+-      _p++;
+-      *_p = (*_w >> 6) & 3;
+-      _p++;
+-      *_p = (*_w >> 8) & 3;
+-      _p++;
+-      *_p = (*_w >> 10) & 3;
+-      _p++;
+-      *_p = (*_w >> 12) & 3;
+-      _p++;
+-      *_p = (*_w >> 14) & 3;
+-      _p++;
+-      *_p = (*_w >> 16) & 3;
+-      _p++;
+-      *_p = (*_w >> 18) & 3;
+-      _p++;
+-      *_p = (*_w >> 20) & 3;
+-      _p++;
+-      *_p = (*_w >> 22) & 3;
+-      _p++;
+-      *_p = (*_w >> 24) & 3;
+-      _p++;
+-      *_p = (*_w >> 26) & 3;
+-      _p++;
+-      break;
+-    case 5:
+-      *_p = (*_w) & 15;
+-      _p++;
+-      *_p = (*_w >> 4) & 7;
+-      _p++;
+-      *_p = (*_w >> 7) & 7;
+-      _p++;
+-      *_p = (*_w >> 10) & 7;
+-      _p++;
+-      *_p = (*_w >> 13) & 7;
+-      _p++;
+-      *_p = (*_w >> 16) & 7;
+-      _p++;
+-      *_p = (*_w >> 19) & 7;
+-      _p++;
+-      *_p = (*_w >> 22) & 7;
+-      _p++;
+-      *_p = (*_w >> 25) & 7;
+-      _p++;
+-      break;
+-    case 6:
+-      *_p = (*_w) & 7;
+-      _p++;
+-      *_p = (*_w >> 3) & 15;
+-      _p++;
+-      *_p = (*_w >> 7) & 15;
+-      _p++;
+-      *_p = (*_w >> 11) & 15;
+-      _p++;
+-      *_p = (*_w >> 15) & 15;
+-      _p++;
+-      *_p = (*_w >> 19) & 7;
+-      _p++;
+-      *_p = (*_w >> 22) & 7;
+-      _p++;
+-      *_p = (*_w >> 25) & 7;
+-      _p++;
+-      break;
+-    case 7:
+-      *_p = (*_w) & 15;
+-      _p++;
+-      *_p = (*_w >> 4) & 15;
+-      _p++;
+-      *_p = (*_w >> 8) & 15;
+-      _p++;
+-      *_p = (*_w >> 12) & 15;
+-      _p++;
+-      *_p = (*_w >> 16) & 15;
+-      _p++;
+-      *_p = (*_w >> 20) & 15;
+-      _p++;
+-      *_p = (*_w >> 24) & 15;
+-      _p++;
+-      break;
+-    case 8:
+-      *_p = (*_w) & 31;
+-      _p++;
+-      *_p = (*_w >> 5) & 31;
+-      _p++;
+-      *_p = (*_w >> 10) & 31;
+-      _p++;
+-      *_p = (*_w >> 15) & 31;
+-      _p++;
+-      *_p = (*_w >> 20) & 15;
+-      _p++;
+-      *_p = (*_w >> 24) & 15;
+-      _p++;
+-      break;
+-    case 9:
+-      *_p = (*_w) & 15;
+-      _p++;
+-      *_p = (*_w >> 4) & 15;
+-      _p++;
+-      *_p = (*_w >> 8) & 31;
+-      _p++;
+-      *_p = (*_w >> 13) & 31;
+-      _p++;
+-      *_p = (*_w >> 18) & 31;
+-      _p++;
+-      *_p = (*_w >> 23) & 31;
+-      _p++;
+-      break;
+-    case 10:
+-      *_p = (*_w) & 63;
+-      _p++;
+-      *_p = (*_w >> 6) & 63;
+-      _p++;
+-      *_p = (*_w >> 12) & 63;
+-      _p++;
+-      *_p = (*_w >> 18) & 31;
+-      _p++;
+-      *_p = (*_w >> 23) & 31;
+-      _p++;
+-      break;
+-    case 11:
+-      *_p = (*_w) & 31;
+-      _p++;
+-      *_p = (*_w >> 5) & 31;
+-      _p++;
+-      *_p = (*_w >> 10) & 63;
+-      _p++;
+-      *_p = (*_w >> 16) & 63;
+-      _p++;
+-      *_p = (*_w >> 22) & 63;
+-      _p++;
+-      break;
+-    case 12:
+-      *_p = (*_w) & 127;
+-      _p++;
+-      *_p = (*_w >> 7) & 127;
+-      _p++;
+-      *_p = (*_w >> 14) & 127;
+-      _p++;
+-      *_p = (*_w >> 21) & 127;
+-      _p++;
+-      break;
+-    case 13:
+-      *_p = (*_w) & 1023;
+-      _p++;
+-      *_p = (*_w >> 10) & 511;
+-      _p++;
+-      *_p = (*_w >> 19) & 511;
+-      _p++;
+-      break;
+-    case 14:
+-      *_p = (*_w) & 16383;
+-      _p++;
+-      *_p = (*_w >> 14) & 16383;
+-      _p++;
+-      break;
+-    case 15:
+-      *_p = (*_w) & ((1 << 28) - 1);
+-      _p++;
+-      break;
+-  }
+-  return s16_cnum[_k];
+-}
+-
+diff -ruN '--exclude=.git' compression/s16.h KNewPfordelta/s16.h
+--- ./s16.h	2025-11-11 15:23:06.782292600 +0800
++++ ./s16.h	1970-01-01 08:00:00.000000000 +0800
+@@ -1,51 +0,0 @@
+-////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
+-//
+-// Author: Diego Caro
+-//
+-// @UDEC_LICENSE_HEADER_START@ 
+-//
+-// @UDEC_LICENSE_HEADER_END@ 
+-
+-////
+-// Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+-//
+-// Redistribution and use in source and binary forms, with or without
+-// modification, are permitted provided that the following conditions are met:
+-//
+-//  1. Redistributions of source code must retain the above copyright notice,
+-//     this list of conditions and the following disclaimer.
+-//  2. Redistributions in binary form must reproduce the above copyright notice,
+-//     this list of conditions and the following disclaimer in the documentation
+-//     and/or other materials provided with the distribution.
+-//  3. Neither the name of WEST, Polytechnic Institute of NYU nor the names
+-//     of its contributors may be used to endorse or promote products derived
+-//     from this software without specific prior written permission.
+-//
+-// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+-// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+-// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+-// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+-// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+-// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+-// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+-// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+-// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+-// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+-// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-//
+-// Author(s): Torsten Suel, Jiangong Zhang, Jinru He
+-//
+-// If you have any questions or problems with our code, please contact:
+-// jhe@cis.poly.edu
+-//
+-
+-#ifndef S16_H_
+-#define S16_H_
+-
+-int s16_compress(unsigned int*, unsigned int*, int);
+-int s16_encode(unsigned int*, unsigned int*, unsigned int);
+-int s16_decompress(unsigned int*, unsigned int*, int);
+-int s16_decode(unsigned int*, unsigned int*);
+-
+-#endif
+diff -ruN '--exclude=.git' compression/test/gen_data/README.md KNewPfordelta/test/gen_data/README.md
+--- ./test/gen_data/README.md	1970-01-01 08:00:00.000000000 +0800
++++ ./test/gen_data/README.md	2025-11-11 15:24:59.504387700 +0800
+@@ -0,0 +1,51 @@
++# 公开articles类数据集用户生成指南
++## 一、概述
++KNewPfordelta是一种专为‌高效压缩与快速解压倒排索引‌设计的整数压缩算法，测试使用的倒排索引数据集使用wikimedia数据源中articles类数据生成。
++本文测试用例中使用的数据集需按照固定的二进制数据格式、分词方式生成。
++
++本文介绍了公开articles类数据集用户生成流程。
++
++## 二、环境安装说明
++### 2.1 python模块安装
++```
++conda install nltk numpy
++```
++### 2.2 下载安装nltk_data
++下载地址：`https://github.com/nltk/nltk_data`
++下载zip包后，解压，将主目录下的packages文件改名为nltk_data，并将nltk_data放置替换在可搜索到的目录位置，如下：
++```
++>>> import nltk
++>>> nltk.download('punkt_tab')
++
++For more information see: https://www.tltk.org/data.html
++
++Attempted to load tokenizers/punkt_tab/english/
++
++Searched in:
++  - '/root/nltk_data'
++  - '/root/miniconda3/envs/newpfordelta/nltk_data'
++  - '/root/miniconda3/envs/newpfordelta/share/nltk_data'
++  - '/root/miniconda3/envs/newpfordelta/lib/nltk_data'
++  - '/usr/share/nltk_data'
++  - '/usr/local/share/nltk_data'
++  - '/usr/lib/nltk_data'
++  - '/usr/local/lib/nltk_data'
++```
++并将/path/nltk_data/tokenizers/下的punkt.zip和punkt_tab.zip解压。
++
++## 三、使用说明
++articles分类倒排索引数据集生成步骤：
++1、下载articles分类的bz2格式公开wiki数据（https://dumps.wikimedia.org/enwiki/latest/）
++例如：`enwiki-latest-pages-articles1.xml-p1p41242.bz2`等
++2、将下载的系列数据文件转换为倒排索引json文件
++```
++python parse_articles_xml.py enwiki-latest-pages-articles1.xml-p1p41242.bz2 enwiki-latest-pages-articles2.xml-p41243p151573.bz2 enwiki-latest-pages-articles3.xml-p151574p311329.bz2 enwiki-latest-pages-articles4.xml-p311330p558391.bz2 enwiki-latest-pages-articles5.xml-p558392p958045.bz2
++```
++3、将json文件转换为字符集词频文件
++```
++python export_terms_and_freq.py inverted_index_articles.json
++```
++4、将json文件转换为文档ID二进制数据文件
++```
++python rebuild_inverted_index_for_chunk.py inverted_index_articles.json
++```
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/test/gen_data/export_terms_and_freq.py KNewPfordelta/test/gen_data/export_terms_and_freq.py
+--- ./test/gen_data/export_terms_and_freq.py	1970-01-01 08:00:00.000000000 +0800
++++ ./test/gen_data/export_terms_and_freq.py	2025-11-11 15:24:58.761384400 +0800
+@@ -0,0 +1,46 @@
++#
++# Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
++#
++# Description: Reading the index of the binary data file for generating the inverted index doc_id.
++#
++
++# 用于生成倒排索引doc_id二进制数据文件的读取索引
++import json
++import numpy as np
++import os
++import sys
++from collections import defaultdict
++
++inverted_index = defaultdict(list)
++files = sys.argv[1:]
++user_arg_count = len(files)
++
++def get_term_list(file_path):
++    # 输入文件
++    with open(file_path, 'r', encoding='utf-8') as file:
++        data = json.load(file)
++        file.close()
++    # 生成倒排索引
++    for term, doc_pos in data.items():
++        doc_id_base = 0
++        doc_ids = []
++        for doc, pos in doc_pos.items():
++            if len(pos) != 1:
++                print(term, len(pos), pos)
++            doc_ids.append(int(doc) - doc_id_base)
++            doc_id_base = int(doc)
++
++        inverted_index[term].append(len(doc_ids))
++    # 输出倒排索引的 词-词频，后续可以根据词频从二进制数据文件中取数
++    with open('term_list_articles.txt', 'w', encoding='utf-8') as f:
++        for term, freq in inverted_index.items():
++            f.write(str(term) + "\n")
++            f.write(str(freq)[1:-1] + "\n")
++
++if __name__ == "__main__":
++    if user_arg_count != 1:
++        print(f"The number of files the user needs to convert can only be one!")
++        sys.exit(1)
++    print(f"The file name that the user needs to convert is: {files[0]}")
++
++    get_term_list(files[0])
+diff -ruN '--exclude=.git' compression/test/gen_data/parse_articles_xml.py KNewPfordelta/test/gen_data/parse_articles_xml.py
+--- ./test/gen_data/parse_articles_xml.py	1970-01-01 08:00:00.000000000 +0800
++++ ./test/gen_data/parse_articles_xml.py	2025-11-11 15:24:59.135383500 +0800
+@@ -0,0 +1,82 @@
++#
++# Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
++#
++# Description: Parse compressed XML files of wiki articles and generate inverted index JSON files.
++#
++
++# 用于解析wiki的article压缩xml文件，并生成倒排索引json文件
++# doc_id为文件中的page id，注：不是revision id或contributor id
++# word即term，过滤了a,the等停止词
++
++# 在files列表中写入需要解析的所有bz2文件路径
++# "enwiki-latest-pages-articles1.xml-p1p41242.bz2"
++# "enwiki-latest-pages-articles2.xml-p41243p151573.bz2"
++# "enwiki-latest-pages-articles3.xml-p151574p311329.bz2"
++# "enwiki-latest-pages-articles4.xml-p311330p558391.bz2"
++# "enwiki-latest-pages-articles5.xml-p558392p958045.bz2"
++
++import gzip
++import re
++import xml.etree.ElementTree as ET
++import nltk
++from nltk.tokenize import word_tokenize
++from nltk.corpus import stopwords
++from nltk.stem import PorterStemmer
++import bz2
++import os
++import sys
++from collections import defaultdict
++import json
++
++inverted_index = defaultdict(lambda: defaultdict(list))
++files = sys.argv[1:]
++user_arg_count = len(files)
++
++def parse_file(file_path):
++    if not os.path.isfile(file_path):
++        print("file[", file_path, "] not exist. Skip it.")
++        return
++    with bz2.open(file_path, "rt", encoding="utf-8") as f:
++        tree = ET.iterparse(f, events=('start', 'end'))
++        current_page = None
++        for event, elem in tree:
++            if event == 'start':
++                if 'page' == elem.tag.split('}')[-1]:
++                    current_page = {'id': None, 'text': None}
++            elif event == 'end':
++                if 'id' == elem.tag.split('}')[-1] and current_page and current_page['id'] == None:
++                    current_page['id'] = elem.text
++                elif 'text' == elem.tag.split('}')[-1] and current_page:
++                    current_page['text'] = elem.text
++                elif 'page' == elem.tag.split('}')[-1]:
++                    print(f"Processed Page ID: {current_page['id']}")
++                    doc_id = current_page['id']
++
++                    if isinstance(current_page['text'], str):
++                        text = current_page['text'].lower()
++                    else:
++                        elem.clear()
++                        continue
++                    words = word_tokenize(text)
++                    stop_words = set(stopwords.words('english'))
++                    stemmer = PorterStemmer()
++                    words = [
++                        word
++                        for word in words
++                        if word.isalnum() and word not in stop_words
++                    ]
++                    for pos, word in enumerate(words):
++                        inverted_index[word][doc_id].append(pos)
++                    elem.clear()
++
++if __name__ == "__main__":
++    if user_arg_count == 0:
++        print(f"The number of files the user needs to convert cannot be 0!")
++        sys.exit(1)
++    print(f"The files name that the user needs to convert are: {files}")
++
++    for file in files:
++        parse_file(file)
++
++    with open('inverted_index_articles.json', 'w') as f:
++        json.dump(inverted_index, f)
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/test/gen_data/rebuild_inverted_index_for_chunk.py KNewPfordelta/test/gen_data/rebuild_inverted_index_for_chunk.py
+--- ./test/gen_data/rebuild_inverted_index_for_chunk.py	1970-01-01 08:00:00.000000000 +0800
++++ ./test/gen_data/rebuild_inverted_index_for_chunk.py	2025-11-11 15:24:59.866384800 +0800
+@@ -0,0 +1,60 @@
++#
++# Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
++#
++# Description: Used for converting JSON inverted index files into document ID binary data files.
++#
++
++# 用于从json倒排索引文件转换为文档ID二进制数据文件
++import json
++import numpy as np
++import os
++import sys
++from collections import defaultdict
++
++files = sys.argv[1:]
++user_arg_count = len(files)
++
++def parse_json(file_path):
++    # 输入倒排索引的json格式文件
++    if not os.path.isfile(file_path):
++        print("file:[", file_path, "] not exist. Skip it.")
++        sys.exit(1)
++    with open(file_path, 'r', encoding='utf-8') as file:
++        data = json.load(file)
++        file.close()
++
++    # 根据json文件，分别输出每个词的doc_id，词频，词在文档中的位置到二进制数据文件中
++    doc_id_file = open('doc_id_chunk_articles.bin', 'w')
++    for term, doc_pos in data.items():
++        # 用于计算doc_id的变化量，默认json中每个词的doc_id升序排列
++        doc_id_base = 0
++        doc_ids = []
++        fres = []
++        poses = []
++        print("doc_id_delta, fre, pos")
++        for doc, pos in doc_pos.items():
++            for position in pos:
++                print(int(doc) - doc_id_base, len(pos), position)
++                doc_ids.append(int(doc) - doc_id_base)
++                fres.append(len(pos))
++                poses.append(position)
++
++                doc_id_base = int(doc)
++                if len(pos) != 1:
++                    print(term, doc, len(pos), pos)
++        # 二进制数据文件存盘
++        save_as_binary(doc_id_file, doc_ids)
++
++    doc_id_file.close()
++
++def save_as_binary(f, lst):
++    arr = np.array(lst, dtype=np.int32)
++    arr.tofile(f)
++
++if __name__ == "__main__":
++    if user_arg_count != 1:
++        print(f"The number of files the user needs to convert can only be one!")
++        sys.exit(1)
++    print(f"The file name that the user needs to convert is: {files[0]}")
++
++    parse_json(files[0])
+diff -ruN '--exclude=.git' compression/test/gencover.sh KNewPfordelta/test/gencover.sh
+--- ./test/gencover.sh	1970-01-01 08:00:00.000000000 +0800
++++ ./test/gencover.sh	2025-11-11 15:24:58.432755800 +0800
+@@ -0,0 +1,5 @@
++#!/bin/bash
++
++lcov --directory ../  --capture --output-file coverage.info --rc lcov_branch_coverage=1
++lcov --remove coverage.info '*gcc*'  '*10.3.1*' '*gtest*' --output-file coverage.info --rc lcov_branch_coverage=1
++genhtml coverage.info --output-directory coverage_report --rc lcov_branch_coverage=1
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/test/newpfordelta_perf.c KNewPfordelta/test/newpfordelta_perf.c
+--- ./test/newpfordelta_perf.c	1970-01-01 08:00:00.000000000 +0800
++++ ./test/newpfordelta_perf.c	2025-11-11 15:25:00.208657700 +0800
+@@ -0,0 +1,241 @@
++////
++// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
++//
++// Description: Perf test for KNewPfordelta algorithm.
++//
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <stdbool.h>
++#include <limits.h>
++#include <string.h>
++#include <time.h>
++#include "../coding_policy.h"
++#define ALIGNED_256
++
++#ifdef UNPACK_TIME
++#include <stdint.h>
++extern double g_UnpackTimeSum[];
++extern uint64_t g_UnpackCount[];
++extern double g_ExceptTimeSum[];
++extern uint64_t g_ExceptCount[];
++extern int pfor_cnum[];
++#endif
++
++typedef struct termdef {
++    char *term_name;
++    unsigned int term_freq;
++    unsigned int *doclist;
++    unsigned int *encoded;
++    unsigned int *decoded;
++    struct termdef *next;
++} term_t;
++
++static inline bool ends_with_txt(const char *str) {
++    if (str == NULL) return false;
++
++    size_t len = strlen(str);
++    size_t ext_len = strlen(".txt");
++
++    if (len < ext_len) return false;
++
++    return strcmp(str + len - ext_len, ".txt") == 0;
++}
++
++static inline bool ends_with_bin(const char *str) {
++    if (str == NULL) return false;
++
++    size_t len = strlen(str);
++    size_t ext_len = strlen(".bin");
++
++    if (len < ext_len) return false;
++
++    return strcmp(str + len - ext_len, ".bin") == 0;
++}
++
++static void free_terms(term_t *terms) {
++    term_t *current = terms;
++    while (current != NULL) {
++        term_t *next = current->next;
++        free(current->term_name);
++        if (current->doclist) free(current->doclist);
++        if (current->encoded) free(current->encoded);
++        if (current->decoded) free(current->decoded);
++        free(current);
++        current = next;
++    }
++}
++
++// Example of usage
++int main(int argc, char *argv[]) {
++    if (argc != 3) {
++        fprintf(stderr, "Error: The dataset requires a word frequency file(.txt) and a binary doc_id data file(.bin).\n");
++        fprintf(stderr, "Example: %s term_list_articles.txt doc_id_chunk_articles.bin\n", argv[0]);
++        return 1;
++    }
++
++    term_t * terms = NULL;
++    term_t * last_term = terms;
++    term_t * cur_term = terms;
++    int block_size = 128;
++
++    FILE *termfile = NULL, *doclistfile = NULL;
++    char *linebuffer;
++    size_t linecap = 0;
++    int ret = 0;
++    if (ends_with_txt(argv[1])) {
++        termfile = fopen(argv[1], "r");
++    } else if (ends_with_txt(argv[2])) {
++        termfile = fopen(argv[2], "r");
++    }
++    if (ends_with_bin(argv[1])) {
++        doclistfile = fopen(argv[1], "rb");
++    } else if (ends_with_bin(argv[2])) {
++        doclistfile = fopen(argv[2], "rb");
++    }
++
++    if (!termfile || !doclistfile) {
++        if (termfile) {
++            fclose(termfile);
++            termfile = NULL;
++        }
++        if (doclistfile) {
++            fclose(doclistfile);
++            doclistfile = NULL;
++        }
++        fprintf(stderr, "File open failed: %s\n", !termfile ? "term file" : "doclist file");
++        return -1;
++    }
++    unsigned int isfreq = 0;
++    while (getline(&linebuffer, &linecap, termfile) != -1) {
++        linebuffer[strcspn(linebuffer, "\n")] = 0;
++        if (!isfreq) {
++            term_t *new_term = (term_t *)malloc(sizeof(term_t));
++            if (!new_term) {
++                ret = -1;
++                goto cleanup;
++            }
++            memset(new_term, 0, sizeof(term_t));
++            new_term->term_name = strdup(linebuffer);
++            if (!new_term->term_name) {
++                free(new_term);
++                ret = -1;
++                goto cleanup;
++            }
++            if (!terms) terms = new_term;
++            else last_term->next = new_term;
++            last_term = new_term;
++        } else {
++            if (!last_term) {
++                ret = -1;
++                goto cleanup;
++            }
++            last_term->term_freq = strtoul(linebuffer, NULL, 10);
++            int docbufsize = ((last_term->term_freq + block_size - 1) / block_size) * block_size;
++#ifdef ALIGNED_256
++            last_term->doclist = (unsigned int *)aligned_alloc(256, sizeof(unsigned int) * docbufsize);
++#else
++            last_term->doclist = (unsigned int *)malloc(sizeof(unsigned int) * docbufsize);
++#endif      
++            if (!last_term->doclist) {
++                ret = -1;
++                goto cleanup;
++            }
++            if (fread(last_term->doclist, sizeof(unsigned int), last_term->term_freq, doclistfile) != last_term->term_freq) {
++                fprintf(stderr, "Doclist data incomplete\n");
++                ret = -1;
++                goto cleanup;
++            }
++#ifdef ALIGNED_256
++            last_term->encoded = (unsigned int *) aligned_alloc(256,  docbufsize * sizeof(unsigned int));
++            last_term->decoded = (unsigned int *) aligned_alloc(256,  docbufsize * sizeof(unsigned int));
++#else
++            last_term->encoded = (unsigned int *)malloc(docbufsize * sizeof(unsigned int));
++            last_term->decoded = (unsigned int *)malloc(docbufsize * sizeof(unsigned int));
++#endif
++            memset(last_term->encoded, 0, docbufsize * sizeof(unsigned int));
++            memset(last_term->decoded, 0, docbufsize * sizeof(unsigned int));
++        }
++        isfreq = 1 - isfreq;
++    }
++    if (termfile) {
++        fclose(termfile);
++        termfile = NULL;
++    }
++    if (doclistfile) {
++        fclose(doclistfile);
++        doclistfile = NULL;
++    }
++    if (linebuffer != NULL) {
++        free(linebuffer);
++        linebuffer = NULL;
++    }
++
++    if (terms != NULL) {
++        cur_term = terms;
++        int total_terms = 0;
++        int total_freq = 0;
++        while (cur_term != NULL) {
++            total_terms++;
++            total_freq += cur_term->term_freq;
++            cur_term = cur_term->next;
++        }
++        printf("Get terms in total: %d, frequency in total: %d\n", total_terms, total_freq);
++    }
++
++    cur_term = terms;
++    long coded_size = 0;
++    long output_size = 0;
++    long term_cnt = 0;
++    struct timespec starttime, endtime;
++
++    long loop = 1000;
++    double escapted = 0.0;
++    while (cur_term != NULL) {
++        if (cur_term->term_freq < block_size) { cur_term = cur_term->next; continue;}
++
++        coded_size += compress_pfordelta(cur_term->doclist, cur_term->encoded, cur_term->term_freq, block_size);
++
++        clock_gettime(CLOCK_MONOTONIC, &starttime);
++        for (long loopidx = 0; loopidx < loop; loopidx++) {
++            term_cnt += cur_term->term_freq;
++            output_size += decompress_pfordelta(cur_term->encoded, cur_term->decoded, cur_term->term_freq, block_size);
++        }
++
++        clock_gettime(CLOCK_MONOTONIC, &endtime);
++        escapted += ((endtime.tv_sec - starttime.tv_sec) + (endtime.tv_nsec - starttime.tv_nsec) / 1000000000.0);
++        cur_term = cur_term->next;
++    }
++
++#ifndef UNPACK_TIME
++    printf("Input term number: %ld,  encoded size: %ld, compression ratio: %.4f, speed: %.4f MB/s\n",
++        term_cnt,  output_size, output_size/((double)term_cnt), ((double)term_cnt * sizeof(unsigned int))/escapted/1024/1024);
++#endif
++
++#ifdef UNPACK_TIME
++    printf("PForDelta Performance Statistics (ns):\n");
++    printf("----------------------------------\n");
++
++    for (int i = 0; i < 17; ++i) {
++        if (g_UnpackCount[i] > 0) {
++            double unpackAvg = g_UnpackTimeSum[i] / g_UnpackCount[i];
++            double exceptAvg = g_ExceptTimeSum[i] / g_ExceptCount[i];
++            double totalAvg = unpackAvg + exceptAvg;
++
++            double unpackPct = (unpackAvg / totalAvg) * 100;
++            double exceptPct = (exceptAvg / totalAvg) * 100;
++
++            printf("Case %2d: Unpack%d %7.1f ns (%6.1f%%) | Except %7.1f ns (%6.1f%%) | Calls %8lu\n",
++                    i, pfor_cnum[i], unpackAvg, unpackPct, exceptAvg, exceptPct, g_UnpackCount[i]);
++        }
++    }
++#endif
++
++cleanup:
++    if (linebuffer) free(linebuffer);
++    if (termfile) fclose(termfile);
++    if (doclistfile) fclose(doclistfile);
++    free_terms(terms);
++
++    return ret;
++}
+diff -ruN '--exclude=.git' compression/test/newpfordelta_ut.c KNewPfordelta/test/newpfordelta_ut.c
+--- ./test/newpfordelta_ut.c	1970-01-01 08:00:00.000000000 +0800
++++ ./test/newpfordelta_ut.c	2025-11-11 15:25:00.570162200 +0800
+@@ -0,0 +1,207 @@
++////
++// Copyright: Copyright (c) Huawei Technologies Co., Ltd. 2025-2025.
++//
++// Description: Ut test for KNewPfordelta algorithm.
++//
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <stdbool.h>
++#include <limits.h>
++#include <string.h>
++#include <time.h>
++#include "../coding_policy.h"
++#define ALIGNED_256
++
++typedef struct termdef {
++    char *term_name;
++    unsigned int term_freq;
++    unsigned int *doclist;
++    unsigned int *encoded;
++    unsigned int *decoded;
++    struct termdef *next;
++} term_t;
++
++static inline bool ends_with_txt(const char *str) {
++    if (str == NULL) return false;
++
++    size_t len = strlen(str);
++    size_t ext_len = strlen(".txt");
++
++    if (len < ext_len) return false;
++
++    return strcmp(str + len - ext_len, ".txt") == 0;
++}
++
++static inline bool ends_with_bin(const char *str) {
++    if (str == NULL) return false;
++
++    size_t len = strlen(str);
++    size_t ext_len = strlen(".bin");
++
++    if (len < ext_len) return false;
++
++    return strcmp(str + len - ext_len, ".bin") == 0;
++}
++
++static void free_terms(term_t *terms) {
++    term_t *current = terms;
++    while (current != NULL) {
++        term_t *next = current->next;
++        free(current->term_name);
++        if (current->doclist) free(current->doclist);
++        if (current->encoded) free(current->encoded);
++        if (current->decoded) free(current->decoded);
++        free(current);
++        current = next;
++    }
++}
++
++// Example of usage
++int main(int argc, char *argv[]) {
++    if (argc != 3) {
++        fprintf(stderr, "Error: The dataset requires a word frequency file(.txt) and a binary doc_id data file(.bin).\n");
++        fprintf(stderr, "Example: %s term_list_articles.txt doc_id_chunk_articles.bin\n", argv[0]);
++        return 1;
++    }
++
++    term_t * terms = NULL;
++    term_t * last_term = terms;
++    term_t * cur_term = terms;
++    int block_size = 128;
++
++    FILE *termfile = NULL, *doclistfile = NULL;
++    char *linebuffer;
++    size_t linecap = 0;
++    int ret = 0;
++    if (ends_with_txt(argv[1])) {
++        termfile = fopen(argv[1], "r");
++    } else if (ends_with_txt(argv[2])) {
++        termfile = fopen(argv[2], "r");
++    }
++    if (ends_with_bin(argv[1])) {
++        doclistfile = fopen(argv[1], "rb");
++    } else if (ends_with_bin(argv[2])) {
++        doclistfile = fopen(argv[2], "rb");
++    }
++
++    if (!termfile || !doclistfile) {
++        if (termfile) {
++            fclose(termfile);
++            termfile = NULL;
++        }
++        if (doclistfile) {
++            fclose(doclistfile);
++            doclistfile = NULL;
++        }
++        fprintf(stderr, "File open failed: %s\n", !termfile ? "term file" : "doclist file");
++        return -1;
++    }
++    unsigned int isfreq = 0;
++    while (getline(&linebuffer, &linecap, termfile) != -1) {
++        linebuffer[strcspn(linebuffer, "\n")] = 0;
++        if (!isfreq) {
++            term_t *new_term = (term_t *)malloc(sizeof(term_t));
++            if (!new_term) {
++                ret = -1;
++                goto cleanup;
++            }
++            memset(new_term, 0, sizeof(term_t));
++            new_term->term_name = strdup(linebuffer);
++            if (!new_term->term_name) {
++                free(new_term);
++                ret = -1;
++                goto cleanup;
++            }
++            if (!terms) terms = new_term;
++            else last_term->next = new_term;
++            last_term = new_term;
++        } else {
++            if (!last_term) {
++                ret = -1;
++                goto cleanup;
++            }
++            last_term->term_freq = strtoul(linebuffer, NULL, 10);
++            int docbufsize = ((last_term->term_freq + block_size - 1) / block_size) * block_size;
++#ifdef ALIGNED_256
++            last_term->doclist = (unsigned int *)aligned_alloc(256, sizeof(unsigned int) * docbufsize);
++#else
++            last_term->doclist = (unsigned int *)malloc(sizeof(unsigned int) * docbufsize);
++#endif
++            if (!last_term->doclist) {
++                ret = -1;
++                goto cleanup;
++            }
++            if (fread(last_term->doclist, sizeof(unsigned int), last_term->term_freq, doclistfile) != last_term->term_freq) {
++                fprintf(stderr, "Doclist data incomplete\n");
++                ret = -1;
++                goto cleanup;
++            }
++#ifdef ALIGNED_256
++            last_term->encoded = (unsigned int *) aligned_alloc(256,  docbufsize * sizeof(unsigned int));
++            last_term->decoded = (unsigned int *) aligned_alloc(256,  docbufsize * sizeof(unsigned int));
++#else
++            last_term->encoded = (unsigned int *)malloc(docbufsize * sizeof(unsigned int));
++            last_term->decoded = (unsigned int *)malloc(docbufsize * sizeof(unsigned int));
++#endif
++            memset(last_term->encoded, 0, docbufsize * sizeof(unsigned int));
++            memset(last_term->decoded, 0, docbufsize * sizeof(unsigned int));
++        }
++        isfreq = 1 - isfreq;
++    }
++    if (termfile) {
++        fclose(termfile);
++        termfile = NULL;
++    }
++    if (doclistfile) {
++        fclose(doclistfile);
++        doclistfile = NULL;
++    }
++    if (linebuffer != NULL) {
++        free(linebuffer);
++        linebuffer = NULL;
++    }
++
++    if (terms != NULL) {
++        cur_term = terms;
++        int total_terms = 0;
++        int total_freq = 0;
++        while (cur_term != NULL) {
++            total_terms++;
++            total_freq += cur_term->term_freq;
++            cur_term = cur_term->next;
++        }
++        printf("Get terms in total: %d, frequency in total: %d\n", total_terms, total_freq);
++    }
++
++    cur_term = terms;
++
++    while (cur_term != NULL) {
++        int coded_size = compress_pfordelta(cur_term->doclist, cur_term->encoded, cur_term->term_freq, block_size);
++        int output_size = decompress_pfordelta(cur_term->encoded, cur_term->decoded, cur_term->term_freq, block_size);
++
++        printf("Normal size: %u\n", cur_term->term_freq);
++        printf("Compress size: %d\n", coded_size);
++        printf("Consumed size: %d\n", output_size);
++        if (coded_size == -1 || output_size == -1) {
++            fprintf(stderr, "%s / %s compress and decompress failed!\n", argv[1], argv[2]);
++            return -1;
++        }
++        for(int i = 0; i < cur_term->term_freq; i++) {
++            if (cur_term->doclist[i] != cur_term->decoded[i]) {
++                fprintf(stderr, "%s / %s compress and decompress failed: %d/%d: %u -> %X -> %u\n", argv[1], argv[2], i, cur_term->term_freq, cur_term->doclist[i], cur_term->encoded[i], cur_term->decoded[i]);
++                return -1;
++            }
++        }
++        cur_term = cur_term->next;
++    }
++
++cleanup:
++    if (linebuffer) free(linebuffer);
++    if (termfile) fclose(termfile);
++    if (doclistfile) fclose(doclistfile);
++    free_terms(terms);
++    printf("%s / %s compress and decompress succeed\n", argv[1], argv[2]);
++
++    return ret;
++}
+diff -ruN '--exclude=.git' compression/unpack.c KNewPfordelta/unpack.c
+--- ./unpack.c	2025-11-11 15:23:07.086293800 +0800
++++ ./unpack.c	2025-11-11 15:25:00.910831700 +0800
+@@ -1,11 +1,11 @@
+ ////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
++// Copyright (c) 2012 Universidad de Concepción, Chile.
+ //
+ // Author: Diego Caro
+ //
+-// @UDEC_LICENSE_HEADER_START@ 
++// @UDEC_LICENSE_HEADER_START@
+ //
+-// @UDEC_LICENSE_HEADER_END@ 
++// @UDEC_LICENSE_HEADER_END@
+ 
+ ////
+ // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
+@@ -40,12 +40,22 @@
+ // jhe@cis.poly.edu
+ //
+ 
++////
++// Modifications:
++// - 2025 BoostKit: Use the NEON vector instruction for data unpacking to optimize performance,
++// controlled by the macro KP_OPTIMIZED.
++
++#ifdef KP_OPTIMIZED
++#include <stddef.h>
++#include <arm_neon.h>
++#endif
+ #include "unpack.h"
+ 
+ pf unpack[17] = {unpack0, unpack1, unpack2, unpack3, unpack4, unpack5, unpack6,
+-		 unpack7, unpack8, unpack9, unpack10, unpack11, unpack12, unpack13,
+-		 unpack16, unpack20, unpack32};
++         unpack7, unpack8, unpack9, unpack10, unpack11, unpack12, unpack13,
++         unpack16, unpack20, unpack32};
+ 
++#ifndef KP_OPTIMIZED
+ void unpack0(unsigned int* p, unsigned int* w, int BS) {
+   int i;
+   for (i = 0; i < BS; i++) {
+@@ -54,687 +64,1350 @@
+ }
+ 
+ void unpack1(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 1) {
+-    p[0] = (w[0] >> 31);
+-    p[1] = (w[0] >> 30) & 1;
+-    p[2] = (w[0] >> 29) & 1;
+-    p[3] = (w[0] >> 28) & 1;
+-    p[4] = (w[0] >> 27) & 1;
+-    p[5] = (w[0] >> 26) & 1;
+-    p[6] = (w[0] >> 25) & 1;
+-    p[7] = (w[0] >> 24) & 1;
+-    p[8] = (w[0] >> 23) & 1;
+-    p[9] = (w[0] >> 22) & 1;
+-    p[10] = (w[0] >> 21) & 1;
+-    p[11] = (w[0] >> 20) & 1;
+-    p[12] = (w[0] >> 19) & 1;
+-    p[13] = (w[0] >> 18) & 1;
+-    p[14] = (w[0] >> 17) & 1;
+-    p[15] = (w[0] >> 16) & 1;
+-    p[16] = (w[0] >> 15) & 1;
+-    p[17] = (w[0] >> 14) & 1;
+-    p[18] = (w[0] >> 13) & 1;
+-    p[19] = (w[0] >> 12) & 1;
+-    p[20] = (w[0] >> 11) & 1;
+-    p[21] = (w[0] >> 10) & 1;
+-    p[22] = (w[0] >> 9) & 1;
+-    p[23] = (w[0] >> 8) & 1;
+-    p[24] = (w[0] >> 7) & 1;
+-    p[25] = (w[0] >> 6) & 1;
+-    p[26] = (w[0] >> 5) & 1;
+-    p[27] = (w[0] >> 4) & 1;
+-    p[28] = (w[0] >> 3) & 1;
+-    p[29] = (w[0] >> 2) & 1;
+-    p[30] = (w[0] >> 1) & 1;
+-    p[31] = (w[0]) & 1;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 1) {
++        p[0] = (w[0] >> 31);
++        p[1] = (w[0] >> 30) & 1;
++        p[2] = (w[0] >> 29) & 1;
++        p[3] = (w[0] >> 28) & 1;
++        p[4] = (w[0] >> 27) & 1;
++        p[5] = (w[0] >> 26) & 1;
++        p[6] = (w[0] >> 25) & 1;
++        p[7] = (w[0] >> 24) & 1;
++        p[8] = (w[0] >> 23) & 1;
++        p[9] = (w[0] >> 22) & 1;
++        p[10] = (w[0] >> 21) & 1;
++        p[11] = (w[0] >> 20) & 1;
++        p[12] = (w[0] >> 19) & 1;
++        p[13] = (w[0] >> 18) & 1;
++        p[14] = (w[0] >> 17) & 1;
++        p[15] = (w[0] >> 16) & 1;
++        p[16] = (w[0] >> 15) & 1;
++        p[17] = (w[0] >> 14) & 1;
++        p[18] = (w[0] >> 13) & 1;
++        p[19] = (w[0] >> 12) & 1;
++        p[20] = (w[0] >> 11) & 1;
++        p[21] = (w[0] >> 10) & 1;
++        p[22] = (w[0] >> 9) & 1;
++        p[23] = (w[0] >> 8) & 1;
++        p[24] = (w[0] >> 7) & 1;
++        p[25] = (w[0] >> 6) & 1;
++        p[26] = (w[0] >> 5) & 1;
++        p[27] = (w[0] >> 4) & 1;
++        p[28] = (w[0] >> 3) & 1;
++        p[29] = (w[0] >> 2) & 1;
++        p[30] = (w[0] >> 1) & 1;
++        p[31] = (w[0]) & 1;
++    }
+ }
+ 
+ void unpack2(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 2) {
+-    p[0] = (w[0] >> 30);
+-    p[1] = (w[0] >> 28) & 3;
+-    p[2] = (w[0] >> 26) & 3;
+-    p[3] = (w[0] >> 24) & 3;
+-    p[4] = (w[0] >> 22) & 3;
+-    p[5] = (w[0] >> 20) & 3;
+-    p[6] = (w[0] >> 18) & 3;
+-    p[7] = (w[0] >> 16) & 3;
+-    p[8] = (w[0] >> 14) & 3;
+-    p[9] = (w[0] >> 12) & 3;
+-    p[10] = (w[0] >> 10) & 3;
+-    p[11] = (w[0] >> 8) & 3;
+-    p[12] = (w[0] >> 6) & 3;
+-    p[13] = (w[0] >> 4) & 3;
+-    p[14] = (w[0] >> 2) & 3;
+-    p[15] = (w[0]) & 3;
+-    p[16] = (w[1] >> 30);
+-    p[17] = (w[1] >> 28) & 3;
+-    p[18] = (w[1] >> 26) & 3;
+-    p[19] = (w[1] >> 24) & 3;
+-    p[20] = (w[1] >> 22) & 3;
+-    p[21] = (w[1] >> 20) & 3;
+-    p[22] = (w[1] >> 18) & 3;
+-    p[23] = (w[1] >> 16) & 3;
+-    p[24] = (w[1] >> 14) & 3;
+-    p[25] = (w[1] >> 12) & 3;
+-    p[26] = (w[1] >> 10) & 3;
+-    p[27] = (w[1] >> 8) & 3;
+-    p[28] = (w[1] >> 6) & 3;
+-    p[29] = (w[1] >> 4) & 3;
+-    p[30] = (w[1] >> 2) & 3;
+-    p[31] = (w[1]) & 3;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 2) {
++        p[0] = (w[0] >> 30);
++        p[1] = (w[0] >> 28) & 3;
++        p[2] = (w[0] >> 26) & 3;
++        p[3] = (w[0] >> 24) & 3;
++        p[4] = (w[0] >> 22) & 3;
++        p[5] = (w[0] >> 20) & 3;
++        p[6] = (w[0] >> 18) & 3;
++        p[7] = (w[0] >> 16) & 3;
++        p[8] = (w[0] >> 14) & 3;
++        p[9] = (w[0] >> 12) & 3;
++        p[10] = (w[0] >> 10) & 3;
++        p[11] = (w[0] >> 8) & 3;
++        p[12] = (w[0] >> 6) & 3;
++        p[13] = (w[0] >> 4) & 3;
++        p[14] = (w[0] >> 2) & 3;
++        p[15] = (w[0]) & 3;
++        p[16] = (w[1] >> 30);
++        p[17] = (w[1] >> 28) & 3;
++        p[18] = (w[1] >> 26) & 3;
++        p[19] = (w[1] >> 24) & 3;
++        p[20] = (w[1] >> 22) & 3;
++        p[21] = (w[1] >> 20) & 3;
++        p[22] = (w[1] >> 18) & 3;
++        p[23] = (w[1] >> 16) & 3;
++        p[24] = (w[1] >> 14) & 3;
++        p[25] = (w[1] >> 12) & 3;
++        p[26] = (w[1] >> 10) & 3;
++        p[27] = (w[1] >> 8) & 3;
++        p[28] = (w[1] >> 6) & 3;
++        p[29] = (w[1] >> 4) & 3;
++        p[30] = (w[1] >> 2) & 3;
++        p[31] = (w[1]) & 3;
++    }
+ }
+ 
+ void unpack3(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 3) {
+-    p[0] = (w[0] >> 29);
+-    p[1] = (w[0] >> 26) & 7;
+-    p[2] = (w[0] >> 23) & 7;
+-    p[3] = (w[0] >> 20) & 7;
+-    p[4] = (w[0] >> 17) & 7;
+-    p[5] = (w[0] >> 14) & 7;
+-    p[6] = (w[0] >> 11) & 7;
+-    p[7] = (w[0] >> 8) & 7;
+-    p[8] = (w[0] >> 5) & 7;
+-    p[9] = (w[0] >> 2) & 7;
+-    p[10] = (w[0] << 1) & 7;
+-    p[10] |= (w[1] >> 31);
+-    p[11] = (w[1] >> 28) & 7;
+-    p[12] = (w[1] >> 25) & 7;
+-    p[13] = (w[1] >> 22) & 7;
+-    p[14] = (w[1] >> 19) & 7;
+-    p[15] = (w[1] >> 16) & 7;
+-    p[16] = (w[1] >> 13) & 7;
+-    p[17] = (w[1] >> 10) & 7;
+-    p[18] = (w[1] >> 7) & 7;
+-    p[19] = (w[1] >> 4) & 7;
+-    p[20] = (w[1] >> 1) & 7;
+-    p[21] = (w[1] << 2) & 7;
+-    p[21] |= (w[2] >> 30);
+-    p[22] = (w[2] >> 27) & 7;
+-    p[23] = (w[2] >> 24) & 7;
+-    p[24] = (w[2] >> 21) & 7;
+-    p[25] = (w[2] >> 18) & 7;
+-    p[26] = (w[2] >> 15) & 7;
+-    p[27] = (w[2] >> 12) & 7;
+-    p[28] = (w[2] >> 9) & 7;
+-    p[29] = (w[2] >> 6) & 7;
+-    p[30] = (w[2] >> 3) & 7;
+-    p[31] = (w[2]) & 7;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 3) {
++        p[0] = (w[0] >> 29);
++        p[1] = (w[0] >> 26) & 7;
++        p[2] = (w[0] >> 23) & 7;
++        p[3] = (w[0] >> 20) & 7;
++        p[4] = (w[0] >> 17) & 7;
++        p[5] = (w[0] >> 14) & 7;
++        p[6] = (w[0] >> 11) & 7;
++        p[7] = (w[0] >> 8) & 7;
++        p[8] = (w[0] >> 5) & 7;
++        p[9] = (w[0] >> 2) & 7;
++        p[10] = (w[0] << 1) & 7;
++        p[10] |= (w[1] >> 31);
++        p[11] = (w[1] >> 28) & 7;
++        p[12] = (w[1] >> 25) & 7;
++        p[13] = (w[1] >> 22) & 7;
++        p[14] = (w[1] >> 19) & 7;
++        p[15] = (w[1] >> 16) & 7;
++        p[16] = (w[1] >> 13) & 7;
++        p[17] = (w[1] >> 10) & 7;
++        p[18] = (w[1] >> 7) & 7;
++        p[19] = (w[1] >> 4) & 7;
++        p[20] = (w[1] >> 1) & 7;
++        p[21] = (w[1] << 2) & 7;
++        p[21] |= (w[2] >> 30);
++        p[22] = (w[2] >> 27) & 7;
++        p[23] = (w[2] >> 24) & 7;
++        p[24] = (w[2] >> 21) & 7;
++        p[25] = (w[2] >> 18) & 7;
++        p[26] = (w[2] >> 15) & 7;
++        p[27] = (w[2] >> 12) & 7;
++        p[28] = (w[2] >> 9) & 7;
++        p[29] = (w[2] >> 6) & 7;
++        p[30] = (w[2] >> 3) & 7;
++        p[31] = (w[2]) & 7;
++    }
+ }
+ 
+ void unpack4(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 4) {
+-    p[0] = (w[0] >> 28);
+-    p[1] = (w[0] >> 24) & 15;
+-    p[2] = (w[0] >> 20) & 15;
+-    p[3] = (w[0] >> 16) & 15;
+-    p[4] = (w[0] >> 12) & 15;
+-    p[5] = (w[0] >> 8) & 15;
+-    p[6] = (w[0] >> 4) & 15;
+-    p[7] = (w[0]) & 15;
+-    p[8] = (w[1] >> 28);
+-    p[9] = (w[1] >> 24) & 15;
+-    p[10] = (w[1] >> 20) & 15;
+-    p[11] = (w[1] >> 16) & 15;
+-    p[12] = (w[1] >> 12) & 15;
+-    p[13] = (w[1] >> 8) & 15;
+-    p[14] = (w[1] >> 4) & 15;
+-    p[15] = (w[1]) & 15;
+-    p[16] = (w[2] >> 28);
+-    p[17] = (w[2] >> 24) & 15;
+-    p[18] = (w[2] >> 20) & 15;
+-    p[19] = (w[2] >> 16) & 15;
+-    p[20] = (w[2] >> 12) & 15;
+-    p[21] = (w[2] >> 8) & 15;
+-    p[22] = (w[2] >> 4) & 15;
+-    p[23] = (w[2]) & 15;
+-    p[24] = (w[3] >> 28);
+-    p[25] = (w[3] >> 24) & 15;
+-    p[26] = (w[3] >> 20) & 15;
+-    p[27] = (w[3] >> 16) & 15;
+-    p[28] = (w[3] >> 12) & 15;
+-    p[29] = (w[3] >> 8) & 15;
+-    p[30] = (w[3] >> 4) & 15;
+-    p[31] = (w[3]) & 15;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 4) {
++        p[0] = (w[0] >> 28);
++        p[1] = (w[0] >> 24) & 15;
++        p[2] = (w[0] >> 20) & 15;
++        p[3] = (w[0] >> 16) & 15;
++        p[4] = (w[0] >> 12) & 15;
++        p[5] = (w[0] >> 8) & 15;
++        p[6] = (w[0] >> 4) & 15;
++        p[7] = (w[0]) & 15;
++        p[8] = (w[1] >> 28);
++        p[9] = (w[1] >> 24) & 15;
++        p[10] = (w[1] >> 20) & 15;
++        p[11] = (w[1] >> 16) & 15;
++        p[12] = (w[1] >> 12) & 15;
++        p[13] = (w[1] >> 8) & 15;
++        p[14] = (w[1] >> 4) & 15;
++        p[15] = (w[1]) & 15;
++        p[16] = (w[2] >> 28);
++        p[17] = (w[2] >> 24) & 15;
++        p[18] = (w[2] >> 20) & 15;
++        p[19] = (w[2] >> 16) & 15;
++        p[20] = (w[2] >> 12) & 15;
++        p[21] = (w[2] >> 8) & 15;
++        p[22] = (w[2] >> 4) & 15;
++        p[23] = (w[2]) & 15;
++        p[24] = (w[3] >> 28);
++        p[25] = (w[3] >> 24) & 15;
++        p[26] = (w[3] >> 20) & 15;
++        p[27] = (w[3] >> 16) & 15;
++        p[28] = (w[3] >> 12) & 15;
++        p[29] = (w[3] >> 8) & 15;
++        p[30] = (w[3] >> 4) & 15;
++        p[31] = (w[3]) & 15;
++    }
+ }
+ 
+ void unpack5(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 5) {
+-    p[0] = (w[0] >> 27);
+-    p[1] = (w[0] >> 22) & 31;
+-    p[2] = (w[0] >> 17) & 31;
+-    p[3] = (w[0] >> 12) & 31;
+-    p[4] = (w[0] >> 7) & 31;
+-    p[5] = (w[0] >> 2) & 31;
+-    p[6] = (w[0] << 3) & 31;
+-    p[6] |= (w[1] >> 29);
+-    p[7] = (w[1] >> 24) & 31;
+-    p[8] = (w[1] >> 19) & 31;
+-    p[9] = (w[1] >> 14) & 31;
+-    p[10] = (w[1] >> 9) & 31;
+-    p[11] = (w[1] >> 4) & 31;
+-    p[12] = (w[1] << 1) & 31;
+-    p[12] |= (w[2] >> 31);
+-    p[13] = (w[2] >> 26) & 31;
+-    p[14] = (w[2] >> 21) & 31;
+-    p[15] = (w[2] >> 16) & 31;
+-    p[16] = (w[2] >> 11) & 31;
+-    p[17] = (w[2] >> 6) & 31;
+-    p[18] = (w[2] >> 1) & 31;
+-    p[19] = (w[2] << 4) & 31;
+-    p[19] |= (w[3] >> 28);
+-    p[20] = (w[3] >> 23) & 31;
+-    p[21] = (w[3] >> 18) & 31;
+-    p[22] = (w[3] >> 13) & 31;
+-    p[23] = (w[3] >> 8) & 31;
+-    p[24] = (w[3] >> 3) & 31;
+-    p[25] = (w[3] << 2) & 31;
+-    p[25] |= (w[4] >> 30);
+-    p[26] = (w[4] >> 25) & 31;
+-    p[27] = (w[4] >> 20) & 31;
+-    p[28] = (w[4] >> 15) & 31;
+-    p[29] = (w[4] >> 10) & 31;
+-    p[30] = (w[4] >> 5) & 31;
+-    p[31] = (w[4]) & 31;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 5) {
++        p[0] = (w[0] >> 27);
++        p[1] = (w[0] >> 22) & 31;
++        p[2] = (w[0] >> 17) & 31;
++        p[3] = (w[0] >> 12) & 31;
++        p[4] = (w[0] >> 7) & 31;
++        p[5] = (w[0] >> 2) & 31;
++        p[6] = (w[0] << 3) & 31;
++        p[6] |= (w[1] >> 29);
++        p[7] = (w[1] >> 24) & 31;
++        p[8] = (w[1] >> 19) & 31;
++        p[9] = (w[1] >> 14) & 31;
++        p[10] = (w[1] >> 9) & 31;
++        p[11] = (w[1] >> 4) & 31;
++        p[12] = (w[1] << 1) & 31;
++        p[12] |= (w[2] >> 31);
++        p[13] = (w[2] >> 26) & 31;
++        p[14] = (w[2] >> 21) & 31;
++        p[15] = (w[2] >> 16) & 31;
++        p[16] = (w[2] >> 11) & 31;
++        p[17] = (w[2] >> 6) & 31;
++        p[18] = (w[2] >> 1) & 31;
++        p[19] = (w[2] << 4) & 31;
++        p[19] |= (w[3] >> 28);
++        p[20] = (w[3] >> 23) & 31;
++        p[21] = (w[3] >> 18) & 31;
++        p[22] = (w[3] >> 13) & 31;
++        p[23] = (w[3] >> 8) & 31;
++        p[24] = (w[3] >> 3) & 31;
++        p[25] = (w[3] << 2) & 31;
++        p[25] |= (w[4] >> 30);
++        p[26] = (w[4] >> 25) & 31;
++        p[27] = (w[4] >> 20) & 31;
++        p[28] = (w[4] >> 15) & 31;
++        p[29] = (w[4] >> 10) & 31;
++        p[30] = (w[4] >> 5) & 31;
++        p[31] = (w[4]) & 31;
++    }
+ }
+ 
+ void unpack6(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 6) {
+-    p[0] = (w[0] >> 26);
+-    p[1] = (w[0] >> 20) & 63;
+-    p[2] = (w[0] >> 14) & 63;
+-    p[3] = (w[0] >> 8) & 63;
+-    p[4] = (w[0] >> 2) & 63;
+-    p[5] = (w[0] << 4) & 63;
+-    p[5] |= (w[1] >> 28);
+-    p[6] = (w[1] >> 22) & 63;
+-    p[7] = (w[1] >> 16) & 63;
+-    p[8] = (w[1] >> 10) & 63;
+-    p[9] = (w[1] >> 4) & 63;
+-    p[10] = (w[1] << 2) & 63;
+-    p[10] |= (w[2] >> 30);
+-    p[11] = (w[2] >> 24) & 63;
+-    p[12] = (w[2] >> 18) & 63;
+-    p[13] = (w[2] >> 12) & 63;
+-    p[14] = (w[2] >> 6) & 63;
+-    p[15] = (w[2]) & 63;
+-    p[16] = (w[3] >> 26);
+-    p[17] = (w[3] >> 20) & 63;
+-    p[18] = (w[3] >> 14) & 63;
+-    p[19] = (w[3] >> 8) & 63;
+-    p[20] = (w[3] >> 2) & 63;
+-    p[21] = (w[3] << 4) & 63;
+-    p[21] |= (w[4] >> 28);
+-    p[22] = (w[4] >> 22) & 63;
+-    p[23] = (w[4] >> 16) & 63;
+-    p[24] = (w[4] >> 10) & 63;
+-    p[25] = (w[4] >> 4) & 63;
+-    p[26] = (w[4] << 2) & 63;
+-    p[26] |= (w[5] >> 30);
+-    p[27] = (w[5] >> 24) & 63;
+-    p[28] = (w[5] >> 18) & 63;
+-    p[29] = (w[5] >> 12) & 63;
+-    p[30] = (w[5] >> 6) & 63;
+-    p[31] = (w[5]) & 63;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 6) {
++        p[0] = (w[0] >> 26);
++        p[1] = (w[0] >> 20) & 63;
++        p[2] = (w[0] >> 14) & 63;
++        p[3] = (w[0] >> 8) & 63;
++        p[4] = (w[0] >> 2) & 63;
++        p[5] = (w[0] << 4) & 63;
++        p[5] |= (w[1] >> 28);
++        p[6] = (w[1] >> 22) & 63;
++        p[7] = (w[1] >> 16) & 63;
++        p[8] = (w[1] >> 10) & 63;
++        p[9] = (w[1] >> 4) & 63;
++        p[10] = (w[1] << 2) & 63;
++        p[10] |= (w[2] >> 30);
++        p[11] = (w[2] >> 24) & 63;
++        p[12] = (w[2] >> 18) & 63;
++        p[13] = (w[2] >> 12) & 63;
++        p[14] = (w[2] >> 6) & 63;
++        p[15] = (w[2]) & 63;
++        p[16] = (w[3] >> 26);
++        p[17] = (w[3] >> 20) & 63;
++        p[18] = (w[3] >> 14) & 63;
++        p[19] = (w[3] >> 8) & 63;
++        p[20] = (w[3] >> 2) & 63;
++        p[21] = (w[3] << 4) & 63;
++        p[21] |= (w[4] >> 28);
++        p[22] = (w[4] >> 22) & 63;
++        p[23] = (w[4] >> 16) & 63;
++        p[24] = (w[4] >> 10) & 63;
++        p[25] = (w[4] >> 4) & 63;
++        p[26] = (w[4] << 2) & 63;
++        p[26] |= (w[5] >> 30);
++        p[27] = (w[5] >> 24) & 63;
++        p[28] = (w[5] >> 18) & 63;
++        p[29] = (w[5] >> 12) & 63;
++        p[30] = (w[5] >> 6) & 63;
++        p[31] = (w[5]) & 63;
++    }
+ }
+ 
+ void unpack7(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 7) {
+-    p[0] = (w[0] >> 25);
+-    p[1] = (w[0] >> 18) & 127;
+-    p[2] = (w[0] >> 11) & 127;
+-    p[3] = (w[0] >> 4) & 127;
+-    p[4] = (w[0] << 3) & 127;
+-    p[4] |= (w[1] >> 29);
+-    p[5] = (w[1] >> 22) & 127;
+-    p[6] = (w[1] >> 15) & 127;
+-    p[7] = (w[1] >> 8) & 127;
+-    p[8] = (w[1] >> 1) & 127;
+-    p[9] = (w[1] << 6) & 127;
+-    p[9] |= (w[2] >> 26);
+-    p[10] = (w[2] >> 19) & 127;
+-    p[11] = (w[2] >> 12) & 127;
+-    p[12] = (w[2] >> 5) & 127;
+-    p[13] = (w[2] << 2) & 127;
+-    p[13] |= (w[3] >> 30);
+-    p[14] = (w[3] >> 23) & 127;
+-    p[15] = (w[3] >> 16) & 127;
+-    p[16] = (w[3] >> 9) & 127;
+-    p[17] = (w[3] >> 2) & 127;
+-    p[18] = (w[3] << 5) & 127;
+-    p[18] |= (w[4] >> 27);
+-    p[19] = (w[4] >> 20) & 127;
+-    p[20] = (w[4] >> 13) & 127;
+-    p[21] = (w[4] >> 6) & 127;
+-    p[22] = (w[4] << 1) & 127;
+-    p[22] |= (w[5] >> 31);
+-    p[23] = (w[5] >> 24) & 127;
+-    p[24] = (w[5] >> 17) & 127;
+-    p[25] = (w[5] >> 10) & 127;
+-    p[26] = (w[5] >> 3) & 127;
+-    p[27] = (w[5] << 4) & 127;
+-    p[27] |= (w[6] >> 28);
+-    p[28] = (w[6] >> 21) & 127;
+-    p[29] = (w[6] >> 14) & 127;
+-    p[30] = (w[6] >> 7) & 127;
+-    p[31] = (w[6]) & 127;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 7) {
++        p[0] = (w[0] >> 25);
++        p[1] = (w[0] >> 18) & 127;
++        p[2] = (w[0] >> 11) & 127;
++        p[3] = (w[0] >> 4) & 127;
++        p[4] = (w[0] << 3) & 127;
++        p[4] |= (w[1] >> 29);
++        p[5] = (w[1] >> 22) & 127;
++        p[6] = (w[1] >> 15) & 127;
++        p[7] = (w[1] >> 8) & 127;
++        p[8] = (w[1] >> 1) & 127;
++        p[9] = (w[1] << 6) & 127;
++        p[9] |= (w[2] >> 26);
++        p[10] = (w[2] >> 19) & 127;
++        p[11] = (w[2] >> 12) & 127;
++        p[12] = (w[2] >> 5) & 127;
++        p[13] = (w[2] << 2) & 127;
++        p[13] |= (w[3] >> 30);
++        p[14] = (w[3] >> 23) & 127;
++        p[15] = (w[3] >> 16) & 127;
++        p[16] = (w[3] >> 9) & 127;
++        p[17] = (w[3] >> 2) & 127;
++        p[18] = (w[3] << 5) & 127;
++        p[18] |= (w[4] >> 27);
++        p[19] = (w[4] >> 20) & 127;
++        p[20] = (w[4] >> 13) & 127;
++        p[21] = (w[4] >> 6) & 127;
++        p[22] = (w[4] << 1) & 127;
++        p[22] |= (w[5] >> 31);
++        p[23] = (w[5] >> 24) & 127;
++        p[24] = (w[5] >> 17) & 127;
++        p[25] = (w[5] >> 10) & 127;
++        p[26] = (w[5] >> 3) & 127;
++        p[27] = (w[5] << 4) & 127;
++        p[27] |= (w[6] >> 28);
++        p[28] = (w[6] >> 21) & 127;
++        p[29] = (w[6] >> 14) & 127;
++        p[30] = (w[6] >> 7) & 127;
++        p[31] = (w[6]) & 127;
++    }
+ }
+ 
+ void unpack8(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 8) {
+-    p[0] = (w[0] >> 24);
+-    p[1] = (w[0] >> 16) & 255;
+-    p[2] = (w[0] >> 8) & 255;
+-    p[3] = (w[0]) & 255;
+-    p[4] = (w[1] >> 24);
+-    p[5] = (w[1] >> 16) & 255;
+-    p[6] = (w[1] >> 8) & 255;
+-    p[7] = (w[1]) & 255;
+-    p[8] = (w[2] >> 24);
+-    p[9] = (w[2] >> 16) & 255;
+-    p[10] = (w[2] >> 8) & 255;
+-    p[11] = (w[2]) & 255;
+-    p[12] = (w[3] >> 24);
+-    p[13] = (w[3] >> 16) & 255;
+-    p[14] = (w[3] >> 8) & 255;
+-    p[15] = (w[3]) & 255;
+-    p[16] = (w[4] >> 24);
+-    p[17] = (w[4] >> 16) & 255;
+-    p[18] = (w[4] >> 8) & 255;
+-    p[19] = (w[4]) & 255;
+-    p[20] = (w[5] >> 24);
+-    p[21] = (w[5] >> 16) & 255;
+-    p[22] = (w[5] >> 8) & 255;
+-    p[23] = (w[5]) & 255;
+-    p[24] = (w[6] >> 24);
+-    p[25] = (w[6] >> 16) & 255;
+-    p[26] = (w[6] >> 8) & 255;
+-    p[27] = (w[6]) & 255;
+-    p[28] = (w[7] >> 24);
+-    p[29] = (w[7] >> 16) & 255;
+-    p[30] = (w[7] >> 8) & 255;
+-    p[31] = (w[7]) & 255;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 8) {
++        p[0] = (w[0] >> 24);
++        p[1] = (w[0] >> 16) & 255;
++        p[2] = (w[0] >> 8) & 255;
++        p[3] = (w[0]) & 255;
++        p[4] = (w[1] >> 24);
++        p[5] = (w[1] >> 16) & 255;
++        p[6] = (w[1] >> 8) & 255;
++        p[7] = (w[1]) & 255;
++        p[8] = (w[2] >> 24);
++        p[9] = (w[2] >> 16) & 255;
++        p[10] = (w[2] >> 8) & 255;
++        p[11] = (w[2]) & 255;
++        p[12] = (w[3] >> 24);
++        p[13] = (w[3] >> 16) & 255;
++        p[14] = (w[3] >> 8) & 255;
++        p[15] = (w[3]) & 255;
++        p[16] = (w[4] >> 24);
++        p[17] = (w[4] >> 16) & 255;
++        p[18] = (w[4] >> 8) & 255;
++        p[19] = (w[4]) & 255;
++        p[20] = (w[5] >> 24);
++        p[21] = (w[5] >> 16) & 255;
++        p[22] = (w[5] >> 8) & 255;
++        p[23] = (w[5]) & 255;
++        p[24] = (w[6] >> 24);
++        p[25] = (w[6] >> 16) & 255;
++        p[26] = (w[6] >> 8) & 255;
++        p[27] = (w[6]) & 255;
++        p[28] = (w[7] >> 24);
++        p[29] = (w[7] >> 16) & 255;
++        p[30] = (w[7] >> 8) & 255;
++        p[31] = (w[7]) & 255;
++    }
+ }
+ 
+ void unpack9(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 9) {
+-    p[0] = (w[0] >> 23);
+-    p[1] = (w[0] >> 14) & 511;
+-    p[2] = (w[0] >> 5) & 511;
+-    p[3] = (w[0] << 4) & 511;
+-    p[3] |= (w[1] >> 28);
+-    p[4] = (w[1] >> 19) & 511;
+-    p[5] = (w[1] >> 10) & 511;
+-    p[6] = (w[1] >> 1) & 511;
+-    p[7] = (w[1] << 8) & 511;
+-    p[7] |= (w[2] >> 24);
+-    p[8] = (w[2] >> 15) & 511;
+-    p[9] = (w[2] >> 6) & 511;
+-    p[10] = (w[2] << 3) & 511;
+-    p[10] |= (w[3] >> 29);
+-    p[11] = (w[3] >> 20) & 511;
+-    p[12] = (w[3] >> 11) & 511;
+-    p[13] = (w[3] >> 2) & 511;
+-    p[14] = (w[3] << 7) & 511;
+-    p[14] |= (w[4] >> 25);
+-    p[15] = (w[4] >> 16) & 511;
+-    p[16] = (w[4] >> 7) & 511;
+-    p[17] = (w[4] << 2) & 511;
+-    p[17] |= (w[5] >> 30);
+-    p[18] = (w[5] >> 21) & 511;
+-    p[19] = (w[5] >> 12) & 511;
+-    p[20] = (w[5] >> 3) & 511;
+-    p[21] = (w[5] << 6) & 511;
+-    p[21] |= (w[6] >> 26);
+-    p[22] = (w[6] >> 17) & 511;
+-    p[23] = (w[6] >> 8) & 511;
+-    p[24] = (w[6] << 1) & 511;
+-    p[24] |= (w[7] >> 31);
+-    p[25] = (w[7] >> 22) & 511;
+-    p[26] = (w[7] >> 13) & 511;
+-    p[27] = (w[7] >> 4) & 511;
+-    p[28] = (w[7] << 5) & 511;
+-    p[28] |= (w[8] >> 27);
+-    p[29] = (w[8] >> 18) & 511;
+-    p[30] = (w[8] >> 9) & 511;
+-    p[31] = (w[8]) & 511;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 9) {
++        p[0] = (w[0] >> 23);
++        p[1] = (w[0] >> 14) & 511;
++        p[2] = (w[0] >> 5) & 511;
++        p[3] = (w[0] << 4) & 511;
++        p[3] |= (w[1] >> 28);
++        p[4] = (w[1] >> 19) & 511;
++        p[5] = (w[1] >> 10) & 511;
++        p[6] = (w[1] >> 1) & 511;
++        p[7] = (w[1] << 8) & 511;
++        p[7] |= (w[2] >> 24);
++        p[8] = (w[2] >> 15) & 511;
++        p[9] = (w[2] >> 6) & 511;
++        p[10] = (w[2] << 3) & 511;
++        p[10] |= (w[3] >> 29);
++        p[11] = (w[3] >> 20) & 511;
++        p[12] = (w[3] >> 11) & 511;
++        p[13] = (w[3] >> 2) & 511;
++        p[14] = (w[3] << 7) & 511;
++        p[14] |= (w[4] >> 25);
++        p[15] = (w[4] >> 16) & 511;
++        p[16] = (w[4] >> 7) & 511;
++        p[17] = (w[4] << 2) & 511;
++        p[17] |= (w[5] >> 30);
++        p[18] = (w[5] >> 21) & 511;
++        p[19] = (w[5] >> 12) & 511;
++        p[20] = (w[5] >> 3) & 511;
++        p[21] = (w[5] << 6) & 511;
++        p[21] |= (w[6] >> 26);
++        p[22] = (w[6] >> 17) & 511;
++        p[23] = (w[6] >> 8) & 511;
++        p[24] = (w[6] << 1) & 511;
++        p[24] |= (w[7] >> 31);
++        p[25] = (w[7] >> 22) & 511;
++        p[26] = (w[7] >> 13) & 511;
++        p[27] = (w[7] >> 4) & 511;
++        p[28] = (w[7] << 5) & 511;
++        p[28] |= (w[8] >> 27);
++        p[29] = (w[8] >> 18) & 511;
++        p[30] = (w[8] >> 9) & 511;
++        p[31] = (w[8]) & 511;
++    }
+ }
+ 
+ void unpack10(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 10) {
+-    p[0] = (w[0] >> 22);
+-    p[1] = (w[0] >> 12) & 1023;
+-    p[2] = (w[0] >> 2) & 1023;
+-    p[3] = (w[0] << 8) & 1023;
+-    p[3] |= (w[1] >> 24);
+-    p[4] = (w[1] >> 14) & 1023;
+-    p[5] = (w[1] >> 4) & 1023;
+-    p[6] = (w[1] << 6) & 1023;
+-    p[6] |= (w[2] >> 26);
+-    p[7] = (w[2] >> 16) & 1023;
+-    p[8] = (w[2] >> 6) & 1023;
+-    p[9] = (w[2] << 4) & 1023;
+-    p[9] |= (w[3] >> 28);
+-    p[10] = (w[3] >> 18) & 1023;
+-    p[11] = (w[3] >> 8) & 1023;
+-    p[12] = (w[3] << 2) & 1023;
+-    p[12] |= (w[4] >> 30);
+-    p[13] = (w[4] >> 20) & 1023;
+-    p[14] = (w[4] >> 10) & 1023;
+-    p[15] = (w[4]) & 1023;
+-    p[16] = (w[5] >> 22);
+-    p[17] = (w[5] >> 12) & 1023;
+-    p[18] = (w[5] >> 2) & 1023;
+-    p[19] = (w[5] << 8) & 1023;
+-    p[19] |= (w[6] >> 24);
+-    p[20] = (w[6] >> 14) & 1023;
+-    p[21] = (w[6] >> 4) & 1023;
+-    p[22] = (w[6] << 6) & 1023;
+-    p[22] |= (w[7] >> 26);
+-    p[23] = (w[7] >> 16) & 1023;
+-    p[24] = (w[7] >> 6) & 1023;
+-    p[25] = (w[7] << 4) & 1023;
+-    p[25] |= (w[8] >> 28);
+-    p[26] = (w[8] >> 18) & 1023;
+-    p[27] = (w[8] >> 8) & 1023;
+-    p[28] = (w[8] << 2) & 1023;
+-    p[28] |= (w[9] >> 30);
+-    p[29] = (w[9] >> 20) & 1023;
+-    p[30] = (w[9] >> 10) & 1023;
+-    p[31] = (w[9]) & 1023;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 10) {
++        p[0] = (w[0] >> 22);
++        p[1] = (w[0] >> 12) & 1023;
++        p[2] = (w[0] >> 2) & 1023;
++        p[3] = (w[0] << 8) & 1023;
++        p[3] |= (w[1] >> 24);
++        p[4] = (w[1] >> 14) & 1023;
++        p[5] = (w[1] >> 4) & 1023;
++        p[6] = (w[1] << 6) & 1023;
++        p[6] |= (w[2] >> 26);
++        p[7] = (w[2] >> 16) & 1023;
++        p[8] = (w[2] >> 6) & 1023;
++        p[9] = (w[2] << 4) & 1023;
++        p[9] |= (w[3] >> 28);
++        p[10] = (w[3] >> 18) & 1023;
++        p[11] = (w[3] >> 8) & 1023;
++        p[12] = (w[3] << 2) & 1023;
++        p[12] |= (w[4] >> 30);
++        p[13] = (w[4] >> 20) & 1023;
++        p[14] = (w[4] >> 10) & 1023;
++        p[15] = (w[4]) & 1023;
++        p[16] = (w[5] >> 22);
++        p[17] = (w[5] >> 12) & 1023;
++        p[18] = (w[5] >> 2) & 1023;
++        p[19] = (w[5] << 8) & 1023;
++        p[19] |= (w[6] >> 24);
++        p[20] = (w[6] >> 14) & 1023;
++        p[21] = (w[6] >> 4) & 1023;
++        p[22] = (w[6] << 6) & 1023;
++        p[22] |= (w[7] >> 26);
++        p[23] = (w[7] >> 16) & 1023;
++        p[24] = (w[7] >> 6) & 1023;
++        p[25] = (w[7] << 4) & 1023;
++        p[25] |= (w[8] >> 28);
++        p[26] = (w[8] >> 18) & 1023;
++        p[27] = (w[8] >> 8) & 1023;
++        p[28] = (w[8] << 2) & 1023;
++        p[28] |= (w[9] >> 30);
++        p[29] = (w[9] >> 20) & 1023;
++        p[30] = (w[9] >> 10) & 1023;
++        p[31] = (w[9]) & 1023;
++    }
+ }
+ 
+ void unpack11(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 11) {
+-    p[0] = (w[0] >> 21);
+-    p[1] = (w[0] >> 10) & 2047;
+-    p[2] = (w[0] << 1) & 2047;
+-    p[2] |= (w[1] >> 31);
+-    p[3] = (w[1] >> 20) & 2047;
+-    p[4] = (w[1] >> 9) & 2047;
+-    p[5] = (w[1] << 2) & 2047;
+-    p[5] |= (w[2] >> 30);
+-    p[6] = (w[2] >> 19) & 2047;
+-    p[7] = (w[2] >> 8) & 2047;
+-    p[8] = (w[2] << 3) & 2047;
+-    p[8] |= (w[3] >> 29);
+-    p[9] = (w[3] >> 18) & 2047;
+-    p[10] = (w[3] >> 7) & 2047;
+-    p[11] = (w[3] << 4) & 2047;
+-    p[11] |= (w[4] >> 28);
+-    p[12] = (w[4] >> 17) & 2047;
+-    p[13] = (w[4] >> 6) & 2047;
+-    p[14] = (w[4] << 5) & 2047;
+-    p[14] |= (w[5] >> 27);
+-    p[15] = (w[5] >> 16) & 2047;
+-    p[16] = (w[5] >> 5) & 2047;
+-    p[17] = (w[5] << 6) & 2047;
+-    p[17] |= (w[6] >> 26);
+-    p[18] = (w[6] >> 15) & 2047;
+-    p[19] = (w[6] >> 4) & 2047;
+-    p[20] = (w[6] << 7) & 2047;
+-    p[20] |= (w[7] >> 25);
+-    p[21] = (w[7] >> 14) & 2047;
+-    p[22] = (w[7] >> 3) & 2047;
+-    p[23] = (w[7] << 8) & 2047;
+-    p[23] |= (w[8] >> 24);
+-    p[24] = (w[8] >> 13) & 2047;
+-    p[25] = (w[8] >> 2) & 2047;
+-    p[26] = (w[8] << 9) & 2047;
+-    p[26] |= (w[9] >> 23);
+-    p[27] = (w[9] >> 12) & 2047;
+-    p[28] = (w[9] >> 1) & 2047;
+-    p[29] = (w[9] << 10) & 2047;
+-    p[29] |= (w[10] >> 22);
+-    p[30] = (w[10] >> 11) & 2047;
+-    p[31] = (w[10]) & 2047;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 11) {
++        p[0] = (w[0] >> 21);
++        p[1] = (w[0] >> 10) & 2047;
++        p[2] = (w[0] << 1) & 2047;
++        p[2] |= (w[1] >> 31);
++        p[3] = (w[1] >> 20) & 2047;
++        p[4] = (w[1] >> 9) & 2047;
++        p[5] = (w[1] << 2) & 2047;
++        p[5] |= (w[2] >> 30);
++        p[6] = (w[2] >> 19) & 2047;
++        p[7] = (w[2] >> 8) & 2047;
++        p[8] = (w[2] << 3) & 2047;
++        p[8] |= (w[3] >> 29);
++        p[9] = (w[3] >> 18) & 2047;
++        p[10] = (w[3] >> 7) & 2047;
++        p[11] = (w[3] << 4) & 2047;
++        p[11] |= (w[4] >> 28);
++        p[12] = (w[4] >> 17) & 2047;
++        p[13] = (w[4] >> 6) & 2047;
++        p[14] = (w[4] << 5) & 2047;
++        p[14] |= (w[5] >> 27);
++        p[15] = (w[5] >> 16) & 2047;
++        p[16] = (w[5] >> 5) & 2047;
++        p[17] = (w[5] << 6) & 2047;
++        p[17] |= (w[6] >> 26);
++        p[18] = (w[6] >> 15) & 2047;
++        p[19] = (w[6] >> 4) & 2047;
++        p[20] = (w[6] << 7) & 2047;
++        p[20] |= (w[7] >> 25);
++        p[21] = (w[7] >> 14) & 2047;
++        p[22] = (w[7] >> 3) & 2047;
++        p[23] = (w[7] << 8) & 2047;
++        p[23] |= (w[8] >> 24);
++        p[24] = (w[8] >> 13) & 2047;
++        p[25] = (w[8] >> 2) & 2047;
++        p[26] = (w[8] << 9) & 2047;
++        p[26] |= (w[9] >> 23);
++        p[27] = (w[9] >> 12) & 2047;
++        p[28] = (w[9] >> 1) & 2047;
++        p[29] = (w[9] << 10) & 2047;
++        p[29] |= (w[10] >> 22);
++        p[30] = (w[10] >> 11) & 2047;
++        p[31] = (w[10]) & 2047;
++    }
+ }
+ 
+ void unpack12(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 12) {
+-    p[0] = (w[0] >> 20);
+-    p[1] = (w[0] >> 8) & 4095;
+-    p[2] = (w[0] << 4) & 4095;
+-    p[2] |= (w[1] >> 28);
+-    p[3] = (w[1] >> 16) & 4095;
+-    p[4] = (w[1] >> 4) & 4095;
+-    p[5] = (w[1] << 8) & 4095;
+-    p[5] |= (w[2] >> 24);
+-    p[6] = (w[2] >> 12) & 4095;
+-    p[7] = (w[2]) & 4095;
+-    p[8] = (w[3] >> 20);
+-    p[9] = (w[3] >> 8) & 4095;
+-    p[10] = (w[3] << 4) & 4095;
+-    p[10] |= (w[4] >> 28);
+-    p[11] = (w[4] >> 16) & 4095;
+-    p[12] = (w[4] >> 4) & 4095;
+-    p[13] = (w[4] << 8) & 4095;
+-    p[13] |= (w[5] >> 24);
+-    p[14] = (w[5] >> 12) & 4095;
+-    p[15] = (w[5]) & 4095;
+-    p[16] = (w[6] >> 20);
+-    p[17] = (w[6] >> 8) & 4095;
+-    p[18] = (w[6] << 4) & 4095;
+-    p[18] |= (w[7] >> 28);
+-    p[19] = (w[7] >> 16) & 4095;
+-    p[20] = (w[7] >> 4) & 4095;
+-    p[21] = (w[7] << 8) & 4095;
+-    p[21] |= (w[8] >> 24);
+-    p[22] = (w[8] >> 12) & 4095;
+-    p[23] = (w[8]) & 4095;
+-    p[24] = (w[9] >> 20);
+-    p[25] = (w[9] >> 8) & 4095;
+-    p[26] = (w[9] << 4) & 4095;
+-    p[26] |= (w[10] >> 28);
+-    p[27] = (w[10] >> 16) & 4095;
+-    p[28] = (w[10] >> 4) & 4095;
+-    p[29] = (w[10] << 8) & 4095;
+-    p[29] |= (w[11] >> 24);
+-    p[30] = (w[11] >> 12) & 4095;
+-    p[31] = (w[11]) & 4095;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 12) {
++        p[0] = (w[0] >> 20);
++        p[1] = (w[0] >> 8) & 4095;
++        p[2] = (w[0] << 4) & 4095;
++        p[2] |= (w[1] >> 28);
++        p[3] = (w[1] >> 16) & 4095;
++        p[4] = (w[1] >> 4) & 4095;
++        p[5] = (w[1] << 8) & 4095;
++        p[5] |= (w[2] >> 24);
++        p[6] = (w[2] >> 12) & 4095;
++        p[7] = (w[2]) & 4095;
++        p[8] = (w[3] >> 20);
++        p[9] = (w[3] >> 8) & 4095;
++        p[10] = (w[3] << 4) & 4095;
++        p[10] |= (w[4] >> 28);
++        p[11] = (w[4] >> 16) & 4095;
++        p[12] = (w[4] >> 4) & 4095;
++        p[13] = (w[4] << 8) & 4095;
++        p[13] |= (w[5] >> 24);
++        p[14] = (w[5] >> 12) & 4095;
++        p[15] = (w[5]) & 4095;
++        p[16] = (w[6] >> 20);
++        p[17] = (w[6] >> 8) & 4095;
++        p[18] = (w[6] << 4) & 4095;
++        p[18] |= (w[7] >> 28);
++        p[19] = (w[7] >> 16) & 4095;
++        p[20] = (w[7] >> 4) & 4095;
++        p[21] = (w[7] << 8) & 4095;
++        p[21] |= (w[8] >> 24);
++        p[22] = (w[8] >> 12) & 4095;
++        p[23] = (w[8]) & 4095;
++        p[24] = (w[9] >> 20);
++        p[25] = (w[9] >> 8) & 4095;
++        p[26] = (w[9] << 4) & 4095;
++        p[26] |= (w[10] >> 28);
++        p[27] = (w[10] >> 16) & 4095;
++        p[28] = (w[10] >> 4) & 4095;
++        p[29] = (w[10] << 8) & 4095;
++        p[29] |= (w[11] >> 24);
++        p[30] = (w[11] >> 12) & 4095;
++        p[31] = (w[11]) & 4095;
++    }
+ }
+ 
+ void unpack13(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 13) {
+-    p[0] = (w[0] >> 19);
+-    p[1] = (w[0] >> 6) & 8191;
+-    p[2] = (w[0] << 7) & 8191;
+-    p[2] |= (w[1] >> 25);
+-    p[3] = (w[1] >> 12) & 8191;
+-    p[4] = (w[1] << 1) & 8191;
+-    p[4] |= (w[2] >> 31);
+-    p[5] = (w[2] >> 18) & 8191;
+-    p[6] = (w[2] >> 5) & 8191;
+-    p[7] = (w[2] << 8) & 8191;
+-    p[7] |= (w[3] >> 24);
+-    p[8] = (w[3] >> 11) & 8191;
+-    p[9] = (w[3] << 2) & 8191;
+-    p[9] |= (w[4] >> 30);
+-    p[10] = (w[4] >> 17) & 8191;
+-    p[11] = (w[4] >> 4) & 8191;
+-    p[12] = (w[4] << 9) & 8191;
+-    p[12] |= (w[5] >> 23);
+-    p[13] = (w[5] >> 10) & 8191;
+-    p[14] = (w[5] << 3) & 8191;
+-    p[14] |= (w[6] >> 29);
+-    p[15] = (w[6] >> 16) & 8191;
+-    p[16] = (w[6] >> 3) & 8191;
+-    p[17] = (w[6] << 10) & 8191;
+-    p[17] |= (w[7] >> 22);
+-    p[18] = (w[7] >> 9) & 8191;
+-    p[19] = (w[7] << 4) & 8191;
+-    p[19] |= (w[8] >> 28);
+-    p[20] = (w[8] >> 15) & 8191;
+-    p[21] = (w[8] >> 2) & 8191;
+-    p[22] = (w[8] << 11) & 8191;
+-    p[22] |= (w[9] >> 21);
+-    p[23] = (w[9] >> 8) & 8191;
+-    p[24] = (w[9] << 5) & 8191;
+-    p[24] |= (w[10] >> 27);
+-    p[25] = (w[10] >> 14) & 8191;
+-    p[26] = (w[10] >> 1) & 8191;
+-    p[27] = (w[10] << 12) & 8191;
+-    p[27] |= (w[11] >> 20);
+-    p[28] = (w[11] >> 7) & 8191;
+-    p[29] = (w[11] << 6) & 8191;
+-    p[29] |= (w[12] >> 26);
+-    p[30] = (w[12] >> 13) & 8191;
+-    p[31] = (w[12]) & 8191;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 13) {
++        p[0] = (w[0] >> 19);
++        p[1] = (w[0] >> 6) & 8191;
++        p[2] = (w[0] << 7) & 8191;
++        p[2] |= (w[1] >> 25);
++        p[3] = (w[1] >> 12) & 8191;
++        p[4] = (w[1] << 1) & 8191;
++        p[4] |= (w[2] >> 31);
++        p[5] = (w[2] >> 18) & 8191;
++        p[6] = (w[2] >> 5) & 8191;
++        p[7] = (w[2] << 8) & 8191;
++        p[7] |= (w[3] >> 24);
++        p[8] = (w[3] >> 11) & 8191;
++        p[9] = (w[3] << 2) & 8191;
++        p[9] |= (w[4] >> 30);
++        p[10] = (w[4] >> 17) & 8191;
++        p[11] = (w[4] >> 4) & 8191;
++        p[12] = (w[4] << 9) & 8191;
++        p[12] |= (w[5] >> 23);
++        p[13] = (w[5] >> 10) & 8191;
++        p[14] = (w[5] << 3) & 8191;
++        p[14] |= (w[6] >> 29);
++        p[15] = (w[6] >> 16) & 8191;
++        p[16] = (w[6] >> 3) & 8191;
++        p[17] = (w[6] << 10) & 8191;
++        p[17] |= (w[7] >> 22);
++        p[18] = (w[7] >> 9) & 8191;
++        p[19] = (w[7] << 4) & 8191;
++        p[19] |= (w[8] >> 28);
++        p[20] = (w[8] >> 15) & 8191;
++        p[21] = (w[8] >> 2) & 8191;
++        p[22] = (w[8] << 11) & 8191;
++        p[22] |= (w[9] >> 21);
++        p[23] = (w[9] >> 8) & 8191;
++        p[24] = (w[9] << 5) & 8191;
++        p[24] |= (w[10] >> 27);
++        p[25] = (w[10] >> 14) & 8191;
++        p[26] = (w[10] >> 1) & 8191;
++        p[27] = (w[10] << 12) & 8191;
++        p[27] |= (w[11] >> 20);
++        p[28] = (w[11] >> 7) & 8191;
++        p[29] = (w[11] << 6) & 8191;
++        p[29] |= (w[12] >> 26);
++        p[30] = (w[12] >> 13) & 8191;
++        p[31] = (w[12]) & 8191;
++    }
+ }
+ 
+ void unpack16(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 16) {
+-    p[0] = (w[0] >> 16);
+-    p[1] = (w[0]) & 65535;
+-    p[2] = (w[1] >> 16);
+-    p[3] = (w[1]) & 65535;
+-    p[4] = (w[2] >> 16);
+-    p[5] = (w[2]) & 65535;
+-    p[6] = (w[3] >> 16);
+-    p[7] = (w[3]) & 65535;
+-    p[8] = (w[4] >> 16);
+-    p[9] = (w[4]) & 65535;
+-    p[10] = (w[5] >> 16);
+-    p[11] = (w[5]) & 65535;
+-    p[12] = (w[6] >> 16);
+-    p[13] = (w[6]) & 65535;
+-    p[14] = (w[7] >> 16);
+-    p[15] = (w[7]) & 65535;
+-    p[16] = (w[8] >> 16);
+-    p[17] = (w[8]) & 65535;
+-    p[18] = (w[9] >> 16);
+-    p[19] = (w[9]) & 65535;
+-    p[20] = (w[10] >> 16);
+-    p[21] = (w[10]) & 65535;
+-    p[22] = (w[11] >> 16);
+-    p[23] = (w[11]) & 65535;
+-    p[24] = (w[12] >> 16);
+-    p[25] = (w[12]) & 65535;
+-    p[26] = (w[13] >> 16);
+-    p[27] = (w[13]) & 65535;
+-    p[28] = (w[14] >> 16);
+-    p[29] = (w[14]) & 65535;
+-    p[30] = (w[15] >> 16);
+-    p[31] = (w[15]) & 65535;
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 16) {
++        p[0] = (w[0] >> 16);
++        p[1] = (w[0]) & 65535;
++        p[2] = (w[1] >> 16);
++        p[3] = (w[1]) & 65535;
++        p[4] = (w[2] >> 16);
++        p[5] = (w[2]) & 65535;
++        p[6] = (w[3] >> 16);
++        p[7] = (w[3]) & 65535;
++        p[8] = (w[4] >> 16);
++        p[9] = (w[4]) & 65535;
++        p[10] = (w[5] >> 16);
++        p[11] = (w[5]) & 65535;
++        p[12] = (w[6] >> 16);
++        p[13] = (w[6]) & 65535;
++        p[14] = (w[7] >> 16);
++        p[15] = (w[7]) & 65535;
++        p[16] = (w[8] >> 16);
++        p[17] = (w[8]) & 65535;
++        p[18] = (w[9] >> 16);
++        p[19] = (w[9]) & 65535;
++        p[20] = (w[10] >> 16);
++        p[21] = (w[10]) & 65535;
++        p[22] = (w[11] >> 16);
++        p[23] = (w[11]) & 65535;
++        p[24] = (w[12] >> 16);
++        p[25] = (w[12]) & 65535;
++        p[26] = (w[13] >> 16);
++        p[27] = (w[13]) & 65535;
++        p[28] = (w[14] >> 16);
++        p[29] = (w[14]) & 65535;
++        p[30] = (w[15] >> 16);
++        p[31] = (w[15]) & 65535;
++    }
+ }
+ 
+ void unpack20(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 20) {
+-    p[0] = (w[0] >> 12);
+-    p[1] = (w[0] << 8) & ((1 << 20) - 1);
+-    p[1] |= (w[1] >> 24);
+-    p[2] = (w[1] >> 4) & ((1 << 20) - 1);
+-    p[3] = (w[1] << 16) & ((1 << 20) - 1);
+-    p[3] |= (w[2] >> 16);
+-    p[4] = (w[2] << 4) & ((1 << 20) - 1);
+-    p[4] |= (w[3] >> 28);
+-    p[5] = (w[3] >> 8) & ((1 << 20) - 1);
+-    p[6] = (w[3] << 12) & ((1 << 20) - 1);
+-    p[6] |= (w[4] >> 20);
+-    p[7] = (w[4]) & ((1 << 20) - 1);
+-    p[8] = (w[5] >> 12);
+-    p[9] = (w[5] << 8) & ((1 << 20) - 1);
+-    p[9] |= (w[6] >> 24);
+-    p[10] = (w[6] >> 4) & ((1 << 20) - 1);
+-    p[11] = (w[6] << 16) & ((1 << 20) - 1);
+-    p[11] |= (w[7] >> 16);
+-    p[12] = (w[7] << 4) & ((1 << 20) - 1);
+-    p[12] |= (w[8] >> 28);
+-    p[13] = (w[8] >> 8) & ((1 << 20) - 1);
+-    p[14] = (w[8] << 12) & ((1 << 20) - 1);
+-    p[14] |= (w[9] >> 20);
+-    p[15] = (w[9]) & ((1 << 20) - 1);
+-    p[16] = (w[10] >> 12);
+-    p[17] = (w[10] << 8) & ((1 << 20) - 1);
+-    p[17] |= (w[11] >> 24);
+-    p[18] = (w[11] >> 4) & ((1 << 20) - 1);
+-    p[19] = (w[11] << 16) & ((1 << 20) - 1);
+-    p[19] |= (w[12] >> 16);
+-    p[20] = (w[12] << 4) & ((1 << 20) - 1);
+-    p[20] |= (w[13] >> 28);
+-    p[21] = (w[13] >> 8) & ((1 << 20) - 1);
+-    p[22] = (w[13] << 12) & ((1 << 20) - 1);
+-    p[22] |= (w[14] >> 20);
+-    p[23] = (w[14]) & ((1 << 20) - 1);
+-    p[24] = (w[15] >> 12);
+-    p[25] = (w[15] << 8) & ((1 << 20) - 1);
+-    p[25] |= (w[16] >> 24);
+-    p[26] = (w[16] >> 4) & ((1 << 20) - 1);
+-    p[27] = (w[16] << 16) & ((1 << 20) - 1);
+-    p[27] |= (w[17] >> 16);
+-    p[28] = (w[17] << 4) & ((1 << 20) - 1);
+-    p[28] |= (w[18] >> 28);
+-    p[29] = (w[18] >> 8) & ((1 << 20) - 1);
+-    p[30] = (w[18] << 12) & ((1 << 20) - 1);
+-    p[30] |= (w[19] >> 20);
+-    p[31] = (w[19]) & ((1 << 20) - 1);
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 20) {
++        p[0] = (w[0] >> 12);
++        p[1] = (w[0] << 8) & ((1 << 20) - 1);
++        p[1] |= (w[1] >> 24);
++        p[2] = (w[1] >> 4) & ((1 << 20) - 1);
++        p[3] = (w[1] << 16) & ((1 << 20) - 1);
++        p[3] |= (w[2] >> 16);
++        p[4] = (w[2] << 4) & ((1 << 20) - 1);
++        p[4] |= (w[3] >> 28);
++        p[5] = (w[3] >> 8) & ((1 << 20) - 1);
++        p[6] = (w[3] << 12) & ((1 << 20) - 1);
++        p[6] |= (w[4] >> 20);
++        p[7] = (w[4]) & ((1 << 20) - 1);
++        p[8] = (w[5] >> 12);
++        p[9] = (w[5] << 8) & ((1 << 20) - 1);
++        p[9] |= (w[6] >> 24);
++        p[10] = (w[6] >> 4) & ((1 << 20) - 1);
++        p[11] = (w[6] << 16) & ((1 << 20) - 1);
++        p[11] |= (w[7] >> 16);
++        p[12] = (w[7] << 4) & ((1 << 20) - 1);
++        p[12] |= (w[8] >> 28);
++        p[13] = (w[8] >> 8) & ((1 << 20) - 1);
++        p[14] = (w[8] << 12) & ((1 << 20) - 1);
++        p[14] |= (w[9] >> 20);
++        p[15] = (w[9]) & ((1 << 20) - 1);
++        p[16] = (w[10] >> 12);
++        p[17] = (w[10] << 8) & ((1 << 20) - 1);
++        p[17] |= (w[11] >> 24);
++        p[18] = (w[11] >> 4) & ((1 << 20) - 1);
++        p[19] = (w[11] << 16) & ((1 << 20) - 1);
++        p[19] |= (w[12] >> 16);
++        p[20] = (w[12] << 4) & ((1 << 20) - 1);
++        p[20] |= (w[13] >> 28);
++        p[21] = (w[13] >> 8) & ((1 << 20) - 1);
++        p[22] = (w[13] << 12) & ((1 << 20) - 1);
++        p[22] |= (w[14] >> 20);
++        p[23] = (w[14]) & ((1 << 20) - 1);
++        p[24] = (w[15] >> 12);
++        p[25] = (w[15] << 8) & ((1 << 20) - 1);
++        p[25] |= (w[16] >> 24);
++        p[26] = (w[16] >> 4) & ((1 << 20) - 1);
++        p[27] = (w[16] << 16) & ((1 << 20) - 1);
++        p[27] |= (w[17] >> 16);
++        p[28] = (w[17] << 4) & ((1 << 20) - 1);
++        p[28] |= (w[18] >> 28);
++        p[29] = (w[18] >> 8) & ((1 << 20) - 1);
++        p[30] = (w[18] << 12) & ((1 << 20) - 1);
++        p[30] |= (w[19] >> 20);
++        p[31] = (w[19]) & ((1 << 20) - 1);
++    }
+ }
+ 
+ void unpack32(unsigned int* p, unsigned int* w, int BS) {
+-  int i;
+-  for (i = 0; i < BS; i += 32, p += 32, w += 32) {
+-    p[0] = w[0];
+-    p[1] = w[1];
+-    p[2] = w[2];
+-    p[3] = w[3];
+-    p[4] = w[4];
+-    p[5] = w[5];
+-    p[6] = w[6];
+-    p[7] = w[7];
+-    p[8] = w[8];
+-    p[9] = w[9];
+-    p[10] = w[10];
+-    p[11] = w[11];
+-    p[12] = w[12];
+-    p[13] = w[13];
+-    p[14] = w[14];
+-    p[15] = w[15];
+-    p[16] = w[16];
+-    p[17] = w[17];
+-    p[18] = w[18];
+-    p[19] = w[19];
+-    p[20] = w[20];
+-    p[21] = w[21];
+-    p[22] = w[22];
+-    p[23] = w[23];
+-    p[24] = w[24];
+-    p[25] = w[25];
+-    p[26] = w[26];
+-    p[27] = w[27];
+-    p[28] = w[28];
+-    p[29] = w[29];
+-    p[30] = w[30];
+-    p[31] = w[31];
+-  }
++    int i;
++    for (i = 0; i < BS; i += 32, p += 32, w += 32) {
++        p[0] = w[0];
++        p[1] = w[1];
++        p[2] = w[2];
++        p[3] = w[3];
++        p[4] = w[4];
++        p[5] = w[5];
++        p[6] = w[6];
++        p[7] = w[7];
++        p[8] = w[8];
++        p[9] = w[9];
++        p[10] = w[10];
++        p[11] = w[11];
++        p[12] = w[12];
++        p[13] = w[13];
++        p[14] = w[14];
++        p[15] = w[15];
++        p[16] = w[16];
++        p[17] = w[17];
++        p[18] = w[18];
++        p[19] = w[19];
++        p[20] = w[20];
++        p[21] = w[21];
++        p[22] = w[22];
++        p[23] = w[23];
++        p[24] = w[24];
++        p[25] = w[25];
++        p[26] = w[26];
++        p[27] = w[27];
++        p[28] = w[28];
++        p[29] = w[29];
++        p[30] = w[30];
++        p[31] = w[31];
++    }
++}
++#else
++
++static const size_t LANES_PER_BLOCK = 32;
++
++void unpack0(unsigned int* p, unsigned int* w, int BS) {
++      (void)w;
++        const uint32x4x4_t ZERO_BLOCK = {{vdupq_n_u32(0), vdupq_n_u32(0), vdupq_n_u32(0), vdupq_n_u32(0)}};
++
++          for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK) {
++                vst1q_u32_x4(p, ZERO_BLOCK);
++                    vst1q_u32_x4(p + 16, ZERO_BLOCK);
++          }
++}
++
++void unpack1(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 1) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[8][4] = {{31, 30, 29, 28}, {27, 26, 25, 24}, {23, 22, 21, 20},
++                                         {19, 18, 17, 16}, {15, 14, 13, 12}, {11, 10, 9, 8},
++                                         {7, 6, 5, 4},     {3, 2, 1, 0}};
++    const int32x4_t NEG_SHIFTS[8] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[4])), vnegq_s32(vld1q_s32(SHIFTS[5])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[6])), vnegq_s32(vld1q_s32(SHIFTS[7]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, w += 1) {
++        uint32_t *output = p + i;
++        const uint32x4_t input_vec = vdupq_n_u32(*w);
++
++        vst1q_u32_x4(output, (uint32x4x4_t){{vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[0]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[1]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[2]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[3]), MASK_VEC)}});
++        vst1q_u32_x4(output + 16, (uint32x4x4_t){{vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[4]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[5]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[6]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(input_vec, NEG_SHIFTS[7]), MASK_VEC)}});
++    }
++}
++
++void unpack2(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 2) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[4][4] = {{30, 28, 26, 24}, {22, 20, 18, 16}, {14, 12, 10, 8}, {6, 4, 2, 0}};
++    const int32x4_t NEG_SHIFTS[4] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, w += 2, p += LANES_PER_BLOCK) {
++        const uint32x4_t input_vec0 = vdupq_n_u32(w[0]);
++        const uint32x4_t input_vec1 = vdupq_n_u32(w[1]);
++
++        vst1q_u32_x4(p, (uint32x4x4_t){{vandq_u32(vshlq_u32(input_vec0, NEG_SHIFTS[0]), MASK_VEC),
++                                        vandq_u32(vshlq_u32(input_vec0, NEG_SHIFTS[1]), MASK_VEC),
++                                        vandq_u32(vshlq_u32(input_vec0, NEG_SHIFTS[2]), MASK_VEC),
++                                        vandq_u32(vshlq_u32(input_vec0, NEG_SHIFTS[3]), MASK_VEC)}});
++        vst1q_u32_x4(p + 16, (uint32x4x4_t){{vandq_u32(vshlq_u32(input_vec1, NEG_SHIFTS[0]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(input_vec1, NEG_SHIFTS[1]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(input_vec1, NEG_SHIFTS[2]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(input_vec1, NEG_SHIFTS[3]), MASK_VEC)}});
++    }
++}
++
++void unpack3(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 3) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[8][4] = {{29, 26, 23, 20}, {17, 14, 11, 8}, {5, 2, 0, 28},
++                                         {25, 22, 19, 16}, {13, 10, 7, 4},  {1, 0, 27, 24},
++                                         {21, 18, 15, 12}, {9, 6, 3, 0}};
++    const int32x4_t NEG_SHIFTS[8] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[4])), vnegq_s32(vld1q_s32(SHIFTS[5])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[6])), vnegq_s32(vld1q_s32(SHIFTS[7]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, w += 3) {
++        uint32_t *output = p + i;
++        const uint32_t w0 = w[0], w1 = w[1], w2 = w[2];
++
++        const uint32x4_t in0_h = vdupq_n_u32(w0);
++        const uint32x4_t in0_l = vdupq_n_u32(w0);
++
++        uint32x4_t in1_h = vdupq_n_u32(w0);
++        in1_h = vsetq_lane_u32(w1, in1_h, 3);
++        const uint32x4_t in1_l = vdupq_n_u32(w1);
++
++        const uint32x4_t in2_h = vdupq_n_u32(w1);
++        uint32x4_t in2_l = vdupq_n_u32(w1);
++        in2_l = vsetq_lane_u32(w2, in2_l, 2);
++        in2_l = vsetq_lane_u32(w2, in2_l, 3);
++
++        const uint32x4_t in3_h = vdupq_n_u32(w2);
++        const uint32x4_t in3_l = vdupq_n_u32(w2);
++
++        vst1q_u32_x4(output, (uint32x4x4_t){{vandq_u32(vshlq_u32(in0_h, NEG_SHIFTS[0]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(in0_l, NEG_SHIFTS[1]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(in1_h, NEG_SHIFTS[2]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(in1_l, NEG_SHIFTS[3]), MASK_VEC)}});
++        vst1q_u32_x4(output + 16, (uint32x4x4_t){{vandq_u32(vshlq_u32(in2_h, NEG_SHIFTS[4]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(in2_l, NEG_SHIFTS[5]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(in3_h, NEG_SHIFTS[6]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(in3_l, NEG_SHIFTS[7]), MASK_VEC)}});
++
++        output[10] = ((w0 << 1) & MASK) | (w1 >> 31);
++        output[21] = ((w1 << 2) & MASK) | (w2 >> 30);
++    }
++}
++
++void unpack4(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 4) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[2][4] = {{28, 24, 20, 16}, {12, 8, 4, 0}};
++    const int32x4_t NEG_SHIFTS[2] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, w += 4) {
++        uint32_t *output = p + i;
++        const uint32x4_t w0_vec = vdupq_n_u32(w[0]);
++        const uint32x4_t w1_vec = vdupq_n_u32(w[1]);
++        const uint32x4_t w2_vec = vdupq_n_u32(w[2]);
++        const uint32x4_t w3_vec = vdupq_n_u32(w[3]);
++
++        vst1q_u32_x4(output, (uint32x4x4_t){{vandq_u32(vshlq_u32(w0_vec, NEG_SHIFTS[0]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(w0_vec, NEG_SHIFTS[1]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(w1_vec, NEG_SHIFTS[0]), MASK_VEC),
++                                             vandq_u32(vshlq_u32(w1_vec, NEG_SHIFTS[1]), MASK_VEC)}});
++        vst1q_u32_x4(output + 16, (uint32x4x4_t){{vandq_u32(vshlq_u32(w2_vec, NEG_SHIFTS[0]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(w2_vec, NEG_SHIFTS[1]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(w3_vec, NEG_SHIFTS[0]), MASK_VEC),
++                                                  vandq_u32(vshlq_u32(w3_vec, NEG_SHIFTS[1]), MASK_VEC)}});
++    }
++}
++
++void unpack5(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 5) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[8][4] = {{27, 22, 17, 12}, {7, 2, 0, 24},   {19, 14, 9, 4}, {0, 26, 21, 16},
++                                         {11, 6, 1, 0},    {23, 18, 13, 8}, {3, 0, 25, 20}, {15, 10, 5, 0}};
++    const int32x4_t NEG_SHIFTS[8] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[4])), vnegq_s32(vld1q_s32(SHIFTS[5])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[6])), vnegq_s32(vld1q_s32(SHIFTS[7]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, w += 5, p += LANES_PER_BLOCK) {
++        const uint32_t w0 = w[0], w1 = w[1], w2 = w[2], w3 = w[3], w4 = w[4];
++
++        const uint32x4_t in0 = vdupq_n_u32(w0);
++        const uint32x4_t in1 = vsetq_lane_u32(w1, vdupq_n_u32(w0), 3);
++        const uint32x4_t in2 = vdupq_n_u32(w1);
++        const uint32x4_t in3 = vsetq_lane_u32(w1, vdupq_n_u32(w2), 0);
++        const uint32x4_t in4 = vdupq_n_u32(w2);
++        const uint32x4_t in5 = vdupq_n_u32(w3);
++        uint32x4_t in6 = vdupq_n_u32(w3);
++        in6 = vsetq_lane_u32(w4, in6, 2);
++        in6 = vsetq_lane_u32(w4, in6, 3);
++        const uint32x4_t in7 = vdupq_n_u32(w4);
++
++        vst1q_u32_x4(
++            p,
++            (uint32x4x4_t){{vandq_u32(vshlq_u32(in0, NEG_SHIFTS[0]), MASK_VEC), vandq_u32(vshlq_u32(in1, NEG_SHIFTS[1]), MASK_VEC),
++                            vandq_u32(vshlq_u32(in2, NEG_SHIFTS[2]), MASK_VEC), vandq_u32(vshlq_u32(in3, NEG_SHIFTS[3]), MASK_VEC)}});
++        vst1q_u32_x4(
++            p + 16,
++            (uint32x4x4_t){{vandq_u32(vshlq_u32(in4, NEG_SHIFTS[4]), MASK_VEC), vandq_u32(vshlq_u32(in5, NEG_SHIFTS[5]), MASK_VEC),
++                            vandq_u32(vshlq_u32(in6, NEG_SHIFTS[6]), MASK_VEC), vandq_u32(vshlq_u32(in7, NEG_SHIFTS[7]), MASK_VEC)}});
++
++        p[6] = ((w0 << 3) & MASK) | (w1 >> 29);
++        p[12] = ((w1 << 1) & MASK) | (w2 >> 31);
++        p[19] = ((w2 << 4) & MASK) | (w3 >> 28);
++        p[25] = ((w3 << 2) & MASK) | (w4 >> 30);
++    }
++}
++
++void unpack6(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 6) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[4][4] = {{26, 20, 14, 8}, {2, 0, 22, 16}, {10, 4, 0, 24}, {18, 12, 6, 0}};
++    const int32x4_t NEG_SHIFTS[4] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, w += 6, p += LANES_PER_BLOCK) {
++        const uint32_t w0 = w[0], w1 = w[1], w2 = w[2], w3 = w[3], w4 = w[4], w5 = w[5];
++
++        const uint32x4_t in0 = vdupq_n_u32(w0);
++        const uint32x4_t in1 = vsetq_lane_u32(w0, vdupq_n_u32(w1), 0);
++        const uint32x4_t in2 = vsetq_lane_u32(w2, vdupq_n_u32(w1), 3);
++        const uint32x4_t in3 = vdupq_n_u32(w2);
++        const uint32x4_t in4 = vdupq_n_u32(w3);
++        const uint32x4_t in5 = vsetq_lane_u32(w3, vdupq_n_u32(w4), 0);
++        const uint32x4_t in6 = vsetq_lane_u32(w5, vdupq_n_u32(w4), 3);
++        const uint32x4_t in7 = vdupq_n_u32(w5);
++
++        vst1q_u32_x4(
++            p,
++            (uint32x4x4_t){{vandq_u32(vshlq_u32(in0, NEG_SHIFTS[0]), MASK_VEC), vandq_u32(vshlq_u32(in1, NEG_SHIFTS[1]), MASK_VEC),
++                            vandq_u32(vshlq_u32(in2, NEG_SHIFTS[2]), MASK_VEC), vandq_u32(vshlq_u32(in3, NEG_SHIFTS[3]), MASK_VEC)}});
++        vst1q_u32_x4(
++            p + 16,
++            (uint32x4x4_t){{vandq_u32(vshlq_u32(in4, NEG_SHIFTS[0]), MASK_VEC), vandq_u32(vshlq_u32(in5, NEG_SHIFTS[1]), MASK_VEC),
++                            vandq_u32(vshlq_u32(in6, NEG_SHIFTS[2]), MASK_VEC), vandq_u32(vshlq_u32(in7, NEG_SHIFTS[3]), MASK_VEC)}});
++
++        p[5] = ((w0 << 4) & MASK) | (w1 >> 28);
++        p[10] = ((w1 << 2) & MASK) | (w2 >> 30);
++        p[21] = ((w3 << 4) & MASK) | (w4 >> 28);
++        p[26] = ((w4 << 2) & MASK) | (w5 >> 30);
++    }
+ }
++
++void unpack7(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 7) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[8][4] = {{25, 18, 11, 4}, {0, 22, 15, 8}, {1, 0, 19, 12}, {5, 0, 23, 16},
++                                         {9, 2, 0, 20},   {13, 6, 0, 24}, {17, 10, 3, 0}, {21, 14, 7, 0}};
++    const int32x4_t NEG_SHIFTS[8] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[4])), vnegq_s32(vld1q_s32(SHIFTS[5])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[6])), vnegq_s32(vld1q_s32(SHIFTS[7]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, w += 7, p += LANES_PER_BLOCK) {
++        const uint32_t w0 = w[0], w1 = w[1], w2 = w[2], w3 = w[3], w4 = w[4], w5 = w[5], w6 = w[6];
++        const uint32x4_t in0 = vdupq_n_u32(w0);
++        const uint32x4_t in1 = vsetq_lane_u32(w0, vdupq_n_u32(w1), 0);
++        const uint32x4_t in2 = vsetq_lane_u32(w1, vdupq_n_u32(w2), 0);
++        const uint32x4_t in3 = vsetq_lane_u32(w2, vdupq_n_u32(w3), 0);
++        const uint32x4_t in4 = vsetq_lane_u32(w4, vdupq_n_u32(w3), 3);
++        const uint32x4_t in5 = vsetq_lane_u32(w5, vdupq_n_u32(w4), 3);
++        const uint32x4_t in6 = vdupq_n_u32(w5);
++        const uint32x4_t in7 = vdupq_n_u32(w6);
++
++        vst1q_u32_x4(
++            p,
++            (uint32x4x4_t){{vandq_u32(vshlq_u32(in0, NEG_SHIFTS[0]), MASK_VEC), vandq_u32(vshlq_u32(in1, NEG_SHIFTS[1]), MASK_VEC),
++                            vandq_u32(vshlq_u32(in2, NEG_SHIFTS[2]), MASK_VEC), vandq_u32(vshlq_u32(in3, NEG_SHIFTS[3]), MASK_VEC)}});
++        vst1q_u32_x4(
++            p + 16,
++            (uint32x4x4_t){{vandq_u32(vshlq_u32(in4, NEG_SHIFTS[4]), MASK_VEC), vandq_u32(vshlq_u32(in5, NEG_SHIFTS[5]), MASK_VEC),
++                            vandq_u32(vshlq_u32(in6, NEG_SHIFTS[6]), MASK_VEC), vandq_u32(vshlq_u32(in7, NEG_SHIFTS[7]), MASK_VEC)}});
++
++        p[4] = ((w0 << 3) & MASK) | (w1 >> 29);
++        p[9] = ((w1 << 6) & MASK) | (w2 >> 26);
++        p[13] = ((w2 << 2) & MASK) | (w3 >> 30);
++        p[18] = ((w3 << 5) & MASK) | (w4 >> 27);
++        p[22] = ((w4 << 1) & MASK) | (w5 >> 31);
++        p[27] = ((w5 << 4) & MASK) | (w6 >> 28);
++    }
++}
++
++void unpack8(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 8) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    const int32x4_t NEG_SHIFT = vld1q_s32((const int32_t[]){-24, -16, -8, 0});
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 8) {
++        uint32x4x2_t inputs = vld1q_u32_x2(w);
++
++        uint32x4x4_t out1, out2;
++        out1.val[0] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[0], 0), NEG_SHIFT), MASK_VEC);
++        out1.val[1] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[0], 1), NEG_SHIFT), MASK_VEC);
++        out1.val[2] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[0], 2), NEG_SHIFT), MASK_VEC);
++        out1.val[3] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[0], 3), NEG_SHIFT), MASK_VEC);
++        vst1q_u32_x4(p, out1);
++
++        out2.val[0] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[1], 0), NEG_SHIFT), MASK_VEC);
++        out2.val[1] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[1], 1), NEG_SHIFT), MASK_VEC);
++        out2.val[2] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[1], 2), NEG_SHIFT), MASK_VEC);
++        out2.val[3] = vandq_u32(vshlq_u32(vdupq_laneq_u32(inputs.val[1], 3), NEG_SHIFT), MASK_VEC);
++        vst1q_u32_x4(p + 16, out2);
++    }
++}
++
++void unpack9(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 9) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[8][4] = {{23, 14, 5, 0}, {19, 10, 1, 0}, {15, 6, 0, 20}, {11, 2, 0, 16},
++                                         {7, 0, 21, 12}, {3, 0, 17, 8},  {0, 22, 13, 4}, {0, 18, 9, 0}};
++    const int32x4_t NEG_SHIFTS[8] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[4])), vnegq_s32(vld1q_s32(SHIFTS[5])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[6])), vnegq_s32(vld1q_s32(SHIFTS[7]))};
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 9) {
++        const uint32x4_t w_vec0 = vld1q_u32(w);
++        const uint32x4_t w_vec1 = vld1q_u32(w + 4);
++        const uint32_t w8 = w[8];
++
++        vst1q_u32_x4(p, (uint32x4x4_t){{vandq_u32(vshlq_u32(vdupq_laneq_u32(w_vec0, 0), NEG_SHIFTS[0]), MASK_VEC),
++                                        vandq_u32(vshlq_u32(vdupq_laneq_u32(w_vec0, 1), NEG_SHIFTS[1]), MASK_VEC),
++                                        vandq_u32(vshlq_u32(vsetq_lane_u32(vgetq_lane_u32(w_vec0, 3), vdupq_laneq_u32(w_vec0, 2), 3),
++                                                            NEG_SHIFTS[2]),
++                                                  MASK_VEC),
++                                        vandq_u32(vshlq_u32(vsetq_lane_u32(vgetq_lane_u32(w_vec1, 0), vdupq_laneq_u32(w_vec0, 3), 3),
++                                                            NEG_SHIFTS[3]),
++                                                  MASK_VEC)}});
++
++        vst1q_u32_x4(
++            p + 16, (uint32x4x4_t){{vandq_u32(vshlq_u32(vcombine_u32(vget_low_u32(vdupq_laneq_u32(w_vec1, 0)),
++                                                                     vget_low_u32(vdupq_laneq_u32(w_vec1, 1))),
++                                                        NEG_SHIFTS[4]),
++                                              MASK_VEC),
++                                    vandq_u32(vshlq_u32(vcombine_u32(vget_low_u32(vdupq_laneq_u32(w_vec1, 1)),
++                                                                     vget_low_u32(vdupq_laneq_u32(w_vec1, 2))),
++                                                        NEG_SHIFTS[5]),
++                                              MASK_VEC),
++                                    vandq_u32(vshlq_u32((uint32x4_t){vgetq_lane_u32(w_vec1, 2), vgetq_lane_u32(w_vec1, 3),
++                                                                     vgetq_lane_u32(w_vec1, 3), vgetq_lane_u32(w_vec1, 3)},
++                                                        NEG_SHIFTS[6]),
++                                              MASK_VEC),
++                                    vandq_u32(vshlq_u32((uint32x4_t){vgetq_lane_u32(w_vec1, 3), w8, w8, w8}, NEG_SHIFTS[7]), MASK_VEC)}});
++
++        const uint32_t w0 = vgetq_lane_u32(w_vec0, 0);
++        const uint32_t w1 = vgetq_lane_u32(w_vec0, 1);
++        const uint32_t w2 = vgetq_lane_u32(w_vec0, 2);
++        const uint32_t w3 = vgetq_lane_u32(w_vec0, 3);
++        const uint32_t w4 = vgetq_lane_u32(w_vec1, 0);
++        const uint32_t w5 = vgetq_lane_u32(w_vec1, 1);
++        const uint32_t w6 = vgetq_lane_u32(w_vec1, 2);
++        const uint32_t w7 = vgetq_lane_u32(w_vec1, 3);
++                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
++        p[3] = ((w0 << 4) & MASK) | (w1 >> 28);
++        p[7] = ((w1 << 8) & MASK) | (w2 >> 24);
++        p[10] = ((w2 << 3) & MASK) | (w3 >> 29);
++        p[14] = ((w3 << 7) & MASK) | (w4 >> 25);
++        p[17] = ((w4 << 2) & MASK) | (w5 >> 30);
++        p[21] = ((w5 << 6) & MASK) | (w6 >> 26);
++        p[24] = ((w6 << 1) & MASK) | (w7 >> 31);
++        p[28] = ((w7 << 5) & MASK) | (w8 >> 27);
++    }
++}
++
++void unpack10(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 10) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++    static const int32_t SHIFTS[8][4] = {{22, 12, 2, 0}, {14, 4, 0, 16}, {6, 0, 18, 8}, {0, 20, 10, 0},
++                                         {22, 12, 2, 0}, {14, 4, 0, 16}, {6, 0, 18, 8}, {0, 20, 10, 0}};
++    const int32x4_t NEG_SHIFTS[8] = {vnegq_s32(vld1q_s32(SHIFTS[0])), vnegq_s32(vld1q_s32(SHIFTS[1])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[2])), vnegq_s32(vld1q_s32(SHIFTS[3])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[4])), vnegq_s32(vld1q_s32(SHIFTS[5])),
++                                     vnegq_s32(vld1q_s32(SHIFTS[6])), vnegq_s32(vld1q_s32(SHIFTS[7]))};
++                                                                                                                                                            
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 10) {
++        const uint32_t w0 = w[0], w1 = w[1], w2 = w[2], w3 = w[3], w4 = w[4], w5 = w[5], w6 = w[6], w7 = w[7],
++                       w8 = w[8], w9 = w[9];
++
++        vst1q_u32_x4(
++            p, (uint32x4x4_t){{vandq_u32(vshlq_u32(vdupq_n_u32(w0), NEG_SHIFTS[0]), MASK_VEC),
++                               vandq_u32(vshlq_u32(vcombine_u32(vdup_n_u32(w1), vset_lane_u32(w2, vdup_n_u32(w1), 1)), NEG_SHIFTS[1]),
++                                         MASK_VEC),
++                               vandq_u32(vshlq_u32(vcombine_u32(vdup_n_u32(w2), vdup_n_u32(w3)), NEG_SHIFTS[2]), MASK_VEC),
++                               vandq_u32(vshlq_u32(vcombine_u32(vset_lane_u32(w4, vdup_n_u32(w3), 1), vdup_n_u32(w4)), NEG_SHIFTS[3]),
++                                         MASK_VEC)}});
++
++        vst1q_u32_x4(
++            p + 16,
++            (uint32x4x4_t){{vandq_u32(vshlq_u32(vdupq_n_u32(w5), NEG_SHIFTS[4]), MASK_VEC),
++                            vandq_u32(vshlq_u32(vcombine_u32(vdup_n_u32(w6), vset_lane_u32(w7, vdup_n_u32(w6), 1)), NEG_SHIFTS[5]),
++                                      MASK_VEC),
++                            vandq_u32(vshlq_u32(vcombine_u32(vdup_n_u32(w7), vdup_n_u32(w8)), NEG_SHIFTS[6]), MASK_VEC),
++                            vandq_u32(vshlq_u32(vcombine_u32(vset_lane_u32(w9, vdup_n_u32(w8), 1), vdup_n_u32(w9)), NEG_SHIFTS[7]),
++                                      MASK_VEC)}});
++
++        p[3] = ((w0 << 8) & MASK) | (w1 >> 24);
++        p[6] = ((w1 << 6) & MASK) | (w2 >> 26);
++        p[9] = ((w2 << 4) & MASK) | (w3 >> 28);
++        p[12] = ((w3 << 2) & MASK) | (w4 >> 30);
++        p[19] = ((w5 << 8) & MASK) | (w6 >> 24);
++        p[22] = ((w6 << 6) & MASK) | (w7 >> 26);
++        p[25] = ((w7 << 4) & MASK) | (w8 >> 28);
++        p[28] = ((w8 << 2) & MASK) | (w9 >> 30);
++    }
++}
++
++void unpack11(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 11) - 1;
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 11) {
++        uint32x4_t v0 = vld1q_u32(w);
++        uint32x4_t v1 = vld1q_u32(w + 4);
++        uint32x4_t v2 = vld1q_u32(w + 8);
++
++        uint32_t w0 = vgetq_lane_u32(v0, 0);
++        uint32_t w1 = vgetq_lane_u32(v0, 1);
++        uint32_t w2 = vgetq_lane_u32(v0, 2);
++        uint32_t w3 = vgetq_lane_u32(v0, 3);
++        uint32_t w4 = vgetq_lane_u32(v1, 0);
++        uint32_t w5 = vgetq_lane_u32(v1, 1);
++        uint32_t w6 = vgetq_lane_u32(v1, 2);
++        uint32_t w7 = vgetq_lane_u32(v1, 3);
++        uint32_t w8 = vgetq_lane_u32(v2, 0);
++        uint32_t w9 = vgetq_lane_u32(v2, 1);
++        uint32_t w10 = vgetq_lane_u32(v2, 2);
++
++        p[0] = (w0 >> 21);
++        p[1] = (w0 >> 10) & MASK;
++        p[2] = (w0 << 1) & MASK;
++        p[2] |= (w1 >> 31);
++        p[3] = (w1 >> 20) & MASK;
++        p[4] = (w1 >> 9) & MASK;
++        p[5] = (w1 << 2) & MASK;
++        p[5] |= (w2 >> 30);
++        p[6] = (w2 >> 19) & MASK;
++        p[7] = (w2 >> 8) & MASK;
++        p[8] = (w2 << 3) & MASK;
++        p[8] |= (w3 >> 29);
++        p[9] = (w3 >> 18) & MASK;
++        p[10] = (w3 >> 7) & MASK;
++        p[11] = (w3 << 4) & MASK;
++        p[11] |= (w4 >> 28);
++        p[12] = (w4 >> 17) & MASK;
++        p[13] = (w4 >> 6) & MASK;
++        p[14] = (w4 << 5) & MASK;
++        p[14] |= (w5 >> 27);
++        p[15] = (w5 >> 16) & MASK;
++        p[16] = (w5 >> 5) & MASK;
++        p[17] = (w5 << 6) & MASK;
++        p[17] |= (w6 >> 26);
++        p[18] = (w6 >> 15) & MASK;
++        p[19] = (w6 >> 4) & MASK;
++        p[20] = (w6 << 7) & MASK;
++        p[20] |= (w7 >> 25);
++        p[21] = (w7 >> 14) & MASK;
++        p[22] = (w7 >> 3) & MASK;
++        p[23] = (w7 << 8) & MASK;
++        p[23] |= (w8 >> 24);
++        p[24] = (w8 >> 13) & MASK;
++        p[25] = (w8 >> 2) & MASK;
++        p[26] = (w8 << 9) & MASK;
++        p[26] |= (w9 >> 23);
++        p[27] = (w9 >> 12) & MASK;
++        p[28] = (w9 >> 1) & MASK;
++        p[29] = (w9 << 10) & MASK;
++        p[29] |= (w10 >> 22);
++        p[30] = (w10 >> 11) & MASK;
++        p[31] = (w10)&MASK;
++    }
++}
++
++void unpack12(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 12) - 1;
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 12) {
++        uint32x4_t v0 = vld1q_u32(w);
++        uint32x4_t v1 = vld1q_u32(w + 4);
++        uint32x4_t v2 = vld1q_u32(w + 8);
++
++        uint32_t w0 = vgetq_lane_u32(v0, 0);
++        uint32_t w1 = vgetq_lane_u32(v0, 1);
++        uint32_t w2 = vgetq_lane_u32(v0, 2);
++        p[0] = (w0 >> 20);
++        p[1] = (w0 >> 8) & MASK;
++        p[2] = (w0 << 4) & MASK;
++        p[2] |= (w1 >> 28);
++        p[3] = (w1 >> 16) & MASK;
++        p[4] = (w1 >> 4) & MASK;
++        p[5] = (w1 << 8) & MASK;
++        p[5] |= (w2 >> 24);
++        p[6] = (w2 >> 12) & MASK;
++        p[7] = (w2) & MASK;
++
++        uint32_t w3 = vgetq_lane_u32(v0, 3);
++        uint32_t w4 = vgetq_lane_u32(v1, 0);
++        uint32_t w5 = vgetq_lane_u32(v1, 1);
++        p[8] = (w3 >> 20);
++        p[9] = (w3 >> 8) & MASK;
++        p[10] = (w3 << 4) & MASK;
++        p[10] |= (w4 >> 28);
++        p[11] = (w4 >> 16) & MASK;
++        p[12] = (w4 >> 4) & MASK;
++        p[13] = (w4 << 8) & MASK;
++        p[13] |= (w5 >> 24);
++        p[14] = (w5 >> 12) & MASK;
++        p[15] = (w5) & MASK;
++
++        uint32_t w6 = vgetq_lane_u32(v1, 2);
++        uint32_t w7 = vgetq_lane_u32(v1, 3);
++        uint32_t w8 = vgetq_lane_u32(v2, 0);
++        p[16] = (w6 >> 20);
++        p[17] = (w6 >> 8) & MASK;
++        p[18] = (w6 << 4) & MASK;
++        p[18] |= (w7 >> 28);
++        p[19] = (w7 >> 16) & MASK;
++        p[20] = (w7 >> 4) & MASK;
++        p[21] = (w7 << 8) & MASK;
++        p[21] |= (w8 >> 24);
++        p[22] = (w8 >> 12) & MASK;
++        p[23] = (w8) & MASK;
++
++        uint32_t w9 = vgetq_lane_u32(v2, 1);
++        uint32_t w10 = vgetq_lane_u32(v2, 2);
++        uint32_t w11 = vgetq_lane_u32(v2, 3);
++        p[24] = (w9 >> 20);
++        p[25] = (w9 >> 8) & MASK;
++        p[26] = (w9 << 4) & MASK;
++        p[26] |= (w10 >> 28);
++        p[27] = (w10 >> 16) & MASK;
++        p[28] = (w10 >> 4) & MASK;
++        p[29] = (w10 << 8) & MASK;
++        p[29] |= (w11 >> 24);
++        p[30] = (w11 >> 12) & MASK;
++        p[31] = (w11) & MASK;
++    }
++}
++
++void unpack13(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 13) - 1;
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 13) {
++        uint32x4_t v0 = vld1q_u32(w);
++        uint32x4_t v1 = vld1q_u32(w + 4);
++        uint32x4_t v2 = vld1q_u32(w + 8);
++        uint32x4_t v3 = vld1q_u32(w + 12);
++
++        uint32x4_t g0 = v0;
++        uint32x4_t g1 = vextq_u32(v0, v1, 3);
++        uint32x4_t g2 = vextq_u32(v1, v2, 2);
++        uint32x4_t g3 = vextq_u32(v2, v3, 1);
++
++        uint32_t g0_0 = vgetq_lane_u32(g0, 0);
++        uint32_t g0_1 = vgetq_lane_u32(g0, 1);
++        uint32_t g0_2 = vgetq_lane_u32(g0, 2);
++        uint32_t g0_3 = vgetq_lane_u32(g0, 3);
++        p[0] = (g0_0 >> 19);
++        p[1] = (g0_0 >> 6) & MASK;
++        p[2] = ((g0_0 << 7) | (g0_1 >> 25)) & MASK;
++        p[3] = (g0_1 >> 12) & MASK;
++        p[4] = ((g0_1 << 1) | (g0_2 >> 31)) & MASK;
++        p[5] = (g0_2 >> 18) & MASK;
++        p[6] = (g0_2 >> 5) & MASK;
++        p[7] = ((g0_2 << 8) | (g0_3 >> 24)) & MASK;
++
++        uint32_t g1_0 = vgetq_lane_u32(g1, 0);
++        uint32_t g1_1 = vgetq_lane_u32(g1, 1);
++        uint32_t g1_2 = vgetq_lane_u32(g1, 2);
++        uint32_t g1_3 = vgetq_lane_u32(g1, 3);
++        p[8] = (g1_0 >> 11) & MASK;
++        p[9] = ((g1_0 << 2) | (g1_1 >> 30)) & MASK;
++        p[10] = (g1_1 >> 17) & MASK;
++        p[11] = (g1_1 >> 4) & MASK;
++        p[12] = ((g1_1 << 9) | (g1_2 >> 23)) & MASK;
++        p[13] = (g1_2 >> 10) & MASK;
++        p[14] = ((g1_2 << 3) | (g1_3 >> 29)) & MASK;
++        p[15] = (g1_3 >> 16) & MASK;
++
++        uint32_t g2_0 = vgetq_lane_u32(g2, 0);
++        uint32_t g2_1 = vgetq_lane_u32(g2, 1);
++        uint32_t g2_2 = vgetq_lane_u32(g2, 2);
++        uint32_t g2_3 = vgetq_lane_u32(g2, 3);
++        p[16] = (g2_0 >> 3) & MASK;
++        p[17] = ((g2_0 << 10) | (g2_1 >> 22)) & MASK;
++        p[18] = (g2_1 >> 9) & MASK;
++        p[19] = ((g2_1 << 4) | (g2_2 >> 28)) & MASK;
++        p[20] = (g2_2 >> 15) & MASK;
++        p[21] = (g2_2 >> 2) & MASK;
++        p[22] = ((g2_2 << 11) | (g2_3 >> 21)) & MASK;
++        p[23] = (g2_3 >> 8) & MASK;
++
++        uint32_t g3_0 = vgetq_lane_u32(g3, 0);
++        uint32_t g3_1 = vgetq_lane_u32(g3, 1);
++        uint32_t g3_2 = vgetq_lane_u32(g3, 2);
++        uint32_t g3_3 = vgetq_lane_u32(g3, 3);
++        p[24] = ((g3_0 << 5) | (g3_1 >> 27)) & MASK;
++        p[25] = (g3_1 >> 14) & MASK;
++        p[26] = (g3_1 >> 1) & MASK;
++        p[27] = ((g3_1 << 12) | (g3_2 >> 20)) & MASK;
++        p[28] = (g3_2 >> 7) & MASK;
++        p[29] = ((g3_2 << 6) | (g3_3 >> 26)) & MASK;
++        p[30] = (g3_3 >> 13) & MASK;
++        p[31] = g3_3 & MASK;
++    }
++}
++
++void unpack16(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 16) - 1;
++    const uint32x4_t MASK_VEC = vdupq_n_u32(MASK);
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 16) {
++        uint32x4_t input0 = vld1q_u32(w);
++        uint32x4_t high0 = vshrq_n_u32(input0, 16);
++        uint32x4_t low0 = vandq_u32(input0, MASK_VEC);
++        uint32x4x2_t inter0 = vzipq_u32(high0, low0);
++        vst1q_u32_x2(p, inter0);
++
++        uint32x4_t input1 = vld1q_u32(w + 4);
++        uint32x4_t high1 = vshrq_n_u32(input1, 16);
++        uint32x4_t low1 = vandq_u32(input1, MASK_VEC);
++        uint32x4x2_t inter1 = vzipq_u32(high1, low1);
++        vst1q_u32_x2(p + 8, inter1);
++
++        uint32x4_t input2 = vld1q_u32(w + 8);
++        uint32x4_t high2 = vshrq_n_u32(input2, 16);
++        uint32x4_t low2 = vandq_u32(input2, MASK_VEC);
++        uint32x4x2_t inter2 = vzipq_u32(high2, low2);
++        vst1q_u32_x2(p + 16, inter2);
++
++        uint32x4_t input3 = vld1q_u32(w + 12);
++        uint32x4_t high3 = vshrq_n_u32(input3, 16);
++        uint32x4_t low3 = vandq_u32(input3, MASK_VEC);
++        uint32x4x2_t inter3 = vzipq_u32(high3, low3);
++        vst1q_u32_x2(p + 24, inter3);
++    }
++}
++
++void unpack20(unsigned int* p, unsigned int* w, int BS) {
++    static const uint32_t MASK = (1U << 20) - 1;
++
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += 20) {
++        uint32x4_t v0 = vld1q_u32(w);
++        uint32x4_t v1 = vld1q_u32(w + 4);
++        uint32x4_t v2 = vld1q_u32(w + 8);
++        uint32x4_t v3 = vld1q_u32(w + 12);
++        uint32x4_t v4 = vld1q_u32(w + 16);
++
++        p[0] = (vgetq_lane_u32(v0, 0) >> 12) & MASK;
++        p[1] = ((vgetq_lane_u32(v0, 0) << 8) | (vgetq_lane_u32(v0, 1) >> 24)) & MASK;
++        p[2] = (vgetq_lane_u32(v0, 1) >> 4) & MASK;
++        p[3] = ((vgetq_lane_u32(v0, 1) << 16) | (vgetq_lane_u32(v0, 2) >> 16)) & MASK;
++        p[4] = ((vgetq_lane_u32(v0, 2) << 4) | (vgetq_lane_u32(v0, 3) >> 28)) & MASK;
++        p[5] = (vgetq_lane_u32(v0, 3) >> 8) & MASK;
++        p[6] = ((vgetq_lane_u32(v0, 3) << 12) | (vgetq_lane_u32(v1, 0) >> 20)) & MASK;
++        p[7] = vgetq_lane_u32(v1, 0) & MASK;
++
++        uint32x4_t v5_8 = vextq_u32(v1, v2, 1);
++        uint32_t w9 = vgetq_lane_u32(v2, 1);
++        p[8] = (vgetq_lane_u32(v5_8, 0) >> 12) & MASK;
++        p[9] = ((vgetq_lane_u32(v5_8, 0) << 8) | (vgetq_lane_u32(v5_8, 1) >> 24)) & MASK;
++        p[10] = (vgetq_lane_u32(v5_8, 1) >> 4) & MASK;
++        p[11] = ((vgetq_lane_u32(v5_8, 1) << 16) | (vgetq_lane_u32(v5_8, 2) >> 16)) & MASK;
++        p[12] = ((vgetq_lane_u32(v5_8, 2) << 4) | (vgetq_lane_u32(v5_8, 3) >> 28)) & MASK;
++        p[13] = (vgetq_lane_u32(v5_8, 3) >> 8) & MASK;
++        p[14] = ((vgetq_lane_u32(v5_8, 3) << 12) | (w9 >> 20)) & MASK;
++        p[15] = w9 & MASK;
++
++        uint32x4_t v10_13 = vextq_u32(v2, v3, 2);
++        uint32_t w14 = vgetq_lane_u32(v3, 2);
++        p[16] = (vgetq_lane_u32(v10_13, 0) >> 12) & MASK;
++        p[17] = ((vgetq_lane_u32(v10_13, 0) << 8) | (vgetq_lane_u32(v10_13, 1) >> 24)) & MASK;
++        p[18] = (vgetq_lane_u32(v10_13, 1) >> 4) & MASK;
++        p[19] = ((vgetq_lane_u32(v10_13, 1) << 16) | (vgetq_lane_u32(v10_13, 2) >> 16)) & MASK;
++        p[20] = ((vgetq_lane_u32(v10_13, 2) << 4) | (vgetq_lane_u32(v10_13, 3) >> 28)) & MASK;
++        p[21] = (vgetq_lane_u32(v10_13, 3) >> 8) & MASK;
++        p[22] = ((vgetq_lane_u32(v10_13, 3) << 12) | (w14 >> 20)) & MASK;
++        p[23] = w14 & MASK;
++
++        uint32x4_t v15_18 = vextq_u32(v3, v4, 3);
++        uint32_t w19 = vgetq_lane_u32(v4, 3);
++        p[24] = (vgetq_lane_u32(v15_18, 0) >> 12) & MASK;
++        p[25] = ((vgetq_lane_u32(v15_18, 0) << 8) | (vgetq_lane_u32(v15_18, 1) >> 24)) & MASK;
++        p[26] = (vgetq_lane_u32(v15_18, 1) >> 4) & MASK;
++        p[27] = ((vgetq_lane_u32(v15_18, 1) << 16) | (vgetq_lane_u32(v15_18, 2) >> 16)) & MASK;
++        p[28] = ((vgetq_lane_u32(v15_18, 2) << 4) | (vgetq_lane_u32(v15_18, 3) >> 28)) & MASK;
++        p[29] = (vgetq_lane_u32(v15_18, 3) >> 8) & MASK;
++        p[30] = ((vgetq_lane_u32(v15_18, 3) << 12) | (w19 >> 20)) & MASK;
++        p[31] = w19 & MASK;
++    }
++}
++
++void unpack32(unsigned int* p, unsigned int* w, int BS) {
++    for (size_t i = 0; i < BS; i += LANES_PER_BLOCK, p += LANES_PER_BLOCK, w += LANES_PER_BLOCK) {
++        uint32x4x4_t block0 = vld1q_u32_x4(w);
++        uint32x4x4_t block1 = vld1q_u32_x4(w + 16);
++
++        vst1q_u32_x4(p, block0);
++        vst1q_u32_x4(p + 16, block1);
++    }
++}
++
++#endif
+\ No newline at end of file
+diff -ruN '--exclude=.git' compression/unpack.h KNewPfordelta/unpack.h
+--- ./unpack.h	2025-11-11 15:23:07.410295000 +0800
++++ ./unpack.h	2025-11-11 15:25:01.239697200 +0800
+@@ -1,11 +1,11 @@
+ ////
+-// Copyright (c) 2012 Universidad de Concepción, Chile. 
++// Copyright (c) 2012 Universidad de Concepción, Chile.
+ //
+ // Author: Diego Caro
+ //
+-// @UDEC_LICENSE_HEADER_START@ 
++// @UDEC_LICENSE_HEADER_START@
+ //
+-// @UDEC_LICENSE_HEADER_END@ 
++// @UDEC_LICENSE_HEADER_END@
+ 
+ ////
+ // Copyright (c) 2008, WEST, Polytechnic Institute of NYU
