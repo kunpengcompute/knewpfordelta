@@ -229,7 +229,7 @@ int decompress\_pfordelta\(unsigned int\* input, unsigned int\* output, int num\
 3.  下载KNewPfordelta的patch文件，假设安装路径为“/path/to“。
 
     ```
-    git clone -b v1.0.0 https://gitcode.com/boostkit/knewpfordelta.git
+    git clone -b v1.1.0 https://gitcode.com/boostkit/knewpfordelta.git
     ```
 
 4.  应用patch。
