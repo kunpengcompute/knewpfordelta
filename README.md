@@ -173,7 +173,9 @@ KNewPfordelta基于google开源的Pfordelta及开源Compression进行NewPfordelt
 
 ## License<a name="ZH-CN_TOPIC_0000002551555081"></a>
 
-KNewPfordelta采用3-Clause BSD License许可证授权，支持修改代码和再开源。
+KNewPfordelta采用3-Clause BSD License许可证授权，支持修改代码和再开源。详见[LICENSE](LICENSE)文件。
+
+本项目的文档适用CC-BY 4.0许可证，具体请参见[LICENSE](docs/LICENSE)文件。
 
 ## 贡献声明<a name="ZH-CN_TOPIC_0000002551435087"></a>
 
