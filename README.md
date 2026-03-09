@@ -24,11 +24,6 @@ KNewPfordelta（改进的Pfordelta算法）是鲲鹏基于开源PForDelta算法�
 
 KNewPfordelta倒排索引解压缩算法适用于推荐系统召回阶段，主要应用于搜索引擎、推荐系统等需要快速处理大规模有序整数序列（如文档ID列表、词频位置）的场景。
 
-**优化原理<a name="section113823832515"></a>**
-
-Pfordelta算法允许同时对整个chunk数据（例128个数）进行压缩处理。基础思想是对于一个chunk的数列，认为其中占多数的x%数据（例90%）占用较小空间，而剩余的少数1-x%（例10%）才是导致数字存储空间过大的异常值。因此，对x%的小数据统一使用较少的b个bit存储，剩下的1-x%数据单独存储。
-
-KNewPfordelta将异常值的较低的b位存储在相应的位置中，而较高的溢出位和偏移量存储在两个单独的数组中，并为每个block选择合适的b值，能够更好的平衡压缩空间和解码速度。在鲲鹏ARM平台上，KNewPfordelta使用NEON指令对解压缩函数进行加速，进一步提高解压缩效率。
 
 ## 目录结构<a name="ZH-CN_TOPIC_0000002551894793"></a>
 
@@ -37,23 +32,19 @@ KNewPfordelta目录结构如下所示：
 ```text
 knewpfordelta
 ├─ LICENSE
-├─ Makefile
+├─ Makefile                                   // 编译文件
 ├─ README.md
-├─ coding_policy.c
-├─ coding_policy.h
-├─ coding_policy_helper.h
-├─ howtouse.c
-├─ pack.c
-├─ pack.h
-├─ pfordelta.c
-├─ pfordelta.h
-├─ unpack.c
-├─ unpack.h
+├─ coding_policy.c                            // 算子实现文件，实现KNewPfordelta算法的压缩和解压缩功能
+├─ coding_policy.h                            // 算子引用头文件，定义KNewPfordelta算法的压缩和解压缩函数接口
+├─ coding_policy_helper.h                     // 编码策略的辅助函数头文件
+├─ howtouse.c                                 // 使用示例程序，展示如何使用KNewPfordelta库
+├─ pack.c                                     // 位打包操作文件，实现将整数数据按指定位宽打包
+├─ pack.h                                     // 位打包操作头文件，定义位打包函数接口
+├─ pfordelta.c                                // Pfordelta算法实现文件，实现Pfordelta算法的压缩和解压缩功能
+├─ pfordelta.h                                // Pfordelta算法头文件，定义Pfordelta算法的压缩和解压缩函数接口
+├─ unpack.c                                   // 位解包操作文件，实现将按指定位宽打包的整数数据解包
+├─ unpack.h                                   // 位解包操作头文件，定义位解包函数接口
 ├─ test/
-│  ├─ gen_data/
-│  ├─ gencover.sh*
-│  ├─ newpfordelta_perf.c
-│  ├─ newpfordelta_ut.c
 ```
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
@@ -65,7 +56,7 @@ knewpfordelta
 
 ## 版本说明<a name="ZH-CN_TOPIC_0000002551435085"></a>
 
-KNewPfordelta基于google开源的Pfordelta及开源Compression进行NewPfordelta算法的实现与优化。
+关于KNewPfordelta算法的版本更新情况请参见[《KNewPfordelta版本说明书》](./docs/release_notes.md)。
 
 ## 兼容性信息<a name="ZH-CN_TOPIC_0000002551974789"></a>
 
@@ -110,13 +101,6 @@ KNewPfordelta基于google开源的Pfordelta及开源Compression进行NewPfordelt
 </tbody>
 </table>
 
-## 环境部署<a name="ZH-CN_TOPIC_0000002551555079"></a>
-
-关于KNewPfordelta算法的安装部署请参见《KNewPfordelta安装指南》。
-
-## 快速入门<a name="ZH-CN_TOPIC_0000002520355092"></a>
-
-关于KNewPfordelta算法的快速上手示例请参见《KNewPfordelta快速入门》。
 
 ## 学习文档<a name="ZH-CN_TOPIC_0000002520934798"></a>
 
@@ -131,37 +115,44 @@ KNewPfordelta基于google开源的Pfordelta及开源Compression进行NewPfordelt
 </thead>
 <tbody><tr id="row179181137112015"><td class="cellrowborder" valign="top" width="7.190719071907191%" headers="mcps1.1.4.1.1 "><p id="p1918123710208"><a name="p1918123710208"></a><a name="p1918123710208"></a>文档</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p2091893722011"><a name="p2091893722011"></a><a name="p2091893722011"></a>版本说明书</p>
+<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p2091893722011"><a name="p2091893722011"></a><a name="p2091893722011"></a><a href="./docs/release_notes.md">版本说明书</p>
 </td>
 <td class="cellrowborder" valign="top" width="80.69806980698068%" headers="mcps1.1.4.1.3 "><p id="p491893752010"><a name="p491893752010"></a><a name="p491893752010"></a>提供KNewPfordelta每个发布版本的基础信息和特性更新信息。</p>
 </td>
 </tr>
 <tr id="row2918153732017"><td class="cellrowborder" valign="top" width="7.190719071907191%" headers="mcps1.1.4.1.1 "><p id="p598512211214"><a name="p598512211214"></a><a name="p598512211214"></a>文档</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p17918337172020"><a name="p17918337172020"></a><a name="p17918337172020"></a>快速入门</p>
+<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p17918337172020"><a name="p17918337172020"></a><a name="p17918337172020"></a><a href="./docs/quick_start.md">快速入门</p>
 </td>
 <td class="cellrowborder" valign="top" width="80.69806980698068%" headers="mcps1.1.4.1.3 "><p id="p15918183742018"><a name="p15918183742018"></a><a name="p15918183742018"></a>提供KNewPfordelta解压缩算法部署方法和验证解压缩性能与功能的快速入门指导。</p>
 </td>
 </tr>
 <tr id="row1491853716207"><td class="cellrowborder" valign="top" width="7.190719071907191%" headers="mcps1.1.4.1.1 "><p id="p3615192392120"><a name="p3615192392120"></a><a name="p3615192392120"></a>文档</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p191833772015"><a name="p191833772015"></a><a name="p191833772015"></a>安装指南</p>
+<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p191833772015"><a name="p191833772015"></a><a name="p191833772015"></a><a href="./docs/installation_guide.md">安装指南</p>
 </td>
 <td class="cellrowborder" valign="top" width="80.69806980698068%" headers="mcps1.1.4.1.3 "><p id="p091873712013"><a name="p091873712013"></a><a name="p091873712013"></a>提供KNewPfordelta源码编译安装方法的详细指导。</p>
 </td>
 </tr>
 <tr id="row109181737112010"><td class="cellrowborder" valign="top" width="7.190719071907191%" headers="mcps1.1.4.1.1 "><p id="p6213152432115"><a name="p6213152432115"></a><a name="p6213152432115"></a>文档</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p5918537142018"><a name="p5918537142018"></a><a name="p5918537142018"></a>API参考</p>
+<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p5918537142018"><a name="p5918537142018"></a><a name="p5918537142018"></a><a href="./docs/api_reference.md">API参考</p>
 </td>
 <td class="cellrowborder" valign="top" width="80.69806980698068%" headers="mcps1.1.4.1.3 "><p id="p991893772013"><a name="p991893772013"></a><a name="p991893772013"></a>提供KNewPfordelta的API接口定义和接口说明。</p>
 </td>
 </tr>
 <tr id="row109181737112011"><td class="cellrowborder" valign="top" width="7.190719071907191%" headers="mcps1.1.4.1.1 "><p id="p6213152432116"><a name="p6213152432116"></a><a name="p6213152432116"></a>文档</p>
 </td>
-<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p5918537142019"><a name="p5918537142019"></a><a name="p5918537142019"></a>最佳实践</p>
+<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p5918537142019"><a name="p5918537142019"></a><a name="p5918537142019"></a><a href="./docs/best_practices.md">最佳实践</p>
 </td>
 <td class="cellrowborder" valign="top" width="80.69806980698068%" headers="mcps1.1.4.1.3 "><p id="p991893772014"><a name="p991893772014"></a><a name="p991893772014"></a>提供KNewPfordelta的使用实践案例。</p>
+</td>
+</tr>
+<tr id="row109181737112012"><td class="cellrowborder" valign="top" width="7.190719071907191%" headers="mcps1.1.4.1.1 "><p id="p6213152432117"><a name="p6213152432117"></a><a name="p6213152432117"></a>文档</p>
+</td>
+<td class="cellrowborder" valign="top" width="12.111211121112111%" headers="mcps1.1.4.1.2 "><p id="p5918537142020"><a name="p5918537142020"></a><a name="p5918537142020"></a><a href="./docs/feature_introduction.md">特性介绍</p>
+</td>
+<td class="cellrowborder" valign="top" width="80.69806980698068%" headers="mcps1.1.4.1.3 "><p id="p991893772015"><a name="p991893772015"></a><a name="p991893772015"></a>提供KNewPfordelta的优化原理和优化说明。</p>
 </td>
 </tr>
 </tbody>
@@ -169,7 +160,19 @@ KNewPfordelta基于google开源的Pfordelta及开源Compression进行NewPfordelt
 
 ## 免责声明<a name="ZH-CN_TOPIC_0000002520035088"></a>
 
-此代码仓计划参与Pfordelta开源组件，仅作Pfordelta性能提升，编码风格遵照原生开源软件，继承原生开源软件安全设计，不破坏原生开源软件设计及编码风格和方式，软件的任何漏洞与安全问题，均由相应的上游社区根据其漏洞和安全响应机制解决。请密切关注上游社区发布的通知和版本更新。鲲鹏计算社区对软件的漏洞及安全问题不承担任何责任。
+**致KNewPfordelta使用者**
+
+-   本项目仅供调试和开发之用，使用者需自行承担使用风险，并理解以下内容：
+    -   数据处理及删除：用户在使用本工具过程中产生的数据属于用户责任范畴。建议用户在使用完毕后及时删除相关数据，以防信息泄露。
+    -   数据保密与传播：使用者了解并同意不得将通过本工具产生的数据随意外发或传播。对于由此产生的信息泄露、数据泄露或其他不良后果，本工具及其开发者概不负责。
+    -   用户输入安全性：用户需自行保证输入的命令行的安全性，并承担因输入不当而导致的任何安全风险或损失。对于输入命令行不当所导致的问题，本工具及其开发者概不负责。
+
+-   免责声明范围：本免责声明适用于所有使用本工具的个人或实体。使用本工具即表示您同意并接受本声明的内容，并愿意承担因使用该功能而产生的风险和责任，如有异议请停止使用本工具。
+-   在使用本工具之前，请**谨慎阅读并理解以上免责声明的内容**。对于使用本工具所产生的任何问题或疑问，请及时联系开发者。
+
+**致数据所有者**
+
+如果您不希望您的模型或数据集等信息在本项目中被提及，或希望更新本项目中有关的描述，请在GitCode提交issue，我们将根据您的issue要求删除或更新您相关描述。衷心感谢您对本项目的理解和贡献。
 
 ## License<a name="ZH-CN_TOPIC_0000002551555081"></a>
 

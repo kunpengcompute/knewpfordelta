@@ -1,8 +1,8 @@
 # 安装指南<a name="ZH-CN_TOPIC_0000002522586536"></a>
 
-## 编译安装KNewPfordelta<a name="ZH-CN_TOPIC_0000002520364050"></a>
+## 已验证环境<a name="ZH-CN_TOPIC_0000002551444033"></a>
 
-### 已验证环境<a name="ZH-CN_TOPIC_0000002551444033"></a>
+**表 1** KNewPfordelta已验证环境<a id="KNewPfordelta已验证环境"></a>
 
 <a name="table4692134313211"></a>
 <table><thead align="left"><tr id="row1169294312212"><th class="cellrowborder" valign="top" width="24.192419241924192%" id="mcps1.1.5.1.1"><p id="p12692144313211"><a name="p12692144313211"></a><a name="p12692144313211"></a>操作系统</p>
@@ -46,9 +46,9 @@
 </table>
 
 
-### 编译安装<a name="ZH-CN_TOPIC_0000002551564027"></a>
+## 编译安装<a name="ZH-CN_TOPIC_0000002551564027"></a>
 
-从GitHub和GitCode获取开源代码和KNewPfordelta补丁，应用补丁后编译KNewPfordelta。
+获取开源代码和KNewPfordelta补丁，应用补丁后编译KNewPfordelta。
 
 1. 获取开源代码，假设安装路径为“/path/to“。
 
@@ -91,34 +91,19 @@
     在当前目录下生成“newpfordelta\_perf“和“newpfordelta\_ut“文件。应用patch并编译后，进入开源代码文件夹，目录结构如下所示：
 
     ```
-    total 120
-    -rw-r--r-- 1 root root  1492 Aug 19 16:23 LICENSE
-    -rw-r--r-- 1 root root  1224 Aug 19 16:23 Makefile
-    -rw-r--r-- 1 root root  7258 Aug 19 18:22 README.md
-    -rw-r--r-- 1 root root  2648 Aug 19 16:39 coding_policy.c
-    -rw-r--r-- 1 root root  1407 Aug 19 16:39 coding_policy.h
-    -rw-r--r-- 1 root root  4005 Aug 19 16:39 coding_policy_helper.h
-    -rw-r--r-- 1 root root  3691 Aug 19 16:39 howtouse.c
-    -rw-r--r-- 1 root root  3297 Aug 19 16:43 pack.c
-    -rw-r--r-- 1 root root  2823 Aug 19 16:43 pack.h
-    -rw-r--r-- 1 root root  9370 Aug 19 16:43 pfordelta.c
-    -rw-r--r-- 1 root root  2731 Aug 19 16:43 pfordelta.h
-    -rw-r--r-- 1 root root 59149 Aug 19 16:44 unpack.c
-    -rw-r--r-- 1 root root  3012 Aug 19 16:39 unpack.h
-    drwxr-xr-x 1 root root     0 Aug 19 17:18 test/
-        total 17
-        drwxr-xr-x 1 root root    0 Aug 19 16:40 gen_data/
-        -rwxr-xr-x 1 root root  299 Aug 19 17:22 gencover.sh*
-        -rw-r--r-- 1 root root 7725 Aug 19 16:45 newpfordelta_perf.c
-        -rw-r--r-- 1 root root 6726 Aug 19 16:46 newpfordelta_ut.c
+    knewpfordelta
+    ├─ LICENSE
+    ├─ Makefile                                   // 编译文件
+    ├─ README.md
+    ├─ coding_policy.c                            // 算子实现文件，实现KNewPfordelta算法的压缩和解压缩功能
+    ├─ coding_policy.h                            // 算子引用头文件，定义KNewPfordelta算法的压缩和解压缩函数接口
+    ├─ coding_policy_helper.h                     // 编码策略的辅助函数头文件
+    ├─ howtouse.c                                 // 使用示例程序，展示如何使用KNewPfordelta库
+    ├─ pack.c                                     // 位打包操作文件，实现将整数数据按指定位宽打包
+    ├─ pack.h                                     // 位打包操作头文件，定义位打包函数接口
+    ├─ pfordelta.c                                // Pfordelta算法实现文件，实现Pfordelta算法的压缩和解压缩功能
+    ├─ pfordelta.h                                // Pfordelta算法头文件，定义Pfordelta算法的压缩和解压缩函数接口
+    ├─ unpack.c                                   // 位解包操作文件，实现将按指定位宽打包的整数数据解包
+    ├─ unpack.h                                   // 位解包操作头文件，定义位解包函数接口
+    ├─ test/
     ```
-
-    >![](public_sys-resources/icon-note.gif) **说明：** 
-    >-  coding\_policy.h：KNewPfordelta算子引用头文件。
-    >-  Makefile：功能及性能编译文件。
-    >-  test：测试的文件目录。
-    >-  gencover.sh：覆盖率可视化生成文件。
-    >-  gen\_data：用于生成倒排索引测试数据集的文件目录。
-
-
-
