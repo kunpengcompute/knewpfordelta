@@ -1,6 +1,6 @@
-# 安装指南<a name="ZH-CN_TOPIC_0000002522586536"></a>
+# 安装指南
 
-## 已验证环境<a name="ZH-CN_TOPIC_0000002551444033"></a>
+## 已验证环境
 
 **表 1** KNewPfordelta已验证环境<a id="KNewPfordelta已验证环境"></a>
 
@@ -46,7 +46,7 @@
 </table>
 
 
-## 编译安装<a name="ZH-CN_TOPIC_0000002551564027"></a>
+## 编译安装
 
 获取开源代码和KNewPfordelta补丁，应用补丁后编译KNewPfordelta。
 

@@ -1,8 +1,8 @@
-# 版本说明书<a name="ZH-CN_TOPIC_0000002522586524"></a>
+# 版本说明书
 
-## 版本配套说明<a name="ZH-CN_TOPIC_0000002518233888"></a>
+## 版本配套说明
 
-### 产品版本信息<a name="ZH-CN_TOPIC_0000002549753663"></a>
+### 产品版本信息
 
 <a name="table62675726"></a>
 <table><tbody><tr id="row41561572"><th class="firstcol" valign="top" width="42.17%" id="mcps1.1.3.1.1"><p id="p11044137"><a name="p11044137"></a><a name="p11044137"></a>产品名称</p>
@@ -12,7 +12,7 @@
 </tr>
 <tr id="row24726251"><th class="firstcol" valign="top" width="42.17%" id="mcps1.1.3.2.1"><p id="p56669300"><a name="p56669300"></a><a name="p56669300"></a>产品版本</p>
 </th>
-<td class="cellrowborder" valign="top" width="57.830000000000005%" headers="mcps1.1.3.2.1 "><p id="p11923034"><a name="p11923034"></a><a name="p11923034"></a><span id="text189831542174711"><a name="text189831542174711"></a><a name="text189831542174711"></a>25.3.0</span></p>
+<td class="cellrowborder" valign="top" width="57.830000000000005%" headers="mcps1.1.3.2.1 "><p id="p11923034"><a name="p11923034"></a><a name="p11923034"></a><span id="text189831542174711"><a name="text189831542174711"></a><a name="text189831542174711"></a>25.2.RC1</span></p>
 </td>
 </tr>
 <tr id="row1930811171892"><th class="firstcol" valign="top" width="42.17%" id="mcps1.1.3.3.1"><p id="p2030912172097"><a name="p2030912172097"></a><a name="p2030912172097"></a>软件名称</p>
@@ -24,7 +24,7 @@
 </table>
 
 
-### 与操作系统、编译器和CPU配套说明<a name="ZH-CN_TOPIC_0000002518393816"></a>
+### 与操作系统、编译器和CPU配套说明
 
 **表 1** KNewPfordelta已验证环境<a id="KNewPfordelta已验证环境"></a>
 
@@ -89,7 +89,7 @@
 </table>
 
 
-### 病毒扫描结果<a name="ZH-CN_TOPIC_0000002518393834"></a>
+### 病毒扫描结果
 
 本软件包、版本文档、产品文档经过防病毒软件扫描，未发现病毒。详细信息如下：
 
@@ -144,23 +144,22 @@
 
 
 
-## 版本使用注意事项<a name="ZH-CN_TOPIC_0000002549753659"></a>
+## 版本使用注意事项
 
-### 使用注意事项<a name="ZH-CN_TOPIC_0000002518233894"></a>
+### 使用注意事项
 
-请参见《KNewPfordelta 安装指南》。
+请参见《[KNewPfordelta 安装指南](./installation_guide.md)》。
 
 
 
-## V25.2.RC1<a name="ZH-CN_TOPIC_0000002518393824"></a>
+## V25.2.RC1
 
-### 更新说明<a name="ZH-CN_TOPIC_0000002549873673"></a>
+### 更新说明
 
-25.2.RC1版本为鲲鹏BoostKit版本号，该版本之后的组件版本号不再进行更新（即BoostKit-SRA\_Recall\_1.2.0.zip中的1.2.0不会再升级）。
 
 **新增特性<a name="section11862975"></a>**
 
-- 新增KNewPfordelta子库，代码开源发布，需要通过源代码编译后使用，源代码发布至Gitcode上，代码分支版本号为**v1.1.0**。
+新增KNewPfordelta子库，代码开源发布，需要通过源代码编译后使用，源代码发布至Gitcode上，代码分支版本号为**v1.1.0**。
 
 **修改特性<a name="section16450949161512"></a>**
 
@@ -171,20 +170,20 @@
 无
 
 
-### 已解决的问题<a name="ZH-CN_TOPIC_0000002549873677"></a>
+### 已解决的问题
 
 无
 
 
-### 遗留问题<a name="ZH-CN_TOPIC_0000002518393812"></a>
+### 遗留问题
 
 无
 
 
 
-## 版本配套文档<a name="ZH-CN_TOPIC_0000002549873667"></a>
+## 版本配套文档
 
-### V25.3.0版本配套文档<a name="ZH-CN_TOPIC_0000002549753651"></a>
+### V25.2.RC1版本配套文档
 
 <a name="table41916133"></a>
 <table><thead align="left"><tr id="row28804032"><th class="cellrowborder" valign="top" width="35.52%" id="mcps1.1.4.1.1"><p id="p4697041"><a name="p4697041"></a><a name="p4697041"></a>文档名称</p>
@@ -195,42 +194,42 @@
 </th>
 </tr>
 </thead>
-<tbody><tr id="row19094280"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p1341193722116"><a name="p1341193722116"></a><a name="p1341193722116"></a><a href="release_notes.md">《Kunpeng BoostKit 25.3.0 KNewPfordelta 版本说明书》</p>
+<tbody><tr id="row19094280"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p1341193722116"><a name="p1341193722116"></a><a name="p1341193722116"></a><a href="./release_notes.md">《KNewPfordelta 版本说明书》</p>
 </td>
 <td class="cellrowborder" valign="top" width="47.52%" headers="mcps1.1.4.1.2 "><p id="p2042183752117"><a name="p2042183752117"></a><a name="p2042183752117"></a>本文档提供KNewPfordelta的版本发布信息。</p>
 </td>
 <td class="cellrowborder" valign="top" width="16.96%" headers="mcps1.1.4.1.3 "><p id="p83760545399"><a name="p83760545399"></a><a name="p83760545399"></a>开源仓</p>
 </td>
 </tr>
-<tr id="row19739145124012"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p1045512617409"><a name="p1045512617409"></a><a name="p1045512617409"></a><a href="quick_start.md">《Kunpeng BoostKit 25.3.0 KNewPfordelta 快速入门》</p>
+<tr id="row19739145124012"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p1045512617409"><a name="p1045512617409"></a><a name="p1045512617409"></a><a href="./quick_start.md">《KNewPfordelta 快速入门》</p>
 </td>
 <td class="cellrowborder" valign="top" width="47.52%" headers="mcps1.1.4.1.2 "><p id="p15918183742018"><a name="p15918183742018"></a><a name="p15918183742018"></a>提供KNewPfordelta解压缩算法部署方法和验证解压缩性能与功能的快速入门指导。</p>
 </td>
 <td class="cellrowborder" valign="top" width="16.96%" headers="mcps1.1.4.1.3 "><p id="p1074017515408"><a name="p1074017515408"></a><a name="p1074017515408"></a>开源仓</p>
 </td>
 </tr>
-<tr id="row1941037152117"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p5143115122016"><a name="p5143115122016"></a><a name="p5143115122016"></a><a href="installation_guide.md">《Kunpeng BoostKit 25.3.0 KNewPfordelta 安装指南》</p>
+<tr id="row1941037152117"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p5143115122016"><a name="p5143115122016"></a><a name="p5143115122016"></a><a href="./installation_guide.md">《KNewPfordelta 安装指南》</p>
 </td>
 <td class="cellrowborder" valign="top" width="47.52%" headers="mcps1.1.4.1.2 "><p id="p1914345202019"><a name="p1914345202019"></a><a name="p1914345202019"></a>本文档提供KNewPfordelta安装、部署与开发指导。</p>
 </td>
 <td class="cellrowborder" valign="top" width="16.96%" headers="mcps1.1.4.1.3 "><p id="p18376105483918"><a name="p18376105483918"></a><a name="p18376105483918"></a>开源仓</p>
 </td>
 </tr>
-<tr id="row883510919404"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p16281135814010"><a name="p16281135814010"></a><a name="p16281135814010"></a><a href="api_reference.md">《Kunpeng BoostKit 25.3.0 KNewPfordelta API参考》</p>
+<tr id="row883510919404"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p16281135814010"><a name="p16281135814010"></a><a name="p16281135814010"></a><a href="./api_reference.md">《KNewPfordelta API参考》</p>
 </td>
 <td class="cellrowborder" valign="top" width="47.52%" headers="mcps1.1.4.1.2 "><p id="p991893772013"><a name="p991893772013"></a><a name="p991893772013"></a>提供KNewPfordelta的API接口定义和接口说明。</p>
 </td>
 <td class="cellrowborder" valign="top" width="16.96%" headers="mcps1.1.4.1.3 "><p id="p7835129124011"><a name="p7835129124011"></a><a name="p7835129124011"></a>开源仓</p>
 </td>
 </tr>
-<tr id="row883510919405"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p16281135814011"><a name="p16281135814011"></a><a name="p16281135814011"></a><a href="best_practices.md">《Kunpeng BoostKit 25.3.0 KNewPfordelta 最佳实践》</p>
+<tr id="row883510919405"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p16281135814011"><a name="p16281135814011"></a><a name="p16281135814011"></a><a href="./best_practices.md">《KNewPfordelta 最佳实践》</p>
 </td>
 <td class="cellrowborder" valign="top" width="47.52%" headers="mcps1.1.4.1.2 "><p id="p991893772014"><a name="p991893772014"></a><a name="p991893772014"></a>提供KNewPfordelta的使用实践案例。</p>
 </td>
 <td class="cellrowborder" valign="top" width="16.96%" headers="mcps1.1.4.1.3 "><p id="p7835129124012"><a name="p7835129124012"></a><a name="p7835129124012"></a>开源仓</p>
 </td>
 </tr>
-<tr id="row883510919406"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p16281135814012"><a name="p16281135814012"></a><a name="p16281135814012"></a><a href="feature_introduction.md">《Kunpeng BoostKit 25.3.0 KNewPfordelta 特性介绍》</p>
+<tr id="row883510919406"><td class="cellrowborder" valign="top" width="35.52%" headers="mcps1.1.4.1.1 "><p id="p16281135814012"><a name="p16281135814012"></a><a name="p16281135814012"></a><a href="./feature_introduction.md">《KNewPfordelta 特性介绍》</p>
 </td>
 <td class="cellrowborder" valign="top" width="47.52%" headers="mcps1.1.4.1.2 "><p id="p991893772015"><a name="p991893772015"></a><a name="p991893772015"></a>提供KNewPfordelta的优化原理和优化说明。</p>
 </td>
@@ -241,7 +240,7 @@
 </table>
 
 
-### 获取文档的方法<a name="ZH-CN_TOPIC_0000002518233904"></a>
+### 获取文档的方法
 
 您可以通过访问[开源仓](https://gitcode.com/boostkit/knewpfordelta)浏览和获取相关文档。
 

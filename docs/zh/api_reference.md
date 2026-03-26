@@ -1,6 +1,6 @@
-# API参考<a name="ZH-CN_TOPIC_0000002553666495"></a>
+# API参考
 
-## 接口列表<a name="ZH-CN_TOPIC_0000002518393838"></a>
+## 接口列表
 
 KNewPfordelta提供的接口如[**表 1** KNewPfordelta提供的接口](#KNewPfordelta提供的接口)所示。
 
@@ -27,7 +27,7 @@ KNewPfordelta提供的接口如[**表 1** KNewPfordelta提供的接口](#KNewPfo
 </table>
 
 
-## compress\_pfordelta<a name="ZH-CN_TOPIC_0000002518393862"></a>
+## compress\_pfordelta
 
 **接口定义<a name="section961015581278"></a>**
 
@@ -149,7 +149,7 @@ int main() {
 }
 ```
 
-## decompress\_pfordelta<a name="ZH-CN_TOPIC_0000002549753687"></a>
+## decompress\_pfordelta
 
 **接口定义<a name="section074513172010"></a>**
 
