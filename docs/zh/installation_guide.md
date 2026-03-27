@@ -66,7 +66,7 @@
 3. 下载KNewPfordelta的Patch文件，假设安装路径为“/path/to“。
 
     ```bash
-    git clone -b v1.1.0 https://gitcode.com/boostkit/knewpfordelta.git
+    git clone https://gitcode.com/boostkit/knewpfordelta.git
     ```
 
 4. 应用Patch。
