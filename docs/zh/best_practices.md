@@ -28,13 +28,13 @@
 
     4. 运行以下命令验证是否安装成功。
 
-        ```
+        ```bash
         conda --version
         ```
 
 3. 安装Python模块。
 
-    ```
+    ```bash
     conda install nltk numpy
     ```
 
@@ -122,7 +122,7 @@ articles分类倒排索引数据集生成步骤。
 
     - 性能测试。入参是词频率txt文件和二进制数据bin文件。
 
-        ```
+        ```bash
         numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
         ```
 
@@ -134,7 +134,7 @@ articles分类倒排索引数据集生成步骤。
 
     - 功能测试。
 
-        ```
+        ```bash
         numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
         ```
 
@@ -147,19 +147,19 @@ articles分类倒排索引数据集生成步骤。
 2. 解压缩unpack函数及异常值性能测试。
     1. 清除生成文件。
 
-        ```
+        ```bash
         make clean
         ```
 
     2. 编译KNewPfordelta。
 
-        ```
+        ```bash
         make perf=1
         ```
 
     3. 性能测试。
 
-        ```
+        ```bash
         numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
         ```
 
