@@ -2,7 +2,7 @@
 
 本节以使用enwiki-latest-pages-articles类数据集为例进行KNewPfordelta接口性能测试。测试前请参见[安装指南](installation_guide.md)获取KNewPfordelta接口源代码，并完成编译。
 
-**配置数据集生成环境<a name="section16478183018268"></a>**
+## 配置数据集生成环境
 
 1. 安装Python3。
 
@@ -81,7 +81,7 @@
         >>> exit()
         ```
 
-**生成数据集<a name="section174781030172615"></a>**
+## 生成数据集
 
 articles分类倒排索引数据集生成步骤。
 
@@ -110,7 +110,7 @@ articles分类倒排索引数据集生成步骤。
     python rebuild_inverted_index_for_chunk.py inverted_index_articles.json
     ```
 
-**性能测试<a name="section13478133014268"></a>**
+## 性能测试
 
 1. 解压缩测试。
 
