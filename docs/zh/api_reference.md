@@ -26,7 +26,6 @@ KNewPfordelta提供的接口如[**表 1** KNewPfordelta提供的接口](#KNewPfo
 </tbody>
 </table>
 
-
 ## compress\_pfordelta
 
 **接口定义<a name="section961015581278"></a>**
@@ -295,5 +294,3 @@ int main() {
     return 0;
 }
 ```
-
-

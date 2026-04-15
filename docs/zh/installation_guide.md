@@ -45,7 +45,6 @@
 </tbody>
 </table>
 
-
 ## 编译安装
 
 获取开源代码和KNewPfordelta补丁，应用补丁后编译KNewPfordelta。
@@ -59,7 +58,7 @@
 
 2. 将开源代码中Windows换行符转成Linux换行符。
 
-    ```
+    ```bash
     find compression/ -type f -exec dos2unix {} \;
     ```
 
@@ -84,13 +83,13 @@
 
 6. 在应用Patch后的开源代码路径“compression“中编译KNewPfordelta。
 
-    ```
+    ```bash
     make
     ```
 
     在当前目录下生成“newpfordelta\_perf“和“newpfordelta\_ut“文件。应用patch并编译后，进入开源代码文件夹，目录结构如下所示：
 
-    ```
+    ```text
     knewpfordelta
     ├─ LICENSE
     ├─ Makefile                                   // 编译文件

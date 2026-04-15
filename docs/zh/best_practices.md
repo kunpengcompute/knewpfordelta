@@ -2,7 +2,7 @@
 
 本节以使用enwiki-latest-pages-articles类数据集为例进行KNewPfordelta接口性能测试。测试前请参见[安装指南](installation_guide.md)获取KNewPfordelta接口源代码，并完成编译。
 
-**配置数据集生成环境<a name="section16478183018268"></a>**
+## 配置数据集生成环境
 
 1. 安装Python3。
 
@@ -28,13 +28,13 @@
 
     4. 运行以下命令验证是否安装成功。
 
-        ```
+        ```bash
         conda --version
         ```
 
 3. 安装Python模块。
 
-    ```
+    ```bash
     conda install nltk numpy
     ```
 
@@ -81,7 +81,7 @@
         >>> exit()
         ```
 
-**生成数据集<a name="section174781030172615"></a>**
+## 生成数据集
 
 articles分类倒排索引数据集生成步骤。
 
@@ -110,7 +110,7 @@ articles分类倒排索引数据集生成步骤。
     python rebuild_inverted_index_for_chunk.py inverted_index_articles.json
     ```
 
-**性能测试<a name="section13478133014268"></a>**
+## 性能测试
 
 1. 解压缩测试。
 
@@ -122,7 +122,7 @@ articles分类倒排索引数据集生成步骤。
 
     - 性能测试。入参是词频率txt文件和二进制数据bin文件。
 
-        ```
+        ```bash
         numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
         ```
 
@@ -134,7 +134,7 @@ articles分类倒排索引数据集生成步骤。
 
     - 功能测试。
 
-        ```
+        ```bash
         numactl -m 0 -c 0 ./newpfordelta_ut /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
         ```
 
@@ -147,19 +147,19 @@ articles分类倒排索引数据集生成步骤。
 2. 解压缩unpack函数及异常值性能测试。
     1. 清除生成文件。
 
-        ```
+        ```bash
         make clean
         ```
 
     2. 编译KNewPfordelta。
 
-        ```
+        ```bash
         make perf=1
         ```
 
     3. 性能测试。
 
-        ```
+        ```bash
         numactl -m 0 -c 0 ./newpfordelta_perf /path/to/term_list_articles.txt /path/to/doc_id_chunk_articles.bin
         ```
 
