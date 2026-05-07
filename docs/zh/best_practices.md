@@ -1,6 +1,6 @@
 # 最佳实践
 
-本节以使用enwiki-latest-pages-articles类数据集为例进行KNewPfordelta接口性能测试。测试前请参见[安装指南](installation_guide.md)获取KNewPfordelta接口源代码，并完成编译。
+本节以使用enwiki-latest-pages-articles类数据集为例进行KNewPfordelta接口性能测试。测试前请参见《[安装指南](installation_guide.md)》获取KNewPfordelta接口源代码，并完成编译。
 
 ## 配置数据集生成环境
 

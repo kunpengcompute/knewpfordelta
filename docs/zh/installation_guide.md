@@ -4,42 +4,61 @@
 
 **表 1** KNewPfordelta已验证环境<a id="KNewPfordelta已验证环境"></a>
 
-<a name="table4692134313211"></a>
-<table><thead align="left"><tr id="row1169294312212"><th class="cellrowborder" valign="top" width="24.192419241924192%" id="mcps1.1.5.1.1"><p id="p12692144313211"><a name="p12692144313211"></a><a name="p12692144313211"></a>操作系统</p>
+<a name="table59918346913"></a>
+<table><thead align="left"><tr id="zh-cn_topic_0000002483307829_row1169294312212"><th class="cellrowborder" valign="top" width="21.8%" id="mcps1.2.6.1.1"><p id="zh-cn_topic_0000002483307829_p12692144313211"><a name="zh-cn_topic_0000002483307829_p12692144313211"></a><a name="zh-cn_topic_0000002483307829_p12692144313211"></a>操作系统</p>
 </th>
-<th class="cellrowborder" valign="top" width="23.402340234023402%" id="mcps1.1.5.1.2"><p id="p06926438214"><a name="p06926438214"></a><a name="p06926438214"></a>CPU类型</p>
+<th class="cellrowborder" valign="top" width="19.91%" id="mcps1.2.6.1.2"><p id="zh-cn_topic_0000002483307829_p06926438214"><a name="zh-cn_topic_0000002483307829_p06926438214"></a><a name="zh-cn_topic_0000002483307829_p06926438214"></a>CPU类型</p>
 </th>
-<th class="cellrowborder" valign="top" width="20.37203720372037%" id="mcps1.1.5.1.3"><p id="p196922434215"><a name="p196922434215"></a><a name="p196922434215"></a>编译器</p>
+<th class="cellrowborder" valign="top" width="13.700000000000001%" id="mcps1.2.6.1.3"><p id="zh-cn_topic_0000002483307829_p269284310216"><a name="zh-cn_topic_0000002483307829_p269284310216"></a><a name="zh-cn_topic_0000002483307829_p269284310216"></a>内存</p>
 </th>
-<th class="cellrowborder" valign="top" width="32.033203320332035%" id="mcps1.1.5.1.4"><p id="p1769219435210"><a name="p1769219435210"></a><a name="p1769219435210"></a>其他</p>
+<th class="cellrowborder" valign="top" width="17.34%" id="mcps1.2.6.1.4"><p id="zh-cn_topic_0000002483307829_p196922434215"><a name="zh-cn_topic_0000002483307829_p196922434215"></a><a name="zh-cn_topic_0000002483307829_p196922434215"></a>编译器</p>
+</th>
+<th class="cellrowborder" valign="top" width="27.250000000000004%" id="mcps1.2.6.1.5"><p id="zh-cn_topic_0000002483307829_p1769219435210"><a name="zh-cn_topic_0000002483307829_p1769219435210"></a><a name="zh-cn_topic_0000002483307829_p1769219435210"></a>其他</p>
 </th>
 </tr>
 </thead>
-<tbody><tr id="row146931643192111"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p169051215102219"><a name="p169051215102219"></a><a name="p169051215102219"></a>openEuler 20.03 LTS SP4</p>
+<tbody><tr id="zh-cn_topic_0000002483307829_row146931643192111"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000002483307829_p169051215102219"><a name="zh-cn_topic_0000002483307829_p169051215102219"></a><a name="zh-cn_topic_0000002483307829_p169051215102219"></a>openEuler 22.03 LTS SP3</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p9692124320219"><a name="p9692124320219"></a><a name="p9692124320219"></a>鲲鹏920 7282C处理器</p>
+<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000002483307829_p15340155113415"><a name="zh-cn_topic_0000002483307829_p15340155113415"></a><a name="zh-cn_topic_0000002483307829_p15340155113415"></a>鲲鹏920 7282C处理器</p>
 </td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p1069394310214"><a name="p1069394310214"></a><a name="p1069394310214"></a>GCC 10.3.1</p>
+<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000002483307829_p106931843112119"><a name="zh-cn_topic_0000002483307829_p106931843112119"></a><a name="zh-cn_topic_0000002483307829_p106931843112119"></a>16*32GB</p>
 </td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p6191571983"><a name="p6191571983"></a><a name="p6191571983"></a>Make 4.3</p>
+<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p1069394310214"><a name="zh-cn_topic_0000002483307829_p1069394310214"></a><a name="zh-cn_topic_0000002483307829_p1069394310214"></a>GCC 10.3.1</p>
 </td>
-</tr>
-<tr id="row13768192043810"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p1454175113483"><a name="p1454175113483"></a><a name="p1454175113483"></a>openEuler 22.03 LTS SP3</p>
-</td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p461173382314"><a name="p461173382314"></a><a name="p461173382314"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p553011554287"><a name="p553011554287"></a><a name="p553011554287"></a>GCC 12.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p1246533852312"><a name="p1246533852312"></a><a name="p1246533852312"></a>Make 4.3</p>
+<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="zh-cn_topic_0000002483307829_p6191571983"><a name="zh-cn_topic_0000002483307829_p6191571983"></a><a name="zh-cn_topic_0000002483307829_p6191571983"></a>Make 4.3</p>
 </td>
 </tr>
-<tr id="row584518255387"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p815456184815"><a name="p815456184815"></a><a name="p815456184815"></a>openEuler 24.03 LTS SP1</p>
+<tr id="zh-cn_topic_0000002483307829_row135303557283"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="p1729464812388"><a name="p1729464812388"></a><a name="p1729464812388"></a>openEuler 22.03 LTS SP3</p>
 </td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p126283313238"><a name="p126283313238"></a><a name="p126283313238"></a>鲲鹏920 7282C处理器</p>
+<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="p1682152112385"><a name="p1682152112385"></a><a name="p1682152112385"></a>鲲鹏920 7282C处理器</p>
 </td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p281683619235"><a name="p281683619235"></a><a name="p281683619235"></a>GCC 12.3.1</p>
+<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="p5474182218389"><a name="p5474182218389"></a><a name="p5474182218389"></a>16*32GB</p>
 </td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p446516382231"><a name="p446516382231"></a><a name="p446516382231"></a>Make 4.3</p>
+<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p553011554287"><a name="zh-cn_topic_0000002483307829_p553011554287"></a><a name="zh-cn_topic_0000002483307829_p553011554287"></a>GCC 12.3.1</p>
+</td>
+<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="p936111262389"><a name="p936111262389"></a><a name="p936111262389"></a>Make 4.3</p>
+</td>
+</tr>
+<tr id="zh-cn_topic_0000002483307829_row97033603211"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000002483307829_p2703186123216"><a name="zh-cn_topic_0000002483307829_p2703186123216"></a><a name="zh-cn_topic_0000002483307829_p2703186123216"></a>openEuler 20.03 LTS SP4</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="p13821521103814"><a name="p13821521103814"></a><a name="p13821521103814"></a>鲲鹏920 7282C处理器</p>
+</td>
+<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="p1247422263813"><a name="p1247422263813"></a><a name="p1247422263813"></a>16*32GB</p>
+</td>
+<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p19703116163210"><a name="zh-cn_topic_0000002483307829_p19703116163210"></a><a name="zh-cn_topic_0000002483307829_p19703116163210"></a>GCC 10.3.1</p>
+</td>
+<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="p736110260387"><a name="p736110260387"></a><a name="p736110260387"></a>Make 4.3</p>
+</td>
+</tr>
+<tr id="zh-cn_topic_0000002483307829_row1712020102327"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000002483307829_p7120610123220"><a name="zh-cn_topic_0000002483307829_p7120610123220"></a><a name="zh-cn_topic_0000002483307829_p7120610123220"></a>openEuler 24.03 LTS SP1</p>
+</td>
+<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="p1182172119380"><a name="p1182172119380"></a><a name="p1182172119380"></a>鲲鹏920 7282C处理器</p>
+</td>
+<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="p4474172218384"><a name="p4474172218384"></a><a name="p4474172218384"></a>16*32GB</p>
+</td>
+<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p16120151043211"><a name="zh-cn_topic_0000002483307829_p16120151043211"></a><a name="zh-cn_topic_0000002483307829_p16120151043211"></a>GCC 12.3.1</p>
+</td>
+<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="p036162611385"><a name="p036162611385"></a><a name="p036162611385"></a>Make 4.3</p>
 </td>
 </tr>
 </tbody>
