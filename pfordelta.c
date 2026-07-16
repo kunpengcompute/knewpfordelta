@@ -209,6 +209,9 @@ int pfor_encode_new(unsigned int** w, unsigned int* p, int num) {
 //    the number of 32-bits consumed in input
 //
 int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
+    if (input == NULL || output == NULL || size <= 0) {
+        return -1;
+    }
 #ifdef UNPACK_TIME
     struct timespec startSpec, endSpec;
 #endif
@@ -244,7 +247,7 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
         fprintf(stderr, "Error: The size is out of range\n");
         return -1;
     }
-    tmp += ((local_b * size) >> 5);
+    tmp += (((size_t)local_b * (size_t)size) >> 5);
 
     bb = 8 * (0x1 << local_t);
     for (i = 0, bp = 0; i < local_start; i++) {

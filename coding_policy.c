@@ -1,4 +1,5 @@
 #include<stdio.h>
+#include<limits.h>
 #include"pfordelta.h"
 #include"coding_policy.h"
 
@@ -6,7 +7,15 @@ extern int block_size;
 
 // The 'input' array size should be at least an upper multiple of 'block_size_'.
 int compress_pfordelta(unsigned int *input, unsigned int *output, int num_input_elements, int block_size_) {
-    if (input == NULL || output == NULL || num_input_elements <= 0 || block_size_ % 32 != 0) {
+    if (input == NULL || output == NULL || block_size_ % 32 != 0) {
+        return -1;
+    }
+    if (num_input_elements <= 0) {
+        fprintf(stderr, "compress_pfordelta: invalid num_input_elements (%d). "
+                        "Must be > 0 and <= %d. "
+                        "If the caller passed an unsigned int > %d, "
+                        "it has overflowed the int parameter.\n",
+                num_input_elements, INT_MAX, INT_MAX);
         return -1;
     }
     int num_whole_blocks = num_input_elements / block_size_;
@@ -43,7 +52,15 @@ int compress_pfordelta(unsigned int *input, unsigned int *output, int num_input_
 
 // The 'output' array size should be at least an upper multiple of 'block_size_'.
 int decompress_pfordelta(unsigned int* input, unsigned int* output, int num_input_elements, int _block_size) {
-    if (input == NULL || output == NULL || num_input_elements <= 0 || _block_size % 32 != 0) {
+    if (input == NULL || output == NULL || _block_size % 32 != 0) {
+        return -1;
+    }
+    if (num_input_elements <= 0) {
+        fprintf(stderr, "decompress_pfordelta: invalid num_input_elements (%d). "
+                        "Must be > 0 and <= %d. "
+                        "If the caller passed an unsigned int > %d, "
+                        "it has overflowed the int parameter.\n",
+                num_input_elements, INT_MAX, INT_MAX);
         return -1;
     }
     int num_whole_blocks = num_input_elements / _block_size;
