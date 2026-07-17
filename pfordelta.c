@@ -229,7 +229,25 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
     clock_gettime(CLOCK_MONOTONIC, &startSpec);
 #endif
 
-    (unpack[local_unpack_count])(output, tmp, size);
+    switch (local_unpack_count) {
+        case 1: unpack1(output, tmp, size); break;
+        case 2: unpack2(output, tmp, size); break;
+        case 3: unpack3(output, tmp, size); break;
+        case 4: unpack4(output, tmp, size); break;
+        case 5: unpack5(output, tmp, size); break;
+        case 6: unpack6(output, tmp, size); break;
+        case 7: unpack7(output, tmp, size); break;
+        case 8: unpack8(output, tmp, size); break;
+        case 9: unpack9(output, tmp, size); break;
+        case 10: unpack10(output, tmp, size); break;
+        case 11: unpack11(output, tmp, size); break;
+        case 12: unpack12(output, tmp, size); break;
+        case 13: unpack13(output, tmp, size); break;
+        case 14: unpack16(output, tmp, size); break;
+        case 15: unpack20(output, tmp, size); break;
+        case 16: unpack32(output, tmp, size); break;
+        default: unpack[local_unpack_count](output, tmp, size); break;
+    }
 
 #ifdef UNPACK_TIME
     clock_gettime(CLOCK_MONOTONIC, &endSpec);
