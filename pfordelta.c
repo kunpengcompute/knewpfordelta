@@ -220,7 +220,13 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
     int local_unpack_count = ((flag >> 12) & 15) + 1;
     int local_b = pfor_cnum[local_unpack_count];
     int local_t = (flag >> 10) & 3;
+    if (local_t > 2) {
+        return -1;
+    }
     int local_start = flag & 1023;
+    if (local_start > size) {
+        return -1;
+    }
     tmp++;
     int i, s, bp, wp, bb;
     unsigned int x;
@@ -279,6 +285,10 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
             x |= ((tmp[wp + 1] >> (32 - s)) & ((0x1 << s) - 1));
         }
         bp += 8;
+
+        if (x >= size) {
+            return -1;
+        }
 
         wp = bp >> 5;
         s = 32 - (bb - local_b) - (bp & 31);
