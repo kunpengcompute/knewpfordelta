@@ -2,7 +2,7 @@
 
 ## 最新消息
 
--   \[2025.09.30\]：KNewPfordelta发布于Gitcode平台，支持分块处理、异常值分离和SIMD加速优化。
+- \[2025.09.30\]：KNewPfordelta发布于Gitcode平台，支持分块处理、异常值分离和SIMD加速优化。
 
 ## 项目介绍
 
@@ -35,58 +35,16 @@ knewpfordelta
 ```
 
 >![](public_sys-resources/icon-note.gif) **说明：** 
->-   coding\_policy.h：KNewPfordelta算子引用头文件
->-   Makefile：功能及性能编译文件。
->-   test：测试的文件目录。
->-   gencover.sh：覆盖率可视化生成文件。
->-   gen\_data：用于生成倒排索引测试数据集的文件目录。
+
+>- coding\_policy.h：KNewPfordelta算子引用头文件
+>- Makefile：功能及性能编译文件。
+>- test：测试的文件目录。
+>- gencover.sh：覆盖率可视化生成文件。
+>- gen\_data：用于生成倒排索引测试数据集的文件目录。
 
 ## 版本说明
 
 关于KNewPfordelta算法的版本更新情况请参见《[版本说明书](./docs/zh/release_notes.md)》。
-
-## 兼容性信息
-
-<a name="table4692134313211"></a>
-<table><thead align="left"><tr id="row1169294312212"><th class="cellrowborder" valign="top" width="24.192419241924192%" id="mcps1.1.5.1.1"><p id="p12692144313211"><a name="p12692144313211"></a><a name="p12692144313211"></a>操作系统</p>
-</th>
-<th class="cellrowborder" valign="top" width="23.402340234023402%" id="mcps1.1.5.1.2"><p id="p06926438214"><a name="p06926438214"></a><a name="p06926438214"></a>CPU类型</p>
-</th>
-<th class="cellrowborder" valign="top" width="20.37203720372037%" id="mcps1.1.5.1.3"><p id="p196922434215"><a name="p196922434215"></a><a name="p196922434215"></a>编译器</p>
-</th>
-<th class="cellrowborder" valign="top" width="32.033203320332035%" id="mcps1.1.5.1.4"><p id="p1769219435210"><a name="p1769219435210"></a><a name="p1769219435210"></a>其他</p>
-</th>
-</tr>
-</thead>
-<tbody><tr id="row146931643192111"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p169051215102219"><a name="p169051215102219"></a><a name="p169051215102219"></a>openEuler 22.03 LTS SP4</p>
-</td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p9692124320219"><a name="p9692124320219"></a><a name="p9692124320219"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p1069394310214"><a name="p1069394310214"></a><a name="p1069394310214"></a>GCC 10.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p6191571983"><a name="p6191571983"></a><a name="p6191571983"></a>Make 4.3</p>
-</td>
-</tr>
-<tr id="row14156124616142"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p11157164613141"><a name="p11157164613141"></a><a name="p11157164613141"></a>openEuler 22.03 LTS SP3</p>
-</td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p1456411233512"><a name="p1456411233512"></a><a name="p1456411233512"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p553011554287"><a name="p553011554287"></a><a name="p553011554287"></a>GCC 10.3.1/12.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p549411863513"><a name="p549411863513"></a><a name="p549411863513"></a>Make 4.3</p>
-</td>
-</tr>
-<tr id="row1876810495148"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p187681949121418"><a name="p187681949121418"></a><a name="p187681949121418"></a>openEuler 24.03 LTS SP1</p>
-</td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p1345161423517"><a name="p1345161423517"></a><a name="p1345161423517"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p171091567351"><a name="p171091567351"></a><a name="p171091567351"></a>GCC 12.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p24941983357"><a name="p24941983357"></a><a name="p24941983357"></a>Make 4.3</p>
-</td>
-</tr>
-</tbody>
-</table>
 
 ## 学习文档
 
@@ -134,13 +92,13 @@ knewpfordelta
 
 **致KNewPfordelta使用者**
 
--   本项目仅供调试和开发之用，使用者需自行承担使用风险，并理解以下内容：
-    -   数据处理及删除：用户在使用本工具过程中产生的数据属于用户责任范畴。建议用户在使用完毕后及时删除相关数据，以防信息泄露。
-    -   数据保密与传播：使用者了解并同意不得将通过本工具产生的数据随意外发或传播。对于由此产生的信息泄露、数据泄露或其他不良后果，本工具及其开发者概不负责。
-    -   用户输入安全性：用户需自行保证输入的命令行的安全性，并承担因输入不当而导致的任何安全风险或损失。对于输入命令行不当所导致的问题，本工具及其开发者概不负责。
+- 本项目仅供调试和开发之用，使用者需自行承担使用风险，并理解以下内容：
+- 数据处理及删除：用户在使用本工具过程中产生的数据属于用户责任范畴。建议用户在使用完毕后及时删除相关数据，以防信息泄露。
+- 数据保密与传播：使用者了解并同意不得将通过本工具产生的数据随意外发或传播。对于由此产生的信息泄露、数据泄露或其他不良后果，本工具及其开发者概不负责。
+- 用户输入安全性：用户需自行保证输入的命令行的安全性，并承担因输入不当而导致的任何安全风险或损失。对于输入命令行不当所导致的问题，本工具及其开发者概不负责。
 
--   免责声明范围：本免责声明适用于所有使用本工具的个人或实体。使用本工具即表示您同意并接受本声明的内容，并愿意承担因使用该功能而产生的风险和责任，如有异议请停止使用本工具。
--   在使用本工具之前，请**谨慎阅读并理解以上免责声明的内容**。对于使用本工具所产生的任何问题或疑问，请及时联系开发者。
+- 免责声明范围：本免责声明适用于所有使用本工具的个人或实体。使用本工具即表示您同意并接受本声明的内容，并愿意承担因使用该功能而产生的风险和责任，如有异议请停止使用本工具。
+- 在使用本工具之前，请**谨慎阅读并理解以上免责声明的内容**。对于使用本工具所产生的任何问题或疑问，请及时联系开发者。
 
 **致数据所有者**
 
@@ -160,7 +118,6 @@ KNewPfordelta采用3-Clause BSD License许可证授权，支持修改代码和�
 
 KNewPfordelta由华为公司的下列部门联合贡献：
 
--   鲲鹏计算Boostkit开发部
+- 鲲鹏计算Boostkit开发部
 
 感谢来自社区的每一个PR，欢迎贡献KNewPfordelta！
-
