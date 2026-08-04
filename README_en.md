@@ -20,7 +20,7 @@ The directory structure of KNewPfordelta is as follows:
 knewpfordelta
 ├─ LICENSE
 ├─ Makefile                                   // Compilation file
-├─ README.md
+├─ README_en.md
 ├─ coding_policy.c                            // Operator implementation file, which implements the compression and decompression functionalities of KNewPfordelta.
 ├─ coding_policy.h                            // Operator header file defining the APIs for KNewPfordelta compression and decompression functions
 ├─ coding_policy_helper.h                     // Helper header file for coding policies
@@ -45,49 +45,6 @@ knewpfordelta
 ## Release Notes
 
 For details about the version updates of the KNewPfordelta algorithm, see [Release Notes](./docs/en/release_notes.md).
-
-## Compatibility Information
-
-<a name="table4692134313211"></a>
-<table><thead align="left"><tr id="row1169294312212"><th class="cellrowborder" valign="top" width="24.192419241924192%" id="mcps1.1.5.1.1"><p id="p12692144313211"><a name="p12692144313211"></a><a name="p12692144313211"></a>OS</p>
-</th>
-<th class="cellrowborder" valign="top" width="23.402340234023402%" id="mcps1.1.5.1.2"><p id="p06926438214"><a name="p06926438214"></a><a name="p06926438214"></a>CPU</p>
-</th>
-<th class="cellrowborder" valign="top" width="20.37203720372037%" id="mcps1.1.5.1.3"><p id="p196922434215"><a name="p196922434215"></a><a name="p196922434215"></a>Compiler</p>
-</th>
-<th class="cellrowborder" valign="top" width="32.033203320332035%" id="mcps1.1.5.1.4"><p id="p1769219435210"><a name="p1769219435210"></a><a name="p1769219435210"></a>Remarks</p>
-</th>
-</tr>
-</thead>
-<tbody><tr id="row146931643192111"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p169051215102219"><a name="p169051215102219"></a><a name="p169051215102219"></a>openEuler 20.03 LTS SP4</p>
-</td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p9692124320219"><a name="p9692124320219"></a><a name="p9692124320219"></a>New Kunpeng 920 processor model</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p1069394310214"><a name="p1069394310214"></a><a name="p1069394310214"></a>GCC 10.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p6191571983"><a name="p6191571983"></a><a name="p6191571983"></a>Make 4.3</p>
-</td>
-</tr>
-<tr id="row14156124616142"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p11157164613141"><a name="p11157164613141"></a><a name="p11157164613141"></a>openEuler 22.03 LTS SP3</p>
-</td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p1456411233512"><a name="p1456411233512"></a><a name="p1456411233512"></a>New Kunpeng 920 processor model</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p553011554287"><a name="p553011554287"></a><a name="p553011554287"></a>GCC 12.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p549411863513"><a name="p549411863513"></a><a name="p549411863513"></a>Make 4.3</p>
-</td>
-</tr>
-<tr id="row1876810495148"><td class="cellrowborder" valign="top" width="24.192419241924192%" headers="mcps1.1.5.1.1 "><p id="p187681949121418"><a name="p187681949121418"></a><a name="p187681949121418"></a>openEuler 24.03 LTS SP1</p>
-</td>
-<td class="cellrowborder" valign="top" width="23.402340234023402%" headers="mcps1.1.5.1.2 "><p id="p1345161423517"><a name="p1345161423517"></a><a name="p1345161423517"></a>New Kunpeng 920 processor model</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.37203720372037%" headers="mcps1.1.5.1.3 "><p id="p171091567351"><a name="p171091567351"></a><a name="p171091567351"></a>GCC 12.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="32.033203320332035%" headers="mcps1.1.5.1.4 "><p id="p24941983357"><a name="p24941983357"></a><a name="p24941983357"></a>Make 4.3</p>
-</td>
-</tr>
-</tbody>
-</table>
 
 ## Documents
 
