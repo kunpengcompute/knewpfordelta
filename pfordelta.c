@@ -209,6 +209,9 @@ int pfor_encode_new(unsigned int** w, unsigned int* p, int num) {
 //    the number of 32-bits consumed in input
 //
 int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
+    if (input == NULL || output == NULL || size <= 0) {
+        return -1;
+    }
 #ifdef UNPACK_TIME
     struct timespec startSpec, endSpec;
 #endif
@@ -217,7 +220,13 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
     int local_unpack_count = ((flag >> 12) & 15) + 1;
     int local_b = pfor_cnum[local_unpack_count];
     int local_t = (flag >> 10) & 3;
+    if (local_t > 2) {
+        return -1;
+    }
     int local_start = flag & 1023;
+    if (local_start > size) {
+        return -1;
+    }
     tmp++;
     int i, s, bp, wp, bb;
     unsigned int x;
@@ -226,7 +235,25 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
     clock_gettime(CLOCK_MONOTONIC, &startSpec);
 #endif
 
-    (unpack[local_unpack_count])(output, tmp, size);
+    switch (local_unpack_count) {
+        case 1: unpack1(output, tmp, size); break;
+        case 2: unpack2(output, tmp, size); break;
+        case 3: unpack3(output, tmp, size); break;
+        case 4: unpack4(output, tmp, size); break;
+        case 5: unpack5(output, tmp, size); break;
+        case 6: unpack6(output, tmp, size); break;
+        case 7: unpack7(output, tmp, size); break;
+        case 8: unpack8(output, tmp, size); break;
+        case 9: unpack9(output, tmp, size); break;
+        case 10: unpack10(output, tmp, size); break;
+        case 11: unpack11(output, tmp, size); break;
+        case 12: unpack12(output, tmp, size); break;
+        case 13: unpack13(output, tmp, size); break;
+        case 14: unpack16(output, tmp, size); break;
+        case 15: unpack20(output, tmp, size); break;
+        case 16: unpack32(output, tmp, size); break;
+        default: unpack[local_unpack_count](output, tmp, size); break;
+    }
 
 #ifdef UNPACK_TIME
     clock_gettime(CLOCK_MONOTONIC, &endSpec);
@@ -244,7 +271,7 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
         fprintf(stderr, "Error: The size is out of range\n");
         return -1;
     }
-    tmp += ((local_b * size) >> 5);
+    tmp += (((size_t)local_b * (size_t)size) >> 5);
 
     bb = 8 * (0x1 << local_t);
     for (i = 0, bp = 0; i < local_start; i++) {
@@ -258,6 +285,10 @@ int pfor_decompress(unsigned int* input, unsigned int* output, int size) {
             x |= ((tmp[wp + 1] >> (32 - s)) & ((0x1 << s) - 1));
         }
         bp += 8;
+
+        if (x >= size) {
+            return -1;
+        }
 
         wp = bp >> 5;
         s = 32 - (bb - local_b) - (bp & 31);

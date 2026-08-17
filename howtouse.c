@@ -35,7 +35,7 @@ void test_compression() {
     int a, b, i;
 
     array = (unsigned int *)malloc(sizeof(unsigned int)*_block_size*num_blocks);
-    memcpy(array, ay, size);
+    memcpy(array, ay, size * sizeof(unsigned int));
     printf("size array: %ld\n", sizeof(ay)/sizeof(unsigned int));
     printf("size compressor out: %d\n", CompressedOutBufferUpperbound(_block_size) * num_blocks);
     printf("size decompressor out: %d\n", UncompressedOutBufferUpperbound(_block_size * num_blocks));
