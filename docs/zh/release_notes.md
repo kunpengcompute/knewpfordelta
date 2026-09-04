@@ -20,6 +20,11 @@
 <td class="cellrowborder" valign="top" width="57.830000000000005%" headers="mcps1.1.3.3.1 "><p id="p1730912179911"><a name="p1730912179911"></a><a name="p1730912179911"></a>KNewPfordelta</p>
 </td>
 </tr>
+<tr id="row1930811171892"><th class="firstcol" valign="top" width="42.17%" id="mcps1.1.3.3.1"><p id="p2030912172097"><a name="p2030912172097"></a><a name="p2030912172097"></a>软件版本</p>
+</th>
+<td class="cellrowborder" valign="top" width="57.830000000000005%" headers="mcps1.1.3.3.1 "><p id="p1730912179911"><a name="p1730912179911"></a><a name="p1730912179911"></a>v1.1.0</p>
+</td>
+</tr>
 </tbody>
 </table>
 
@@ -87,72 +92,43 @@
 </tbody>
 </table>
 
-### 病毒扫描结果
-
-本软件包、版本文档、产品文档经过防病毒软件扫描，未发现病毒。详细信息如下：
-
-<a name="table1980419519233"></a>
-<table><thead align="left"><tr id="row58533592317"><th class="cellrowborder" valign="top" width="15%" id="mcps1.1.6.1.1"><p id="p14853250231"><a name="p14853250231"></a><a name="p14853250231"></a>防病毒软件名称</p>
-</th>
-<th class="cellrowborder" valign="top" width="17%" id="mcps1.1.6.1.2"><p id="p1285355162312"><a name="p1285355162312"></a><a name="p1285355162312"></a>防病毒软件版本</p>
-</th>
-<th class="cellrowborder" valign="top" width="20.919999999999998%" id="mcps1.1.6.1.3"><p id="p4853353236"><a name="p4853353236"></a><a name="p4853353236"></a>病毒库版本</p>
-</th>
-<th class="cellrowborder" valign="top" width="28.08%" id="mcps1.1.6.1.4"><p id="p785317520238"><a name="p785317520238"></a><a name="p785317520238"></a>扫描时间</p>
-</th>
-<th class="cellrowborder" valign="top" width="19%" id="mcps1.1.6.1.5"><p id="p158539532314"><a name="p158539532314"></a><a name="p158539532314"></a>扫描结果</p>
-</th>
-</tr>
-</thead>
-<tbody><tr id="row108547513239"><td class="cellrowborder" valign="top" width="15%" headers="mcps1.1.6.1.1 "><p id="p2800318490"><a name="p2800318490"></a><a name="p2800318490"></a>QiAnXin</p>
-</td>
-<td class="cellrowborder" valign="top" width="17%" headers="mcps1.1.6.1.2 "><p id="p1385415520232"><a name="p1385415520232"></a><a name="p1385415520232"></a>8.0.5.5260</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.919999999999998%" headers="mcps1.1.6.1.3 "><p id="p165171010191418"><a name="p165171010191418"></a><a name="p165171010191418"></a>2025-06-27 08:00:00.0</p>
-</td>
-<td class="cellrowborder" valign="top" width="28.08%" headers="mcps1.1.6.1.4 "><p id="p19818043416"><a name="p19818043416"></a><a name="p19818043416"></a>2025-06-28 17:37:20</p>
-</td>
-<td class="cellrowborder" valign="top" width="19%" headers="mcps1.1.6.1.5 "><p id="p1485417542312"><a name="p1485417542312"></a><a name="p1485417542312"></a>OK</p>
-</td>
-</tr>
-<tr id="row385413511237"><td class="cellrowborder" valign="top" width="15%" headers="mcps1.1.6.1.1 "><p id="p1577103194920"><a name="p1577103194920"></a><a name="p1577103194920"></a>Bitdefender</p>
-</td>
-<td class="cellrowborder" valign="top" width="17%" headers="mcps1.1.6.1.2 "><p id="p182011711332"><a name="p182011711332"></a><a name="p182011711332"></a>7.0.3.2038</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.919999999999998%" headers="mcps1.1.6.1.3 "><p id="p1318511176313"><a name="p1318511176313"></a><a name="p1318511176313"></a>7.99075</p>
-</td>
-<td class="cellrowborder" valign="top" width="28.08%" headers="mcps1.1.6.1.4 "><p id="p2709163518313"><a name="p2709163518313"></a><a name="p2709163518313"></a>2025-06-28 17:37:27</p>
-</td>
-<td class="cellrowborder" valign="top" width="19%" headers="mcps1.1.6.1.5 "><p id="p58541156237"><a name="p58541156237"></a><a name="p58541156237"></a>OK</p>
-</td>
-</tr>
-<tr id="row108549512238"><td class="cellrowborder" valign="top" width="15%" headers="mcps1.1.6.1.1 "><p id="p37373118492"><a name="p37373118492"></a><a name="p37373118492"></a>Kaspersky</p>
-</td>
-<td class="cellrowborder" valign="top" width="17%" headers="mcps1.1.6.1.2 "><p id="p076112491811"><a name="p076112491811"></a><a name="p076112491811"></a>12.0.0.6672</p>
-</td>
-<td class="cellrowborder" valign="top" width="20.919999999999998%" headers="mcps1.1.6.1.3 "><p id="p1331815415310"><a name="p1331815415310"></a><a name="p1331815415310"></a>2025-06-27 02:05:00</p>
-</td>
-<td class="cellrowborder" valign="top" width="28.08%" headers="mcps1.1.6.1.4 "><p id="p997063819376"><a name="p997063819376"></a><a name="p997063819376"></a>2025-06-28 17:37:17</p>
-</td>
-<td class="cellrowborder" valign="top" width="19%" headers="mcps1.1.6.1.5 "><p id="p148543518236"><a name="p148543518236"></a><a name="p148543518236"></a>OK</p>
-</td>
-</tr>
-</tbody>
-</table>
-
 ## 版本使用注意事项
 
 ### 使用注意事项
 
-请参见《[安装指南](./installation_guide.md)》。
+使用注意事项请参见《[安装指南](./installation_guide.md)》。
 
-## V25.2.RC1
+## v1.1.0
 
 ### 更新说明
 
 **新增特性<a name="section11862975"></a>**
 
-新增KNewPfordelta子库，代码开源发布，需要通过源代码编译后使用，源代码发布至Gitcode上，代码分支版本号为**v1.1.0**。
+发布形式调整为patch，代码分支版本号为**v1.1.0**。
+
+**修改特性<a name="section16450949161512"></a>**
+
+无
+
+**删除特性<a name="section9218125814159"></a>**
+
+无
+
+### 已解决的问题
+
+无
+
+### 遗留问题
+
+无
+
+## v1.0.0
+
+### 更新说明
+
+**新增特性<a name="section11862975"></a>**
+
+新增KNewPfordelta子库，代码开源发布，需要通过源代码编译后使用，源代码发布至Gitcode上，代码分支版本号为**v1.0.0**。
 
 **修改特性<a name="section16450949161512"></a>**
 
@@ -172,7 +148,7 @@
 
 ## 版本配套文档
 
-### V25.2.RC1版本配套文档
+### v1.1.0版本配套文档
 
 <a name="table41916133"></a>
 <table><thead align="left"><tr id="row28804032"><th class="cellrowborder" valign="top" width="35.52%" id="mcps1.1.4.1.1"><p id="p4697041"><a name="p4697041"></a><a name="p4697041"></a>文档名称</p>

@@ -1,5 +1,7 @@
 # KNewPfordelta介绍
 
+简体中文|[English](./README_en.md)
+
 ## 最新消息
 
 - \[2025.09.30\]：KNewPfordelta发布于Gitcode平台，支持分块处理、异常值分离和SIMD加速优化。
@@ -117,9 +119,5 @@ KNewPfordelta采用3-Clause BSD License许可证授权，支持修改代码和�
 欢迎大家为社区做贡献，如果使用过程中有任何问题/建议，或者需要反馈特性需求和bug报告，可以提交[Issues](https://gitcode.com/boostkit/community/blob/master/docs/contributor/issue-submit.md)联系我们，具体贡献方法可参考[这里](https://gitcode.com/boostkit/community/blob/master/docs/contributor/contributing.md)。同时也欢迎大家在[讨论专区](https://gitcode.com/boostkit/community/discussions)展开讨论交流。感谢您的支持。
 
 ## 致谢
-
-KNewPfordelta由华为公司的下列部门联合贡献：
-
-- 鲲鹏计算Boostkit开发部
 
 感谢来自社区的每一个PR，欢迎贡献KNewPfordelta！
