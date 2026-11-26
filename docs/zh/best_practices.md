@@ -1,6 +1,6 @@
 # 最佳实践
 
-本节以使用enwiki-latest-pages-articles类数据集为例进行KNewPfordelta接口性能测试。测试前请参见《[安装指南](installation_guide.md)》获取KNewPfordelta接口源代码，并完成编译。
+本文档以使用enwiki-latest-pages-articles类数据集为例进行KNewPfordelta接口性能测试。测试前请参见《[安装指南](installation_guide.md)》获取KNewPfordelta接口源代码，并完成编译。
 
 ## 配置数据集生成环境
 
@@ -11,6 +11,7 @@
     ```
 
 2. 安装conda。
+
     1. 获取[conda](https://repo.anaconda.com/archive/index.html)。
     2. 将下载的.sh文件上传到服务器后，执行以下命令（以Anaconda3-2025.06-1-Linux-aarch64.sh为例）。
 
@@ -39,6 +40,7 @@
     ```
 
 4. 安装nltk\_data。
+
     1. 获取[nltk\_data](https://github.com/nltk/nltk_data)。
 
         ```bash
@@ -128,7 +130,7 @@ articles分类倒排索引数据集生成步骤。
 
         使用KNewPfordelta性能测试运行结果如下：
 
-        ![](figures/屏幕截图-2025-08-07-141107.png)
+        ![使用KNewPfordelta性能测试运行结果](figures/屏幕截图-2025-08-07-141107.png)
 
         解压缩的速度speed反映了性能测试的情况。
 
@@ -140,11 +142,12 @@ articles分类倒排索引数据集生成步骤。
 
         功能测试运行结果如下：
 
-        ![](figures/屏幕截图-2025-08-07-141250.png)
+        ![功能测试运行结果](figures/屏幕截图-2025-08-07-141250.png)
 
         回显信息中可以看到解压缩成功的提示信息。
 
 2. 解压缩unpack函数及异常值性能测试。
+
     1. 清除生成文件。
 
         ```bash
@@ -165,6 +168,12 @@ articles分类倒排索引数据集生成步骤。
 
         使用KNewPfordelta性能测试运行结果如下：
 
-        ![](figures/异常值测试.png)
+        ![使用KNewPfordelta性能测试运行结果](figures/异常值测试.png)
 
         运行结果展示了不同的解压缩unpack函数的正常值和异常值（Except）运行的时间，以及占unpack函数总运行时间的比例，Calls表示每个unpack函数被调用的次数。
+
+## 修订记录
+
+|文档版本|发布日期|修改说明|
+|--|--|--|
+|01|2025-09-30|第一次正式发布。|

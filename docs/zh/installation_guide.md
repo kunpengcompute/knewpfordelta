@@ -1,68 +1,17 @@
 # 安装指南
 
+本文档介绍安装指南，获取开源代码和KNewPfordelta补丁，应用补丁后编译KNewPfordelta，适用于需要安装编译KNewPfordelta的用户。
+
 ## 已验证环境
 
 **表 1** KNewPfordelta已验证环境<a id="KNewPfordelta已验证环境"></a>
 
-<a name="table59918346913"></a>
-<table><thead align="left"><tr id="zh-cn_topic_0000002483307829_row1169294312212"><th class="cellrowborder" valign="top" width="21.8%" id="mcps1.2.6.1.1"><p id="zh-cn_topic_0000002483307829_p12692144313211"><a name="zh-cn_topic_0000002483307829_p12692144313211"></a><a name="zh-cn_topic_0000002483307829_p12692144313211"></a>操作系统</p>
-</th>
-<th class="cellrowborder" valign="top" width="19.91%" id="mcps1.2.6.1.2"><p id="zh-cn_topic_0000002483307829_p06926438214"><a name="zh-cn_topic_0000002483307829_p06926438214"></a><a name="zh-cn_topic_0000002483307829_p06926438214"></a>CPU类型</p>
-</th>
-<th class="cellrowborder" valign="top" width="13.700000000000001%" id="mcps1.2.6.1.3"><p id="zh-cn_topic_0000002483307829_p269284310216"><a name="zh-cn_topic_0000002483307829_p269284310216"></a><a name="zh-cn_topic_0000002483307829_p269284310216"></a>内存</p>
-</th>
-<th class="cellrowborder" valign="top" width="17.34%" id="mcps1.2.6.1.4"><p id="zh-cn_topic_0000002483307829_p196922434215"><a name="zh-cn_topic_0000002483307829_p196922434215"></a><a name="zh-cn_topic_0000002483307829_p196922434215"></a>编译器</p>
-</th>
-<th class="cellrowborder" valign="top" width="27.250000000000004%" id="mcps1.2.6.1.5"><p id="zh-cn_topic_0000002483307829_p1769219435210"><a name="zh-cn_topic_0000002483307829_p1769219435210"></a><a name="zh-cn_topic_0000002483307829_p1769219435210"></a>其他</p>
-</th>
-</tr>
-</thead>
-<tbody><tr id="zh-cn_topic_0000002483307829_row146931643192111"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000002483307829_p169051215102219"><a name="zh-cn_topic_0000002483307829_p169051215102219"></a><a name="zh-cn_topic_0000002483307829_p169051215102219"></a>openEuler 22.03 LTS SP3</p>
-</td>
-<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="zh-cn_topic_0000002483307829_p15340155113415"><a name="zh-cn_topic_0000002483307829_p15340155113415"></a><a name="zh-cn_topic_0000002483307829_p15340155113415"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="zh-cn_topic_0000002483307829_p106931843112119"><a name="zh-cn_topic_0000002483307829_p106931843112119"></a><a name="zh-cn_topic_0000002483307829_p106931843112119"></a>16*32GB</p>
-</td>
-<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p1069394310214"><a name="zh-cn_topic_0000002483307829_p1069394310214"></a><a name="zh-cn_topic_0000002483307829_p1069394310214"></a>GCC 10.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="zh-cn_topic_0000002483307829_p6191571983"><a name="zh-cn_topic_0000002483307829_p6191571983"></a><a name="zh-cn_topic_0000002483307829_p6191571983"></a>Make 4.3</p>
-</td>
-</tr>
-<tr id="zh-cn_topic_0000002483307829_row135303557283"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="p1729464812388"><a name="p1729464812388"></a><a name="p1729464812388"></a>openEuler 22.03 LTS SP3</p>
-</td>
-<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="p1682152112385"><a name="p1682152112385"></a><a name="p1682152112385"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="p5474182218389"><a name="p5474182218389"></a><a name="p5474182218389"></a>16*32GB</p>
-</td>
-<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p553011554287"><a name="zh-cn_topic_0000002483307829_p553011554287"></a><a name="zh-cn_topic_0000002483307829_p553011554287"></a>GCC 12.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="p936111262389"><a name="p936111262389"></a><a name="p936111262389"></a>Make 4.3</p>
-</td>
-</tr>
-<tr id="zh-cn_topic_0000002483307829_row97033603211"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000002483307829_p2703186123216"><a name="zh-cn_topic_0000002483307829_p2703186123216"></a><a name="zh-cn_topic_0000002483307829_p2703186123216"></a>openEuler 20.03 LTS SP4</p>
-</td>
-<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="p13821521103814"><a name="p13821521103814"></a><a name="p13821521103814"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="p1247422263813"><a name="p1247422263813"></a><a name="p1247422263813"></a>16*32GB</p>
-</td>
-<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p19703116163210"><a name="zh-cn_topic_0000002483307829_p19703116163210"></a><a name="zh-cn_topic_0000002483307829_p19703116163210"></a>GCC 10.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="p736110260387"><a name="p736110260387"></a><a name="p736110260387"></a>Make 4.3</p>
-</td>
-</tr>
-<tr id="zh-cn_topic_0000002483307829_row1712020102327"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.6.1.1 "><p id="zh-cn_topic_0000002483307829_p7120610123220"><a name="zh-cn_topic_0000002483307829_p7120610123220"></a><a name="zh-cn_topic_0000002483307829_p7120610123220"></a>openEuler 24.03 LTS SP1</p>
-</td>
-<td class="cellrowborder" valign="top" width="19.91%" headers="mcps1.2.6.1.2 "><p id="p1182172119380"><a name="p1182172119380"></a><a name="p1182172119380"></a>鲲鹏920 7282C处理器</p>
-</td>
-<td class="cellrowborder" valign="top" width="13.700000000000001%" headers="mcps1.2.6.1.3 "><p id="p4474172218384"><a name="p4474172218384"></a><a name="p4474172218384"></a>16*32GB</p>
-</td>
-<td class="cellrowborder" valign="top" width="17.34%" headers="mcps1.2.6.1.4 "><p id="zh-cn_topic_0000002483307829_p16120151043211"><a name="zh-cn_topic_0000002483307829_p16120151043211"></a><a name="zh-cn_topic_0000002483307829_p16120151043211"></a>GCC 12.3.1</p>
-</td>
-<td class="cellrowborder" valign="top" width="27.250000000000004%" headers="mcps1.2.6.1.5 "><p id="p036162611385"><a name="p036162611385"></a><a name="p036162611385"></a>Make 4.3</p>
-</td>
-</tr>
-</tbody>
-</table>
+| 操作系统 | CPU类型 | 内存 | 编译器 | 其他 |
+| --- | --- | --- | --- | --- |
+| openEuler 22.03 LTS SP3 | 鲲鹏920 7282C处理器 | 16*32GB | GCC 10.3.1 | Make 4.3 |
+| openEuler 22.03 LTS SP3 | 鲲鹏920 7282C处理器 | 16*32GB | GCC 12.3.1 | Make 4.3 |
+| openEuler 20.03 LTS SP4 | 鲲鹏920 7282C处理器 | 16*32GB | GCC 10.3.1 | Make 4.3 |
+| openEuler 24.03 LTS SP1 | 鲲鹏920 7282C处理器 | 16*32GB | GCC 12.3.1 | Make 4.3 |
 
 ## 编译安装
 
@@ -125,3 +74,9 @@
     ├─ unpack.h                                   // 位解包操作头文件，定义位解包函数接口
     ├─ test/
     ```
+
+## 修订记录
+
+|文档版本|发布日期|修改说明|
+|--|--|--|
+|01|2025-09-30|第一次正式发布。|
