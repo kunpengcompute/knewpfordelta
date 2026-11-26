@@ -111,7 +111,7 @@ If you do not want your model or dataset to be mentioned in this project, or if 
 
 ## License
 
-KNewPfordelta is licensed under the 3-Clause BSD License, which allows modification and redistribution of derivative works as open source. For details, see [LICENSE](docs/LICENSE).
+KNewPfordelta is licensed under the 2-Clause BSD License, which allows modification and redistribution of derivative works as open source. For details, see [LICENSE](LICENSE).
 
 The documents of this project are licensed under CC-BY 4.0. For details, see [LICENSE](docs/LICENSE).
 
